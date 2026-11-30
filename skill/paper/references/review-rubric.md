@@ -2,6 +2,21 @@
 
 How to decide a recommendation, scores and confidence on the venue's own scale, and what each tier of change means. The venue's file (`venue.json`) gives the scale, the score names and their option labels; this rubric says how to use them. `references/house-preferences.md` and the learned tendency in `references/calibration-notes.md` override it where they conflict.
 
+## The core questions
+
+Every review answers the same questions, in this order, so that two reviews of the same paper cover the same ground:
+
+1. **Main claims.** What does the paper claim? At most five headline claims, from the abstract, introduction and conclusion (`claims.md`).
+2. **Support.** Does the evidence support each main claim as the paper states it?
+3. **Fair comparisons.** Are the comparisons with baselines or prior work like for like: the same data, settings, tuning effort and measures?
+4. **Reliable results.** Are the numbers trustworthy: enough runs or data, uncertainty reported, no leakage or tuning on the test data, correct statistics?
+5. **Reproducibility.** Could an expert in the field redo the work from the paper and its materials?
+6. **Prior work.** Is the contribution placed correctly against what the field already has?
+7. **Limitations.** Does the paper state its scope and limitations honestly?
+8. **Clarity.** Is it written clearly enough to judge all of the above?
+
+**Choosing the weaknesses.** Each weakness answers one core question about one main claim. Keep the **three to five** that matter most, ranked by how much they affect the main claims, with ties in the order of the questions above. Smaller findings become minor changes or questions, or are dropped. A problem that only your own derivation reveals is rarely among the most important: keep it only if a main claim depends on it, and then state it at the level of the paper's argument. Strengths follow the same questions: two to four, the ones that matter most.
+
 ## Deciding the recommendation
 
 Decide the recommendation **before** the scores, from the evidence as a whole, then give the scores that explain it. The recommendation follows from **the most serious problem that survives scrutiny**, not from how many weaknesses were found: a careful reader can list weaknesses in any paper, including excellent published ones.

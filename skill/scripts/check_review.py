@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_labels import repair_labels  # noqa: E402
 from scheme import load_summary_limit  # noqa: E402
-from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions  # noqa: E402
+from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions, stiff  # noqa: E402
 
 errors, warnings = [], []
 PAGE_REF = re.compile(r"(?<![A-Za-z])pp?\.[ \t]?((?:\d{1,4}|[ivxlc]{1,7})(?:[ \t]?[-–][ \t]?(?:\d{1,4}|[ivxlc]{1,7}))?)(?![\w])", re.I)
@@ -211,6 +211,11 @@ def main():
         errors.append(f"{len(strengths)} strength(s); list at least two, most important first")
     if len(weaknesses) < 2:
         errors.append(f"{len(weaknesses)} weakness(es); list at least two, most important first")
+    elif len(weaknesses) > 5:
+        warnings.append(f"{len(weaknesses)} weaknesses; keep the three to five that matter most to the main claims, and make the "
+                        "rest minor changes or questions")
+    if len(strengths) > 4:
+        warnings.append(f"{len(strengths)} strengths; keep the two to four that matter most")
     for name, items in (("strength", strengths), ("weakness", weaknesses)):
         for it in items:
             if not LOCATION.search(it):
@@ -316,6 +321,9 @@ def main():
     hits = filler(body)
     if hits:
         warnings.append("filler/AI-sounding phrasing, rewrite plainly: " + ", ".join(f"'{k}' x{v}" for k, v in hits.items()))
+    plain = stiff(body)
+    if plain:
+        warnings.append("stiff phrasing, say it plainly (see references/writing.md): " + "; ".join(f"{k} (x{v})" for k, v in plain.items()))
     process = process_mentions(body, ["panel", "area chair", "chair", "reviewers", "other reviewers", "meta-reviewer",
                                       "expert review", "three reviewers"])
     if process:

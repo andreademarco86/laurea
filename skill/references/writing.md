@@ -2,6 +2,23 @@
 
 This applies to every strength, weakness and change in a paper review, and every strength, weakness and correction in a dissertation report. Its readers (the authors, the editor, the examination board, the student) have read the document once. They have not seen your notes, your calculations or anyone else's view. Write every point so that they understand it on a first reading, as an experienced human referee or examiner writes: plainly, in whole thoughts, as if explaining it to a colleague across a table.
 
+## Tone
+
+Write for the editor or examiner: a scientist who knows the field broadly but not this subfield, reading quickly. Aim a little simpler than feels necessary. Plain, friendly and direct, as you would explain it to a colleague over coffee, but never chatty or vague.
+
+- **Everyday words first.** Where an everyday word says the same thing, use it, and give the document's own term in brackets the first time: "false alarms (unmatched candidates)", "finds" for "recovers", "the setting chosen" for "the operating point".
+- **Say what it means.** After a number or a technical fact, say in plain words what follows from it: "so the two percentages are not directly comparable".
+- **Avoid the stiff phrases** that make reviews hard to read. The checker flags them.
+
+| Stiff | Plain |
+|---|---|
+| "leaves open whether", "remains open" | "doesn't show whether", "we don't yet know" |
+| "I would read these results as…" | "These results show…", "To me this means…" |
+| "establish", "cannot establish" | "show", "doesn't show" |
+| "burden", "operating point" | "number of false alarms", "the settings chosen" |
+| "attribute the gap to" | "say the gap comes from" |
+| "insufficient to infer", "the evidence permits" | "not enough to show", "the evidence supports" |
+
 ## The shape of a point
 
 1. **A headline sentence** that says the point in plain words, as you would say it aloud: about 6-15 words, with no numbers, symbols or references. "The comparison with the baseline is not like for like." "The test set shares speakers with the training set." "The ablations are well designed."
@@ -29,6 +46,17 @@ Raise each problem as a problem with the document's argument, not as a step in y
 - **Short references** where the sentence uses them: one or two per point, not a list of every page the point touches.
 
 ## Examples
+
+A weakness, at three levels:
+
+> Too technical: "Similar recovery comes with substantially different candidate loads. Exact mode and the baseline produce about 484 and 77 unmatched candidates per file. I would read these results as recovery at two stated operating points; they leave open completeness at the same candidate burden."
+>
+> Plain, but still precise: "The comparison with the baseline isn't like for like. Both searches find about 99% of the injected signals, but the new method raises about six times as many false alarms (unmatched candidates: 484 against 77 per file). A search that accepts more false alarms will usually find more real signals, so the two percentages don't show that the methods are equally sensitive. A fair comparison would set both to a similar number of false alarms."
+>
+> Too simple: "The comparison is unfair because the new method has more false alarms."
+
+The middle one is the target: plain words, the reasoning spelled out, and every fact the reader needs.
+
 
 A weakness:
 

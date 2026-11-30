@@ -180,7 +180,14 @@ class Doc:
             line = lines[i]
             s = line.strip()
             if not s:
-                list_kind = None
+                # A blank line between items of the same list (a loose list) keeps the list, and its numbering, going.
+                j = i + 1
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                nxt = lines[j].strip() if j < len(lines) else ""
+                same = (list_kind == "num" and re.match(r"^\d+\.\s", nxt)) or (list_kind == "bullet" and re.match(r"^[-*]\s", nxt))
+                if not same:
+                    list_kind = None
                 i += 1
                 continue
             if s.startswith("|"):

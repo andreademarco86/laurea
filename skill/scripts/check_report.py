@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_labels import repair_labels  # noqa: E402
 from scheme import KEYS, dissertation_max, load_scheme, load_summary_limit  # noqa: E402
-from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions  # noqa: E402
+from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions, stiff  # noqa: E402
 
 MAX = {}  # filled from the marking scheme in main()
 errors, warnings = [], []
@@ -212,6 +212,9 @@ def main():
         warnings.append("the report refers to a process behind it (" + ", ".join(process) + "); write as the examiner, in the first person")
     if hits:
         warnings.append("filler/AI-sounding phrasing, rewrite plainly: " + ", ".join(f"'{k}' x{v}" for k, v in hits.items()))
+    plain = stiff(body)
+    if plain:
+        warnings.append("stiff phrasing, say it plainly (see references/writing.md): " + "; ".join(f"{k} (x{v})" for k, v in plain.items()))
     long_s = long_sentences(body)
     if long_s:
         warnings.append(f"{len(long_s)} sentence(s) over 40 words, e.g. '{long_s[0][:80]}...'")

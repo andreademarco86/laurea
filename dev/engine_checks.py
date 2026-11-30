@@ -5,8 +5,11 @@ Run by dev/check.sh. Uses a temporary data folder, so it never touches real exam
 """
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -327,6 +330,14 @@ check("deleting a review removes it from paper calibration", sv.read_json(sv.PAP
 
 path, problem = sv.export_review(rd)
 check("a review exports to Word without a signature or viva", path is not None and path.name == "Widgets_paper_review.docx", str(problem))
+loose = Path(tmp) / "loose.md"
+loose.write_text("## Strengths\n\n1. One.\n\n2. Two.\n\n3. Three.\n\n## Weaknesses\n\n1. Four.\n\n2. Five.\n", encoding="utf-8")
+subprocess.run([sys.executable, str(REPO / "skill" / "scripts" / "md_to_docx.py"), str(loose), str(loose.with_suffix(".docx"))],
+               check=True, capture_output=True)
+with zipfile.ZipFile(loose.with_suffix(".docx")) as z:
+    ids = re.findall(r'<w:numId w:val="(\d+)"/>', z.read("word/document.xml").decode())
+check("a numbered list with blank lines between items stays one list in Word, and the next list restarts",
+      len(ids) == 5 and len(set(ids[:3])) == 1 and len(set(ids[3:])) == 1 and ids[0] != ids[3], str(ids))
 skill = Path(tmp) / "review-skill"
 sv.prepare_exam_skill(skill, rd)
 check("a review run gets the paper workflow, its template and no examiner identity",

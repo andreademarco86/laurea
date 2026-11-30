@@ -61,3 +61,27 @@ def point_shape(point):
     if len(numbers) > 4:
         problems.append(f"it quotes {len(numbers)} numbers; keep the two or three that make the point")
     return problems
+
+
+# Stiff phrasing that makes points hard to read (references/writing.md, "Tone"), with plain alternatives
+STIFF = [(r"\b(?:leaves?|left|leaving) open\b", "leaves open → doesn't show / we don't yet know"),
+         (r"\bremains? open\b", "remains open → we don't yet know"),
+         (r"\bI would read\b", "I would read X as → X shows / to me this means"),
+         (r"\b(?:cannot|can't|does not|doesn't|do not|to) establish\b|\bestablish(?:es|ed)?\b(?= (?:that|whether|the|a|an|equivalen|comparab))",
+          "establish → show"),
+         (r"\b(?:candidate )?burden\b", "burden → number (of false alarms, of candidates…)"),
+         (r"\boperating points?\b", "operating point → the settings chosen"),
+         (r"\battribut(?:e|es|ed|ing|ion)\b[^.]{0,40}\bto\b", "attribute X to Y → say X comes from Y"),
+         (r"\binsufficient to (?:infer|establish|support)\b", "insufficient to infer → not enough to show"),
+         (r"\bthe evidence permits\b|\bpermits?\b(?= (?:the|a|an|this) (?:claim|conclusion|inference))", "permits → supports"),
+         (r"\bread(?:s)? more broadly than\b", "reads more broadly than → claims more than")]
+
+
+def stiff(body):
+    """{plain alternative: count} of stiff phrasing in `body`."""
+    hits = {}
+    for pat, advice in STIFF:
+        n = len(re.findall(pat, body, re.I))
+        if n:
+            hits[advice] = hits.get(advice, 0) + n
+    return hits
