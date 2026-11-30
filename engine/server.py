@@ -1633,9 +1633,8 @@ def build_exam_prompt(task, skill, extracted=None, *, revision=False, document_m
             "internal run notes only. In the examiner report, present the agreed findings and the resulting report marks, written "
             "in the first person as the examiner (\"I found\", \"In my view\") in a measured academic tone. Never refer in the "
             "report to a panel, other examiners, a chair, an expert review or reviewers. Write strengths, weaknesses and "
-            "corrections as natural academic prose, the way an experienced examiner writes, not constructed formulas: say "
-            "what the work does or misses and why it matters, put the page reference at the end, vary how points open, "
-            "and avoid stacked noun phrases and \"X, which Y, thereby Z\" chains. Keep the field's technical vocabulary. "
+            "corrections as the standards' writing guide (references/writing.md) says: short, plain and readable on a first "
+            "reading, the way an experienced examiner writes. "
             "Write and check the Markdown report. Do not produce a Word file: Laurea produces it when the examiner exports "
             "the final report after the viva. Skip the Word render command even if the standards ask for it. "
             f"Complete the work without asking questions.\n\n{task}"
@@ -2057,6 +2056,8 @@ def run_exam(eid, prompt, kind, provider, path):
                 shutil.copyfile(rp, d / "review.original.md")
                 snapshot_review_proposal(d)
             elif kind == "examine":
+                # The examiner's name and institution come from Settings, whatever the engine wrote there.
+                rp.write_text(fill_identity(rp.read_text(encoding="utf-8"), read_json(SKILL_CONFIG, {})), encoding="utf-8")
                 # The declaration is dated when the examiner exports the final Word report, not at drafting.
                 shutil.copyfile(rp, d / "report.original.md")
                 snapshot_proposal(d)
@@ -2869,7 +2870,7 @@ class Handler(BaseHTTPRequestHandler):
                     prompt = (f"Examine the {LEVEL_WHAT[level]} PDF `{st['pdf']}` in the current folder at {level.upper()} level "
                               f"and write all outputs there. Use this marking scheme: {describe_scheme(sc)}. "
                               f"{describe_grading_scale(scale)} "
-                              f"The summary must be at most {words} words.")
+                              f"The summary must be at most {words} words.{identity_instruction()}")
                 else:
                     instr = (body.get("instruction") or "").strip()
                     rp = report_path(d)
@@ -2995,6 +2996,25 @@ def install_examiner():
     for stale in (SKILL_CHAT, SKILL / "config.example.json", SKILL / "SKILL.md"):
         stale.unlink(missing_ok=True)
     marker.write_text(stamp, encoding="utf-8")
+
+
+def identity_instruction():
+    """The examiner's name and institution from Settings, for the examine task."""
+    cfg = read_json(SKILL_CONFIG, {})
+    name, inst = (cfg.get("examiner_name") or "").strip(), (cfg.get("institution") or "").strip()
+    parts = ([f"The examiner is {name}"] if name else []) + ([f"the institution is {inst}"] if inst else [])
+    return (" " + "; ".join(parts) + ": use them in the report header.") if parts else ""
+
+
+def fill_identity(text, cfg):
+    """Put the examiner's name and institution from Settings into the report header where the engine left them empty or
+    as a placeholder such as [Examiner name]."""
+    for field, key in (("Examiner", "examiner_name"), ("Institution", "institution")):
+        value = (cfg.get(key) or "").strip().replace("|", "/")
+        if value:
+            text = re.sub(rf"^(\|[ \t]*\*\*{field}\*\*[ \t]*\|)[ \t]*(?:\[[^\]|]*\]|\{{\{{[^}}|]*\}}\}}|)[ \t]*\|[ \t]*$",
+                          lambda m: f"{m.group(1)} {value} |", text, count=1, flags=re.M)
+    return text
 
 
 def prepare_exam_skill(skill, d):

@@ -330,6 +330,10 @@ check("deleting a review removes it from paper calibration", sv.read_json(sv.PAP
 
 path, problem = sv.export_review(rd)
 check("a review exports to Word without a signature or viva", path is not None and path.name == "Widgets_paper_review.docx", str(problem))
+header = "| **Institution** | |\n| **Examiner** | [Examiner name] |\n"
+check("a report header left empty or as a placeholder gets the examiner's name and institution from Settings",
+      sv.fill_identity(header, {"examiner_name": "Dr A", "institution": "UM"}) == "| **Institution** | UM |\n| **Examiner** | Dr A |\n"
+      and sv.fill_identity("| **Examiner** | Prof B |\n", {"examiner_name": "Dr A"}) == "| **Examiner** | Prof B |\n")
 loose = Path(tmp) / "loose.md"
 loose.write_text("## Strengths\n\n1. One.\n\n2. Two.\n\n3. Three.\n\n## Weaknesses\n\n1. Four.\n\n2. Five.\n", encoding="utf-8")
 subprocess.run([sys.executable, str(REPO / "skill" / "scripts" / "md_to_docx.py"), str(loose), str(loose.with_suffix(".docx"))],
