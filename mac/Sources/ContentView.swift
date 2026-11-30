@@ -347,15 +347,11 @@ struct ExamToolbar: ToolbarContent {
                 let review = detail.isReview
                 Button { model.showRevise = true } label: { Label(review ? "Revise Review" : "Revise Report", systemImage: "pencil.line") }
                     .help(review ? "Describe a change to the review (⇧⌘R)" : "Describe a change to the report (⇧⌘R)")
-                if review {
-                    Button { Task { await model.copyReviewForm() } } label: { Label("Copy Review", systemImage: "doc.on.clipboard") }
-                        .help("Copy the whole review, laid out as the venue's form (⇧⌘C)")
-                } else {
-                    Button { Task { await model.exportWord() } } label: {
-                        Label("Export Report", systemImage: "square.and.arrow.up")
-                    }
-                    .help(model.exportBlocker ?? "Export the signed Word report with the viva and final marks (⇧⌘E)")
+                Button { Task { await model.exportWord() } } label: {
+                    Label(review ? "Export Review" : "Export Report", systemImage: "square.and.arrow.up")
                 }
+                .help(review ? "Export the review as a Word document (⇧⌘E)"
+                             : model.exportBlocker ?? "Export the signed Word report with the viva and final marks (⇧⌘E)")
                 Button { Task { await model.save() } } label: {
                     if model.isSaving { ProgressView().controlSize(.small) } else { Label("Save", systemImage: "checkmark") }
                 }

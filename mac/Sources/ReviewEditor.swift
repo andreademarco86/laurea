@@ -270,7 +270,6 @@ struct ReviewEditor: View {
                 ReviewQuestionsSection(questions: r.questions).equatable()
                 ReviewChangesSection(major: r.major, moderate: r.moderate, minor: r.minor, journal: venue.isJournal).equatable()
                 ReviewNotesSection(limitations: r.limitations, ethics: r.ethics, confidential: r.confidential).equatable()
-                SubmitSection(venue: venue, dirty: model.dirty)
                 if let panel = detail?.panel_review {
                     ReviewInternalNotes(panel: panel, venue: venue).equatable()
                 }
@@ -663,37 +662,6 @@ struct ReviewNotesSection: View, Equatable {
                 BufferedField("Confidential comments", key: "confidential", text: model.reviewBinding(\.confidential),
                               prompt: "None. Not shared with the authors.", axis: .vertical).labelsHidden()
             }
-        }
-    }
-}
-
-/// The last step: copy the review laid out as the venue's own form, or export it.
-struct SubmitSection: View {
-    @Environment(AppModel.self) private var model
-    let venue: Venue
-    let dirty: Bool
-
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Button { Task { await model.copyReviewForm() } } label: {
-                        Label("Copy Whole Review", systemImage: "doc.on.clipboard").frame(minWidth: 180)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    Button { Task { await model.exportReview() } } label: {
-                        Label("Export Word…", systemImage: "doc.richtext")
-                    }
-                    .help("A Word copy of the review, for journals that take the report as a file")
-                }
-                .controlSize(.large)
-                .frame(maxWidth: .infinity)
-                Text(dirty ? "Copying saves your edits first." : "The whole review is laid out as \(venue.name)'s review form, field by field.")
-                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
-            }
-            .padding(.vertical, 4)
-        } header: {
-            Text("Copy and Export")
         }
     }
 }

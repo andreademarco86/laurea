@@ -1106,46 +1106,6 @@ def check_review(d):
     return {"check_ok": chk.returncode == 0, "check": (chk.stdout + chk.stderr).strip(), "render_ok": True, "render": ""}
 
 
-def review_form(review, venue):
-    """The review laid out as the venue's own form, for copying into its submission system: one block of plain
-    text per form field, then the ratings."""
-    def numbered(xs):
-        return "\n".join(f"{i}. {x}" for i, x in enumerate([x for x in xs if x.strip()], 1))
-
-    parts = {"summary": ("Summary", (review.get("summary") or "").strip()),
-             "strengths": ("Strengths", numbered(review.get("strengths") or [])),
-             "weaknesses": ("Weaknesses", numbered(review.get("weaknesses") or [])),
-             "questions": ("Questions for the authors", numbered(review.get("questions") or [])),
-             "limitations": ("Limitations and broader impact", review.get("limitations") or ""),
-             "ethics": ("Ethical concerns", review.get("ethics") or "")}
-    for key, title in CHANGE_TIERS:
-        parts[f"changes_{key}"] = (f"{title} changes", numbered((review.get("changes") or {}).get(key) or []))
-    fields = []
-    previous = numbered(review.get("previous") or [])
-    if previous:
-        fields.append({"title": PREVIOUS_SECTION, "text": previous})
-    for f in venue.get("form_fields") or []:
-        chosen = [parts[p] for p in f.get("from") or [] if p in parts and parts[p][1].strip()]
-        if len(chosen) == 1 and len(f.get("from") or []) == 1:
-            text = chosen[0][1]
-        else:
-            text = "\n\n".join(f"{title}\n{body}" for title, body in chosen)
-        fields.append({"title": f["title"], "text": text or "None."})
-    ratings = [{"name": venue["recommendation"]["name"],
-                "value": option_text(review.get("recommendation"), venue["recommendation"]["options"])}]
-    ratings += [{"name": s["name"], "value": option_text((review.get("scores") or {}).get(s["key"]), s["options"])}
-                for s in venue.get("scores") or []]
-    if venue.get("confidence"):
-        ratings.append({"name": venue["confidence"]["name"],
-                        "value": option_text(review.get("confidence"), venue["confidence"]["options"])})
-    confidential = review.get("confidential") or ""
-    text = "\n\n".join(f"{f['title']}\n\n{f['text']}" for f in fields)
-    text += "\n\n" + "\n".join(f"{r['name']}: {r['value'] or '–'}" for r in ratings)
-    if confidential:
-        text += f"\n\nConfidential comments to the area chair or editor\n\n{confidential}"
-    return {"fields": fields, "ratings": ratings, "confidential": confidential, "text": text.strip() + "\n"}
-
-
 def review_panel(d, venue):
     """The three reviewers' and the area chair's recommendations and scores, for the internal notes."""
     panel = work_dir(d) / "panel.json"
@@ -2834,7 +2794,6 @@ class Handler(BaseHTTPRequestHandler):
             rp = report_path(d)
             if rp.exists():
                 info["review"] = parse_review(rp.read_text(encoding="utf-8"), venue)
-                info["form"] = review_form(info["review"], venue)
                 info["panel_review"] = review_panel(d, venue)
             mp = meta_path(d)
             meta = read_json(mp, {}) if mp else {}

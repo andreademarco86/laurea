@@ -214,10 +214,6 @@ review = {"paper": "Robust Widgets", "venue": "NeurIPS", "recommendation": "4", 
 md = sv.write_review(review, neurips)
 check("a review survives a write/parse round trip", sv.parse_review(md, neurips) == {**review, "previous": []})
 check("an empty tier is written as 'None required.'", "### Moderate\n\nNone required." in md)
-form = sv.review_form(review, neurips)
-check("the copy-ready form follows the venue's fields and ratings",
-      [f["title"] for f in form["fields"]][:2] == ["Summary", "Strengths and Weaknesses"]
-      and "Overall: 4: Borderline accept" in form["text"] and "hidden text" in form["text"])
 tmlr = sv.venue_by_id("tmlr")
 check("a worded scale shows its label, not its internal value",
       "| **Recommendation** | Minor revision |" in sv.write_review({**review, "recommendation": "minor", "scores": {}, "confidence": ""}, sv.venue_by_id("pattern-recognition")))
@@ -225,7 +221,7 @@ revised = {**review, "previous": ["(R1 W1) Addressed: seeds are now reported (§
 rmd = sv.write_review(revised, neurips)
 check("a revised version's review answers the previous review after the summary, with sections renumbered",
       "## 2. Response to the previous review" in rmd and "## 3. Scores" in rmd and "## 10. Confidential" in rmd
-      and sv.parse_review(rmd, neurips) == revised and sv.review_form(revised, neurips)["fields"][0]["title"] == "Response to the previous review")
+      and sv.parse_review(rmd, neurips) == revised)
 base = sv.EXAMS / "20261128-090000-Widgets"
 base.mkdir(parents=True)
 sv.write_json(base / "status.json", {"state": "done", "pdf": "Widgets.pdf", "kind": "review", "venue": "neurips"})

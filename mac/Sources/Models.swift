@@ -177,7 +177,6 @@ struct ExamDetail: Codable {
     var kind: String?
     var review: APIReview?
     var venue_form: Venue?
-    var form: ReviewForm?
     var panel_review: ReviewPanel?
     var proposed_review: ProposedReview?
     var paper_calibration: PaperCalEntry?
@@ -432,12 +431,6 @@ struct VenueScore: Codable, Hashable, Identifiable {
     func option(_ value: String?) -> VenueOption? { options.first { $0.value == value } }
 }
 
-struct VenueField: Codable, Hashable {
-    let title: String
-    let from: [String]
-    var guidance: String?
-}
-
 struct VenuePolicy: Codable, Hashable {
     let level: String
     let text: String
@@ -456,7 +449,6 @@ struct Venue: Codable, Hashable, Identifiable {
     let recommendation: VenueScale
     var scores: [VenueScore]?
     var confidence: VenueScale?
-    let form_fields: [VenueField]
     let policy: VenuePolicy
     var notes: String?
     var sources: [String]?
@@ -503,15 +495,6 @@ struct RoundInfo: Codable, Hashable, Identifiable {
 struct ResponseInfo: Codable, Equatable {
     let kind: String
     let name: String
-}
-
-struct ReviewForm: Codable, Equatable {
-    struct Field: Codable, Equatable, Hashable { let title: String; let text: String }
-    struct Rating: Codable, Equatable, Hashable { let name: String; let value: String }
-    let fields: [Field]
-    let ratings: [Rating]
-    let confidential: String
-    let text: String
 }
 
 /// The three reviewers' and the area chair's ratings, as the venue's option values.

@@ -678,24 +678,11 @@ final class AppModel {
         }
     }
 
-    /// Saves any edits so the copied text matches the review on screen, then returns the venue's form.
-    private func currentForm() async -> ReviewForm? {
-        commitEdits()
-        if dirty { guard await saveReview() else { return nil } }
-        return detail?.form
-    }
-
-    /// Copies the whole review, laid out as the venue's form, for pasting into the
-    /// venue's submission system.
-    func copyReviewForm() async {
-        guard let form = await currentForm() else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(form.text, forType: .string)
-        banner = Banner(kind: .success, text: "Copied the whole review, laid out as \(detail?.venue_form?.name ?? "the venue")'s form.")
-    }
-
+    /// Saves any edits first, so the Word review matches the one on screen.
     func exportReview() async {
-        guard let id = selectedExamID, await currentForm() != nil else { return }
+        commitEdits()
+        guard let id = selectedExamID, detail?.review != nil else { return }
+        if dirty { guard await saveReview() else { return } }
         struct Exported: Decodable { let path: String }
         do {
             let exported: Exported = try await backend.send("POST", "/api/exams/\(id)/export", [String: String]())

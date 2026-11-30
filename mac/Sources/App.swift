@@ -36,11 +36,6 @@ struct LaureaApp: App {
                 Button(model.isReview ? "Export Review…" : "Export Report…") { Task { await model.exportWord() } }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                     .disabled(!model.hasDraft || model.detail?.state == "running")  // export explains what's missing
-                if model.isReview {
-                    Button("Copy Review for Submission") { Task { await model.copyReviewForm() } }
-                        .keyboardShortcut("c", modifiers: [.command, .shift])
-                        .disabled(!model.hasDraft || model.detail?.state == "running")
-                }
             }
             CommandMenu("Examination") {
                 Button(model.isReview ? "Review Paper" : "Examine Dissertation") { Task { await model.examine() } }
