@@ -45,7 +45,7 @@ Laurea runs without web access, so related work is judged from knowledge: never 
 
 ## Required changes
 
-Every major and moderate change follows from a numbered weakness and cites it as `(W2)`. Ask only for what the claims need. Each change says what is wrong, then what to do, starting with a verb.
+Every major and moderate change follows from a numbered weakness and cites it as `(W2)`. Ask only for what the claims need. Each change says what is wrong and where, then what to do and why that would settle it, in plain words the authors can act on without the rest of the review.
 
 | Tier | What belongs here | Typical examples |
 |---|---|---|

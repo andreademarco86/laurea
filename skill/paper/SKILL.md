@@ -102,20 +102,22 @@ You act as area chair and decide on the evidence:
 
 ### 6. Write the review
 
+Write from the paper, not from your notes. `evidence.md` and the panel files are terse working notes for you; the authors and the editor never see them. Rewrite every finding from scratch for a reader who has only the paper, as **Writing style** below says, and never copy a note's wording or shorthand into the review.
+
 **Summary.** Close to the full word limit (90-100%), with no page or line references. Three paragraphs:
 
 1. **What the paper does**: the problem, approach, data and main results, factually, in your own words, so the authors would agree with it.
 2. **What decides the recommendation**: the strengths and weaknesses that weigh most, in words.
-3. **Overall assessment**, on its own: four to six plain sentences on how well the claims are supported, what the paper adds for this venue's audience, what the evidence does not yet show, and your overall judgement. Describe the revision at the size the recommendation means: for an acceptance or a minor revision, say what must be reworded, qualified or clarified, never that new results are required. Its last sentence states the recommendation in the option's own words, without its number, e.g. "I recommend major revision." or "I recommend borderline accept." Name no other option in this paragraph: Laurea keeps this sentence in step when the reviewer changes the recommendation.
+3. **Overall assessment**, on its own: four to six plain sentences, which an editor outside the subfield could follow, on how well the claims are supported, what the paper adds for this venue's audience, what the evidence does not yet show, and your overall judgement. Describe the revision at the size the recommendation means: for an acceptance or a minor revision, say what must be reworded, qualified or clarified, never that new results are required. Its last sentence states the recommendation in the option's own words, without its number, e.g. "I recommend major revision." or "I recommend borderline accept." Name no other option in this paragraph: Laurea keeps this sentence in step when the reviewer changes the recommendation.
 
-**Strengths and weaknesses.** Numbered, **most important first**, typically 3-6 strengths and 3-8 weaknesses. Each is one to three sentences: what the paper does or misses, why it matters for its claims, ending with the location. Weaknesses are numbered W1, W2, ... by their position, and the changes and questions refer to them.
+**Strengths and weaknesses.** Numbered, **most important first**, typically 3-6 strengths and 3-8 weaknesses. Each is two to four sentences that tell the point in order: what the paper claims or does, what is good or wrong about it and the evidence that shows it, and why it matters for the paper's conclusions. Weaknesses are numbered W1, W2, ... by their position, and the changes and questions refer to them.
 
 **Questions for the authors.** Three to six, as the rubric says, each ending with the weakness it relates to, e.g. `(W3)`, where it relates to one.
 
-**Required changes.** Major, moderate and minor, as the rubric defines them. Every major and moderate change ends with the weakness it addresses, e.g. `(W1)`. Write `None required.` under a tier with no changes. Major changes appear only where a claim depends on them and pass the rubric's proportion test: usually one to three for a journal, at most two for a conference, each in its smallest acceptable form. A change that narrowing the claim, a stated limitation or existing results would settle is moderate, not major. Write every change for the authors: what is wrong, then what to do, starting with a verb ("Add", "Run", "Report", "Narrow"), in plain words, with no hedging ("consider", "may wish to").
+**Required changes.** Major, moderate and minor, as the rubric defines them. Every major and moderate change ends with the weakness it addresses, e.g. `(W1)`. Write `None required.` under a tier with no changes. Major changes appear only where a claim depends on them and pass the rubric's proportion test: usually one to three for a journal, at most two for a conference, each in its smallest acceptable form. A change that narrowing the claim, a stated limitation or existing results would settle is moderate, not major. Write every major and moderate change for the authors in two to four sentences: what is wrong and where, what to do, and why that would settle it. It must make sense on its own, to an author who has not just read the weakness it cites. Ask directly ("Please report…", "The authors should…"), with no hedging ("consider", "may wish to"). Minor changes stay short: the location, what is wrong, what to do.
 
 > Before: "The experimental evaluation could benefit from additional baselines to strengthen the claims."
-> After: "§5.1, Table 4: the method is compared only with ResNet-50 → Add the two strongest recent baselines on ImageNet-C, tuned with the same budget as the method. (W2)"
+> After: "The method is compared only with ResNet-50 (§5.1, Table 4), which is several years behind the current state of the art on ImageNet-C. Please add the two strongest recent baselines, tuned with the same budget as the method, so that readers can see whether the gain holds against them. (W2)"
 
 **Limitations and broader impact.** Whether the authors discuss them adequately; if not, what to add.
 
@@ -129,7 +131,8 @@ You act as area chair and decide on the evidence:
 
 1. Confirm every location in `pages.txt` and every quoted number against the source.
 2. Fill `$SKILL/paper/templates/paper-review.md` exactly (keep its headings) as `<stem>_paper_review.md`.
-3. Run the checker and fix every ERROR and every sentence a WARNING points at:
+3. **Read it as the authors will**, once, with only the paper beside you. For every point ask: on a first reading, would they know what you mean, why it matters and what you want? Rewrite any point that fails, any sentence built on abstract nouns, and any term the paper itself doesn't use.
+4. Run the checker and fix every ERROR and every sentence a WARNING points at:
 
 ```bash
 python3 $SKILL/scripts/check_review.py "<review.md>" --venue "<pdf_dir>/venue.json" --meta "<work>/meta.json"
@@ -149,11 +152,19 @@ When the run says this is round 2 or later, the paper is a revision of one revie
 
 ## Writing style
 
-The review is your own, written for the area chair or editor and the authors.
+The review is your own, written for the area chair or editor and the authors. They have the paper, not your notes. Write so that someone who has read the paper once can follow every point on a first reading, as a good human referee writes.
 
 - **Your own voice, anonymous.** A measured first person where a judgement is yours ("I found", "In my view"). Address the authors as "the authors". Never mention other reviewers, an area chair, a panel or any process behind the review, and never AI, language models or this skill. Never reveal or hint at your identity, and never ask the authors to cite particular work unless it is clearly relevant and missing.
-- **Constructive and direct.** Say what the paper does or misses and why it matters, then what would fix it. Praise what deserves it, specifically.
-- **Natural academic prose.** Write as an experienced reviewer writes, not in constructed formulas. Vary how points open. Avoid stacked noun phrases, colons and semicolons used for rhythm, and "X, which Y, thereby Z" chains. Keep the field's technical vocabulary.
+- **Start from what the paper says.** Each point tells its story in order: what the paper claims or does, and where; what is wrong (or good) about it, with the number or passage that shows it; why that matters for the paper's conclusions; and, in a change, what the authors should do. Link the steps with "because", "but", "so" and "for example", so that the reasoning is on the page and not in your head.
+- **Use the paper's names for things.** Call methods, modes, datasets and quantities what the paper calls them, and say in a few words what a quantity is the first time you use it ("unmatched candidates, the detections that match no injected signal"). Never invent a term, or carry one over from your notes, that the paper doesn't use.
+- **Concrete subjects and plain verbs.** Let the authors, the method, a table or an experiment do things: "The authors compare the two modes at different thresholds", "Table 4 shows". Don't make abstract nouns the subject ("similar aggregate accuracy is an incomplete account of the comparison", "performance at a common rate remains open"), and don't stack nouns ("operational one-sample boxcar detection S/N").
+- **Say plainly what you think and what you want.** "This comparison is not like for like, because…", "Please report…". Not "I would read it as evidence for that case" or "the figures belong with the assumptions".
+- **Short references.** Cite the one or two places a point rests on, beside the sentence that uses them: "(Table 4, p. 14)". Never end a point with a list of every page it touches.
+- **Sentences that carry one step of the argument**, mostly 15-30 words, in the active voice. Short is good, but never at the cost of the words that connect the reasoning.
 - **Specific and earned.** Name the table, figure, number, section or line. If you cannot be specific, cut the sentence.
-- **Short.** One idea per sentence, active voice, no sentence over about 30 words. Say how sure you are once, not in hedging stacks.
+- **Constructive.** Praise what deserves it, specifically. Say how sure you are once, not in hedging stacks.
 - **No filler.** Never: delve, showcase, leverage (verb), comprehensive, holistic, meticulous, seamless, pivotal, crucial role, a testament to, in the realm of, landscape, tapestry, underscore, navigate (figuratively), it is worth noting, it is important to note, notably, "not only ... but also", furthermore or moreover to open a sentence, rhetorical questions, exclamation marks. The checker flags many of these.
+
+> Hard to follow: "Comparable top-1 accuracy is an incomplete account of the baseline comparison. The method uses 3.1× the inference compute, and on the low-light subset it reaches 61.2% against 64.0%. With different augmentation and tuning, these results cannot establish equivalent efficiency or attribute the gap to the attention module (Fig. 4, p. 6, Tables 2–3, p. 7, pp. 8, 12, 15–16, Supplementary Fig. 1)."
+>
+> Clear: "The authors conclude that their method is as accurate as the baseline while being cheaper to run (p. 7). But Table 3 shows that it uses about three times the inference compute, and on the low-light subset it is 2.8 points less accurate. The two models were also trained with different augmentation, so the comparison cannot show what the attention module itself contributes (Table 3, p. 7)."

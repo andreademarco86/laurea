@@ -215,6 +215,9 @@ def main():
         for it in items:
             if not LOCATION.search(it):
                 warnings.append(f"{name} without a location (§, page, table, figure or line): {it[:70]}...")
+            elif len(LOCATION.findall(it)) > 4:
+                warnings.append(f"{name} cites {len(LOCATION.findall(it))} locations; cite the one or two it rests on, beside the "
+                                f"sentence that uses them: {it[:70]}...")
 
     # Questions
     questions = numbered(section(text, "Questions for the authors"))

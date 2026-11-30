@@ -3,39 +3,31 @@
 ## 1.2 (in development)
 
 **Paper reviews**
-- **Review journal and conference papers before submission**, beside examining dissertations. Laurea reviews the paper as a careful referee at your target venue would, on that venue's own form and scale, so you can see what to fix first.
-- **Venues** with their reviewer forms and recommendation scales, checked against each venue's published guidelines in November 2026:
+- **Review journal and conference papers before submission**, beside examining dissertations. Laurea reviews a paper as a careful referee at your target venue would, on that venue's own form and scale, so you can see what to fix first. One short note where a review starts says that using a review to referee someone else's submission is your responsibility under the venue's rules.
+- **Venues**, with reviewer forms and recommendation scales checked against each venue's published guidelines in November 2026:
   - **Conferences**: NeurIPS, ICML, ICLR, ACL Rolling Review (ACL, EMNLP, NAACL), CVPR, ICCV/ECCV, AAAI, IJCAI, Interspeech and ICASSP.
   - **Journals**: TMLR, JMLR, IEEE TPAMI, TNNLS and TASLP, Pattern Recognition, Computer Speech & Language, Computer Physics Communications, Astronomy and Computing, the Physical Review journals, Journal of Physics Communications, MNRAS, ApJ/AJ, A&A and Machine Learning: Science and Technology.
   - **Other conference** and **Other journal**, with general scales.
 
   Where a venue does not publish its form, Laurea says so and follows its recent practice. Each review keeps the form it was written for.
-- One short note where a review starts: reviews are for checking a paper before submission, and using one to referee a submission is your responsibility under the venue's rules.
-- **The review**:
-  - a summary close to its word limit, ending in an overall assessment;
-  - numbered strengths and weaknesses (W1, W2, …), most important first, each with its location;
-  - questions for the authors whose answers could change the assessment;
-  - required changes in three tiers, each tied to the weakness it fixes: **major** (only what a main claim depends on, in its smallest form, such as one missing baseline or a narrowed claim, and usually one to three, so the list is one revision rather than a second paper), **moderate** (rework with existing results) and **minor** (a fuller list of quick fixes);
-  - limitations, ethical concerns and confidential comments to the area chair or editor;
-  - the recommendation, scores and confidence on the venue's own scale.
-
-  Written in your voice as an anonymous reviewer, with the same writing rules as reports.
-- **A panel for papers**: soundness, novelty and clarity reviewers each read the whole paper and give a recommendation before their scores; an area chair settles disagreements with an advocate and a critic. Internal notes show each reviewer's ratings and the rulings.
-- **The review editor** shows the venue's scale as a strip you click to change the recommendation, with the proposal marked, and the scores and confidence beside what was proposed. Changing the recommendation updates the summary's closing sentence to match, and the checker flags a summary that recommends something else.
-- **Export Review** (⇧⌘E) saves the review as a Word document.
-- **Revised versions, round by round.** Add a revised version of a paper (**Add Revised Version…**, ⌥⌘N) and Laurea re-reviews it as the next round, as a referee of a revision would. Before the run, it gathers the earlier reviews as you finalised them and maps what changed between the versions, on your Mac. The new review answers every earlier point (Addressed, Partly addressed or Not addressed, with where it is now), keeps the bar where it was, and raises new major points only for problems the revision introduced or serious flaws missed before. A response to the previous review is optional: attach a PDF or paste it, and each claim in it is checked against the paper. The sidebar groups a paper's rounds, and the review shows them so you can step between versions.
-- **Recommendations follow the most serious problem that survives scrutiny**, not the number of weaknesses. One test decides between minor and major revision: with every change made except new experiments (narrowed claims, stated limitations, analyses of existing results), would the venue publish the paper? If so, it is a minor revision, and any experiment is offered as an option ("run X, or narrow the claim to Y"). Agreement among the panel's reviewers doesn't count as evidence on its own. **The changes match the recommendation**: a minor revision asks only for work the editor can check (rewording, limitations, clarifications, analyses of existing results), with any experiment offered only as an alternative, and its summary never says new results are required. The checker flags a recommendation that disagrees with the required changes, a major change that narrowing the claim would settle, a minor revision that requires an experiment, and more moderate changes than one revision holds.
-- **Calibration for papers**: one learned tendency across venues, from recommendations you change consistently (at least three reviews moved the same way). It appears under **Calibration → Papers**.
-- The review checker enforces the venue's options, the three tiers and their links to weaknesses, locations and the writing rules, and flags anything that could reveal who you are.
-
-**Everywhere**
-- The sidebar has **Examinations** and **Paper Reviews** sections. **New Examination** (⌘N) adds a dissertation and **New Paper Review** (⇧⌘N) adds a paper; dropped PDFs ask which they are. The welcome screen offers both.
-- Your examining standards cover paper reviews too: teach preferences for either in **Examining Standards**.
+- **The review**: a summary ending in an overall assessment; numbered strengths and weaknesses (W1, W2, …), each with its location; questions for the authors; required changes in three tiers (major, moderate and minor), each tied to a weakness; limitations, ethical concerns and confidential comments to the area chair or editor; and the recommendation, scores and confidence on the venue's scale. It is written in your voice as an anonymous reviewer, for a reader who has only the paper: each point starts from what the paper says, uses the paper's own terms, explains why it matters and says plainly what to do, citing only the places it rests on.
+- **A panel for papers**: soundness, novelty and clarity reviewers each read the whole paper and give a recommendation before their scores. An area chair settles disagreements with an advocate and a critic; **Internal notes** show each reviewer's ratings and the rulings.
+- **Recommendations follow the most serious problem**, not the number of weaknesses. One test separates minor from major revision: with every change made except new experiments (narrowed claims, stated limitations, analyses of existing results), would the venue publish the paper? Agreement among the panel's reviewers doesn't count as evidence on its own.
+- **The required changes match the recommendation.** A major change is new work that a main claim needs, in its smallest form, usually one to three, so the list is one revision rather than a second paper. A minor revision asks only for work the editor can check, with any experiment offered as an alternative ("run X, or narrow the claim to Y"), and its summary never says new results are required.
+- **The review editor** shows the venue's scale as a strip you click to change the recommendation, with the proposal marked, and the scores and confidence beside what was proposed. Changing the recommendation updates the summary's closing sentence to match. **Export Review** (⇧⌘E) saves the review as a Word document.
+- **Revised versions, round by round.** Add a revised version of a paper (**Add Revised Version…**, ⌥⌘N) and Laurea re-reviews it as the next round. Before the run, it gathers the earlier reviews as you finalised them and maps what changed between the versions, on your Mac. The new review answers every earlier point (Addressed, Partly addressed or Not addressed, with where it is now), keeps the bar where it was, and raises new major points only for problems the revision introduced or serious flaws missed before. A response to the previous review is optional: attach a PDF or paste it, and each claim in it is checked against the paper. The sidebar groups a paper's rounds, and the review lets you step between them.
+- **Calibration for papers**: one learned tendency across venues, from recommendations you change consistently (at least three reviews moved the same way), under **Calibration → Papers**.
+- **The review checker** enforces the venue's options, the three tiers and their links to weaknesses, locations and the writing rules, and flags anything that could reveal who you are. It also flags a recommendation that disagrees with the summary or the required changes, a major change that narrowing the claim would settle, and a minor revision that requires an experiment.
 
 **How dissertations are examined**
 - **Marks follow the most serious problems, not how many the panel found.** A weakness is major only when the main results cannot be trusted however carefully they are stated (leakage, tuning on test data, a wrong metric). Claims that go beyond sound results, and acknowledged limits of scope normal at the level (a small pilot, one dataset, limited compute), are moderate. The starting grade already allows for some moderate weaknesses, so they move a criterion down only when together they show its core is not met.
 - An overclaim is penalised once, where it is made, and the amount and difficulty of the work count in Method and Solution.
-- When the three examiners agree on a grade other than the starting grade, the chair now tests it with an advocate and a critic as for a dispute, and checks the total against what an experienced examiner at the level would call the work.
+- **Reports read as a human examiner writes them**, for a reader who has only the dissertation: each strength and weakness starts from what the work does or claims, uses the dissertation's own terms and explains why it matters, citing only the places it rests on. Substantial corrections make sense on their own.
+- When the three examiners agree on a grade other than the starting grade, the chair tests it with an advocate and a critic, as for a dispute, and checks the total against what an experienced examiner at the level would call the work.
+
+**Across the app**
+- The sidebar has **Examinations** and **Paper Reviews** sections. **New Examination** (⌘N) adds a dissertation and **New Paper Review** (⇧⌘N) adds a paper; dropped PDFs ask which they are. The welcome screen offers both.
+- **Examining Standards** cover paper reviews too: teach preferences for either.
 
 ## 1.1
 

@@ -16,6 +16,7 @@ from writing_checks import VAGUE, filler, long_sentences, process_mentions  # no
 
 MAX = {}  # filled from the marking scheme in main()
 errors, warnings = [], []
+PLACE = re.compile(r"\b(?:Tables?|Fig(?:ure)?s?\.?|Eq(?:uation)?s?\.?|Algorithm)\s?[A-Z]?\d", re.I)  # tables, figures and equations cited
 PAGE_REF = re.compile(r"(?<![A-Za-z])pp?\.[ \t]?((?:\d{1,4}|[ivxlc]{1,7})(?:[ \t]?[-–][ \t]?(?:\d{1,4}|[ivxlc]{1,7}))?)(?![\w])", re.I)
 
 
@@ -142,6 +143,9 @@ def main():
             for b in bl:
                 if not PAGE_REF.search(b):
                     warnings.append(f"criterion ({k}) {name} point has no page ref: {b.strip()[:70]}...")
+                elif len(PAGE_REF.findall(b)) + len(PLACE.findall(b)) > 4:
+                    warnings.append(f"criterion ({k}) {name} point cites {len(PAGE_REF.findall(b)) + len(PLACE.findall(b))} locations; "
+                                    f"cite the one or two it rests on, beside the sentence that uses them: {b.strip()[:70]}...")
     if len(marks) == 5:
         total = sum(marks.values())
         print("marks: " + ", ".join(f"({k}) {v}/{MAX[k]}" for k, v in marks.items()) + f" -> {total}/{DMAX}")

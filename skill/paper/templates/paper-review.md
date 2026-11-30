@@ -35,11 +35,11 @@ title: "Paper Review"
 
 ### Major
 
-1. {{Heavy revision only where a claim depends on it: new or rerun experiments, missing baselines or ablations, statistical tests, narrowing or withdrawing a claim, retitling, restructuring.}} (W1)
+1. {{New work a main claim needs, in its smallest form: what is wrong and where, what to run, and what result would settle it. None in a minor revision.}} (W1)
 
 ### Moderate
 
-1. {{Rework with the existing results: clarify the method, reposition against related work, analyse results already obtained, rewrite a section.}} (W2)
+1. {{Rework with what the authors already have: what is wrong and where, then what to do, such as narrowing a claim, stating a limitation, clarifying the method or analysing existing results.}} (W2)
 
 ### Minor
 

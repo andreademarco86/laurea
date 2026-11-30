@@ -32,22 +32,21 @@ To update, quit Laurea and replace the copy in **Applications**. Your examinatio
 
 ## Review a paper
 
-1. Click **New Paper Review…** (**⇧⌘N**) or drop a paper PDF into Laurea and choose **Papers to Review**.
+1. Click **New Paper Review…** (**⇧⌘N**), or drop a paper PDF into Laurea and choose **Papers to Review**.
 2. Choose the target venue: a conference such as NeurIPS, ICML, ICLR, ACL Rolling Review, CVPR or Interspeech, or a journal such as TMLR, IEEE TPAMI, Pattern Recognition, the Physical Review journals, Journal of Physics Communications or MNRAS. **Other conference** and **Other journal** use general scales. Click **Review Paper**.
-3. Check the draft. Click the venue's scale to change the recommendation (a dot marks the proposal), and adjust the scores and confidence. Edit the text as you would a report; page references open the paper at the cited page.
+3. Check the draft. Click the venue's scale to change the recommendation (a dot marks the proposal); the summary's closing sentence follows it. Adjust the scores and confidence, and edit the text as you would a report; page references open the paper at the cited page.
 4. Click **Export Review** (**⇧⌘E**) for a Word copy of the review.
-
 5. When the paper is revised, click **Add Revised Version…** (**⌥⌘N**) in its review and choose the new PDF. Laurea re-reviews it as the next round, with the earlier reviews as context, and maps what changed. Attaching the authors' response to the previous review is optional. The new review starts with how each earlier point was answered. The sidebar shows the paper's rounds together.
 
 The review contains:
 - a summary close to its word limit, ending in an overall assessment, with no page references;
 - numbered strengths and weaknesses (W1, W2, …), most important first, each with its location;
 - three to six questions for the authors whose answers could change the assessment;
-- required changes in three tiers, each tied to a weakness: **major** (only what a main claim depends on, in its smallest form, such as one missing baseline or a narrowed claim, usually one to three), **moderate** (rework with existing results) and **minor** (quick fixes);
+- required changes in three tiers, each tied to a weakness: **major** (new work that a main claim needs, in its smallest form, usually one to three), **moderate** (rework with what the authors already have, including narrowed claims) and **minor** (quick fixes);
 - limitations and broader impact, ethical concerns, and confidential comments to the area chair or editor;
 - the recommendation, scores and confidence on the venue's own scale.
 
-It is written in your voice as an anonymous reviewer. Three reviewers read each paper independently, looking closely at **soundness**, **novelty** and **clarity**; an area chair settles disagreements. Their ratings are under **Internal notes**. Novelty is judged without web access, so the review never claims for certain that related work is missing.
+It is written in your voice as an anonymous reviewer. Three reviewers read each paper independently, looking closely at **soundness**, **novelty** and **clarity**; an area chair settles disagreements, and their ratings are under **Internal notes**. The recommendation follows the most serious problem that survives scrutiny, not the number of weaknesses, and the required changes match it: a minor revision asks for no new experiments. Novelty is judged without web access, so the review never claims for certain that related work is missing.
 
 ## What the report contains
 
@@ -74,7 +73,7 @@ Three examiners read each dissertation independently. Each reads all of it but l
 - **Field**: the literature and the work’s place in its field.
 - **Holistic**: the argument as a whole and whether the conclusions follow.
 
-Each gives an overall grade before marking the criteria, deciding the grade the evidence supports and then a mark within its range. The chair weights each criterion towards the examiner who leads on it. Any criterion where they disagree by a grade or more is settled by weighing the case for the grade above against the case for the grade below.
+Each gives an overall grade before marking the criteria, deciding the grade the evidence supports and then a mark within its range. The chair weights each criterion towards the examiner who leads on it. Any criterion where they disagree by a grade or more, or agree on a grade other than the starting grade, is settled by weighing the case for the grade above against the case for the grade below. Marks follow the most serious problems that survive, not how many were found.
 
 Open **Internal notes** at the bottom of the report editor to see:
 - each examiner’s marks and overall grade;
@@ -85,7 +84,7 @@ Open **Internal notes** at the bottom of the report editor to see:
 The exported report presents only the agreed findings and marks.
 
 **Thoroughness** is under **Settings → Engine**:
-- **Adaptive** is the default. It maps the front matter at Light effort and examines at Standard. It asks for a focused Thorough second opinion, shown under **Internal notes**, when the examiners’ marks differ by more than 15% of a criterion’s maximum or cite conflicting evidence.
+- **Adaptive** is the default. It maps the front matter at Light effort and examines at Standard. For a dissertation, it asks for a focused Thorough second opinion, shown under **Internal notes**, when the examiners’ marks differ by more than 15% of a criterion’s maximum or cite conflicting evidence.
 - **Standard** is a fixed single pass.
 - **Light** suits simple revisions.
 - **Thorough** gives deeper technical analysis throughout.
@@ -107,7 +106,7 @@ Revisions reuse the existing report and evidence, reopening only the pages the c
 
 Laurea covers AI and machine learning, computing and ICT, speech and language processing, physics, astronomy, and related computational fields. [Full list of supported fields](skill/references/domains.md)
 
-In **Examining Standards** (**⇧⌘L**), describe a standing preference, such as asking a viva question about reproducibility. Your changes are saved on your Mac and can be undone until you install a new version of Laurea.
+In **Examining Standards** (**⇧⌘L**), describe a standing preference for dissertations or paper reviews, such as asking a viva question about reproducibility. Your changes are saved on your Mac and can be undone until you install a new version of Laurea.
 
 **Calibration** (**⇧⌘K**) learns from how you change the proposed marks, separately for each degree level and criterion. For papers, it learns one tendency across all venues from how you change the proposed recommendation (**Calibration → Papers**).
 - An adjustment needs at least three examinations in which you changed that mark in the same direction.
@@ -116,7 +115,7 @@ In **Examining Standards** (**⇧⌘L**), describe a standing preference, such a
 
 Use **Evidence for learned offsets** to see how many examinations support each adjustment.
 
-## Dissertation data
+## Your data
 
 Laurea sends the material needed for each examination, review or revision to your selected provider. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. Examinations, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
 

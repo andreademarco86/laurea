@@ -112,7 +112,7 @@ title: "{{DOC_TITLE - BSc Dissertation - Examiner's Report / MSc Dissertation - 
 
 ## 4. Substantial corrections
 
-1. §{{x.y}}, p. {{N}}: {{what is wrong, in plain words}} -> {{what to do, starting with a verb, e.g. "Add a paragraph that explains..."}}
+1. §{{x.y}}, p. {{N}}: {{what is wrong and why it matters, in a sentence or two of plain words}} -> {{what to do, starting with a verb, e.g. "Add a paragraph that explains..."}}
 2. ...
 
 ## 5. Minor corrections
