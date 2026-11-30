@@ -83,7 +83,7 @@ Each reader writes `<work>/panel/<role>.md` (`methods.md`, `field.md`, `holistic
    [c] §4.3 p. 38 (+) Patient-level split keeps the same patient out of both training and test sets.
    [d] §5.2 p. 51, Table 5.3 (-) moderate: single run reported, no variance across seeds.
    ```
-   Severity: **major** undermines a main claim (leakage, tuning on test data, wrong metric); **moderate** weakens the evidence (no baseline, single seed, no ablation); **minor** otherwise.
+   Severity, as the rubric defines it: **major** only when the main results cannot be trusted however carefully they are stated (leakage, tuning on test data, a wrong metric, a broken design); **moderate** when the evidence is weaker than claimed, including conclusions that go beyond sound results and acknowledged limits of scope normal at this level; **minor** otherwise.
 3. **Criteria**: for every criterion, the grade, the whole mark within it, and the two or three findings that decided it. Every reader marks all five criteria, starting from the scale's usual starting grade and moving only for evidence.
 
 ### 5. The chair
@@ -92,10 +92,11 @@ You chair, and decide each criterion on the evidence:
 
 1. **Weight by focus.** For each criterion, start from the reader who leads on it (Methods for (c) and (d), Field for (b) and (e), Holistic for (a)) and let the other two move the mark only with evidence the lead missed or misjudged.
 2. **Settle disputes with an advocate and a critic.** A criterion is disputed when the readers' grades differ by a grade or more, or when the criterion marks summed together contradict the readers' overall grades. For each one, write the strongest evidence-based case for the grade above (advocate) and for the grade below (critic), each citing pages, after re-reading the decisive pages. Then rule: which case holds, and why, in one sentence. List disputed criteria as lower confidence.
-3. **Check agreed criteria lightly.** Where the readers agree, note in one line why neither the grade above nor the grade below fits.
-4. **Holistic check.** Compare the summed total with the three overall grades. If it sits more than one grade from all of them, revisit the criteria.
-5. **Consolidate the evidence.** Write `evidence.md` from the readers' findings as you decided them, one line per finding in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence with page, verdict: supported / partly supported / not supported / not tested).
-6. Write `<work>/panel.json`:
+3. **Check agreed criteria.** Where the readers agree on the starting grade, note in one line why neither the grade above nor the grade below fits. Where they agree on any other grade, write the advocate and critic cases as for a dispute: readers with the same habits can share the same error, so their agreement is not evidence on its own.
+4. **Check severity.** For every finding rated major, ask whether the main results themselves fail, or whether the student claims more than sound results show; downgrade the latter to moderate and deduct it once, where the claim is made. Then mark each criterion from the most serious problems that remain, as the rubric's severity rules say, not from how many weaknesses the readers found. Record downgrades in `evidence.md`.
+5. **Holistic and reality check.** Compare the summed total with the three overall grades and apply the rubric's reality check: would an experienced examiner at this level call this dissertation what its grade means? If the total sits more than one grade from all three readings, or fails the reality check, revisit the criteria.
+6. **Consolidate the evidence.** Write `evidence.md` from the readers' findings as you decided them, one line per finding in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence with page, verdict: supported / partly supported / not supported / not tested).
+7. Write `<work>/panel.json`:
 
    ```json
    {"examiners": {"methods": {"a": 7, "b": 14, "c": 18, "d": 15, "e": 7}, "field": {"a": 7, "b": 15, "c": 18, "d": 17, "e": 7},

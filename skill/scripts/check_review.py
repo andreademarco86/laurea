@@ -248,7 +248,12 @@ def main():
                                                      r"all (?:recent|existing|state-of-the-art)|a new (?:method|study|benchmark))\b", it, re.I)]
             for it in scope:
                 warnings.append(f"major change may be out of proportion (a new study rather than a revision); give its smallest "
-                                f"acceptable form, or 'or narrow the claim': {it[:70]}...")
+                                f"acceptable form, or make it a moderate change that narrows the claim: {it[:70]}...")
+            narrowable = [it for it in items if re.search(r"\bor (?:to )?(?:narrow|qualify|reword|restrict|soften|revise|limit|tone down|rephrase)\b|"
+                                                          r"\bor (?:state|add) (?:it as )?a limitation\b", it, re.I)]
+            for it in narrowable:
+                warnings.append(f"major change offers narrowing the claim as an alternative; if narrowing would settle it, it is a "
+                                f"moderate change and does not justify a major revision: {it[:70]}...")
             label = ""
             if venue:
                 i = option_matches(header(text, "Recommendation"), venue["recommendation"]["options"])

@@ -24,13 +24,18 @@
 - **The review editor** shows the venue's scale as a strip you click to change the recommendation, with the proposal marked, and the scores and confidence beside what was proposed. Changing the recommendation updates the summary's closing sentence to match, and the checker flags a summary that recommends something else.
 - **Copy and Export**: copy each field, or the whole review laid out as the venue's form (⇧⌘C), or export a Word copy.
 - **Revised versions, round by round.** Add a revised version of a paper (**Add Revised Version…**, ⌥⌘N) and Laurea re-reviews it as the next round, as a referee of a revision would. Before the run, it gathers the earlier reviews as you finalised them and maps what changed between the versions, on your Mac. The new review answers every earlier point (Addressed, Partly addressed or Not addressed, with where it is now), keeps the bar where it was, and raises new major points only for problems the revision introduced or serious flaws missed before. A response to the previous review is optional: attach a PDF or paste it, and each claim in it is checked against the paper. The sidebar groups a paper's rounds, and the review shows them so you can step between versions.
-- **Recommendations follow the most serious problem that survives scrutiny**, not the number of weaknesses. A problem is major only when a main claim fails and only new results could settle it; a claim that is fine once narrowed is moderate. For journals, a sound paper with fixable issues gets Minor revision, and Major revision needs at least one major problem. The checker flags a recommendation that disagrees with the required changes.
+- **Recommendations follow the most serious problem that survives scrutiny**, not the number of weaknesses. One test decides between minor and major revision: with every change made except new experiments (narrowed claims, stated limitations, analyses of existing results), would the venue publish the paper? If so, it is a minor revision, and any experiment is offered as an option ("run X, or narrow the claim to Y"). Agreement among the panel's reviewers doesn't count as evidence on its own. The checker flags a recommendation that disagrees with the required changes, and a major change that narrowing the claim would settle.
 - **Calibration for papers**: one learned tendency across venues, from recommendations you change consistently (at least three reviews moved the same way). It appears under **Calibration → Papers**.
 - The review checker enforces the venue's options, the three tiers and their links to weaknesses, locations and the writing rules, and flags anything that could reveal who you are.
 
 **Everywhere**
 - The sidebar has **Examinations** and **Paper Reviews** sections. **New Examination** (⌘N) adds a dissertation and **New Paper Review** (⇧⌘N) adds a paper; dropped PDFs ask which they are. The welcome screen offers both.
 - Your examining standards cover paper reviews too: teach preferences for either in **Examining Standards**.
+
+**How dissertations are examined**
+- **Marks follow the most serious problems, not how many the panel found.** A weakness is major only when the main results cannot be trusted however carefully they are stated (leakage, tuning on test data, a wrong metric). Claims that go beyond sound results, and acknowledged limits of scope normal at the level (a small pilot, one dataset, limited compute), are moderate. The starting grade already allows for some moderate weaknesses, so they move a criterion down only when together they show its core is not met.
+- An overclaim is penalised once, where it is made, and the amount and difficulty of the work count in Method and Solution.
+- When the three examiners agree on a grade other than the starting grade, the chair now tests it with an advocate and a critic as for a dispute, and checks the total against what an experienced examiner at the level would call the work.
 
 ## 1.1
 

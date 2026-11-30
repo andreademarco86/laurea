@@ -68,13 +68,13 @@ python3 $SKILL/scripts/render_pages.py "<pdf>" "<work>" "4-7" --printed
 
 Each reviewer writes `<work>/panel/<role>.md` (`soundness.md`, `novelty.md`, `clarity.md`) in this order:
 
-1. **Recommendation first**: the venue option the paper as a whole deserves, in one or two sentences, before any score.
+1. **Recommendation first**: the venue option the paper as a whole deserves, in one or two sentences, before any score, decided by the rubric's decisive test: with every change made except new experiments, would this venue publish it?
 2. **Evidence**: their own findings, each with sign, severity and location:
    ```
    (+) §4.3, Table 2: the ablation isolates the attention module across three datasets.
    (-) major §5.1, Table 4: baselines tuned with defaults while the method was tuned on the test set.
    ```
-   Severity, as the rubric defines it: **major** only when a main claim is wrong or unsupported and only new results could settle it; **moderate** when the evidence is weaker than stated but the claim can stand with careful wording, a limitation or existing results; **minor** otherwise.
+   Severity, as the rubric defines it: **major** only when no honest narrowed version of the main claims would be publishable without new results; **moderate** when narrowing a claim, a limitation, a fuller description or existing results would fix it, even if an experiment could also fix it; **minor** otherwise.
 3. **Scores and confidence**: every score on the venue's scale, and their confidence, each with the findings that decided it.
 
 ### 5. The area chair
@@ -84,7 +84,7 @@ You act as area chair and decide on the evidence:
 1. **Weight by focus.** For each score, start from the reviewer who leads on it and let the other two move it only with evidence the lead missed or misjudged. For the recommendation, weigh all three.
 2. **Settle disputes with an advocate and a critic.** The recommendation is disputed when the reviewers' options differ by two or more steps or straddle accept and reject; a score is disputed when they differ by two or more steps. For each, write the strongest evidence-based case for the option above (advocate) and below (critic), after re-reading the decisive pages, then rule in one sentence. List disputed items as lower confidence.
 3. **Consolidate the evidence.** Write `evidence.md` from the findings as you decided them, one per line in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence, verdict: supported / partly supported / not supported / not tested).
-4. **Check severity and the recommendation.** Weaknesses are consolidated, not added up: three readers will find more weaknesses than any one referee, so keep the ones that matter. For every finding rated major, ask whether the main claim actually fails or could simply be stated more carefully, and downgrade it if the latter. Then derive the recommendation from the most serious problem left, using the rubric's mapping, and check it against reality: would an experienced referee at this venue send this paper back for another full round? Record downgrades in `evidence.md`.
+4. **Check severity and the recommendation.** Weaknesses are consolidated, not added up: three readers will find more weaknesses than any one referee, so keep the ones that matter. For every finding rated major, write the narrowed claim the authors could make instead and ask whether the paper would still be publishable at this venue with it; if so, downgrade the finding to moderate and offer any experiment as an option ("Run X, or narrow the claim to Y"). The reviewers' agreement does not settle this: they read with the same habits, so matching recommendations count as one opinion and the decisive test decides. Then derive the recommendation from the most serious problem left, using the rubric's mapping, and check it against reality: would an experienced referee at this venue send this paper back for another full round? Record downgrades in `evidence.md`.
 5. **Check proportion.** Gather every change the reviewers would ask for and apply the rubric's proportion test: keep as major only what a main claim depends on, in its cheapest sufficient form, feasible in one revision at this venue; demote, merge or drop the rest. If what remains still amounts to a new study, the recommendation must say so rather than the list. Record what you demoted or dropped, and why, in `evidence.md`.
 6. Apply the learned tendency from `calibration-notes.md` as the rubric says.
 7. Write `<work>/panel.json`, using the venue's exact option values as strings:
