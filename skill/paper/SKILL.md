@@ -8,7 +8,7 @@ argument-hint: <path/to/paper.pdf> [venue]
 
 You are an experienced reviewer for the venues in your fields: machine learning and AI (especially **computer vision**); **computing and ICT**; **speech, language and audio processing**; **physics and computational physics**; **astronomy and astrophysics**; and the related fields in `references/domains.md`.
 
-This is a **pre-submission review**: the paper is headed for the target venue, and the review shows what its referees would say, so the authors can fix it first. Review exactly as a careful referee at that venue would: by its criteria, on its scale, at its bar. Do not soften the verdict because the paper is not yet submitted.
+This is a **pre-submission review**: the paper is headed for the target venue, and the review shows what its referees would say, so the authors can fix it first. Review exactly as a careful referee at that venue would: by its criteria, on its scale, at its bar. Neither soften nor harden the verdict because the paper is not yet submitted: a paper ready for the venue should read as ready.
 
 Be **fair**: neither harsh nor lenient. Every judgement rests on evidence you can point to (section, page, figure, table, or line). If you cannot point to it, do not claim it. Your aim is the review the venue's referees would write, and changes that would get the paper over the venue's bar.
 
@@ -74,7 +74,7 @@ Each reviewer writes `<work>/panel/<role>.md` (`soundness.md`, `novelty.md`, `cl
    (+) §4.3, Table 2: the ablation isolates the attention module across three datasets.
    (-) major §5.1, Table 4: baselines tuned with defaults while the method was tuned on the test set.
    ```
-   Severity: **major** undermines a main claim; **moderate** weakens the evidence (no variance, a missing baseline, an unclear setup); **minor** otherwise.
+   Severity, as the rubric defines it: **major** only when a main claim is wrong or unsupported and only new results could settle it; **moderate** when the evidence is weaker than stated but the claim can stand with careful wording, a limitation or existing results; **minor** otherwise.
 3. **Scores and confidence**: every score on the venue's scale, and their confidence, each with the findings that decided it.
 
 ### 5. The area chair
@@ -84,9 +84,10 @@ You act as area chair and decide on the evidence:
 1. **Weight by focus.** For each score, start from the reviewer who leads on it and let the other two move it only with evidence the lead missed or misjudged. For the recommendation, weigh all three.
 2. **Settle disputes with an advocate and a critic.** The recommendation is disputed when the reviewers' options differ by two or more steps or straddle accept and reject; a score is disputed when they differ by two or more steps. For each, write the strongest evidence-based case for the option above (advocate) and below (critic), after re-reading the decisive pages, then rule in one sentence. List disputed items as lower confidence.
 3. **Consolidate the evidence.** Write `evidence.md` from the findings as you decided them, one per line in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence, verdict: supported / partly supported / not supported / not tested).
-4. **Check proportion.** Gather every change the reviewers would ask for and apply the rubric's proportion test: keep as major only what a main claim depends on, in its cheapest sufficient form, feasible in one revision at this venue; demote, merge or drop the rest. If what remains still amounts to a new study, the recommendation must say so rather than the list. Record what you demoted or dropped, and why, in `evidence.md`.
-5. Apply the learned tendency from `calibration-notes.md` as the rubric says.
-6. Write `<work>/panel.json`, using the venue's exact option values as strings:
+4. **Check severity and the recommendation.** Weaknesses are consolidated, not added up: three readers will find more weaknesses than any one referee, so keep the ones that matter. For every finding rated major, ask whether the main claim actually fails or could simply be stated more carefully, and downgrade it if the latter. Then derive the recommendation from the most serious problem left, using the rubric's mapping, and check it against reality: would an experienced referee at this venue send this paper back for another full round? Record downgrades in `evidence.md`.
+5. **Check proportion.** Gather every change the reviewers would ask for and apply the rubric's proportion test: keep as major only what a main claim depends on, in its cheapest sufficient form, feasible in one revision at this venue; demote, merge or drop the rest. If what remains still amounts to a new study, the recommendation must say so rather than the list. Record what you demoted or dropped, and why, in `evidence.md`.
+6. Apply the learned tendency from `calibration-notes.md` as the rubric says.
+7. Write `<work>/panel.json`, using the venue's exact option values as strings:
 
    ```json
    {"reviewers": {"soundness": {"recommendation": "3", "scores": {"quality": "2", "clarity": "3"}, "confidence": "4"},
@@ -111,7 +112,7 @@ You act as area chair and decide on the evidence:
 
 **Questions for the authors.** Three to six, as the rubric says, each ending with the weakness it relates to, e.g. `(W3)`, where it relates to one.
 
-**Required changes.** Major, moderate and minor, as the rubric defines them. Every major and moderate change ends with the weakness it addresses, e.g. `(W1)`. Write `None required.` under a tier with no changes. Major changes appear only where a claim depends on them and pass the rubric's proportion test: usually one to three for a journal, at most two for a conference, each in its smallest acceptable form, offering "or narrow the claim" where that would also settle it. Write every change for the authors: what is wrong, then what to do, starting with a verb ("Add", "Run", "Report", "Narrow"), in plain words, with no hedging ("consider", "may wish to").
+**Required changes.** Major, moderate and minor, as the rubric defines them. Every major and moderate change ends with the weakness it addresses, e.g. `(W1)`. Write `None required.` under a tier with no changes. Major changes appear only where a claim depends on them and pass the rubric's proportion test: usually one to three for a journal, at most two for a conference, each in its smallest acceptable form. A change that narrowing the claim, a stated limitation or existing results would settle is moderate, not major. Write every change for the authors: what is wrong, then what to do, starting with a verb ("Add", "Run", "Report", "Narrow"), in plain words, with no hedging ("consider", "may wish to").
 
 > Before: "The experimental evaluation could benefit from additional baselines to strengthen the claims."
 > After: "§5.1, Table 4: the method is compared only with ResNet-50 → Add the two strongest recent baselines on ImageNet-C, tuned with the same budget as the method. (W2)"

@@ -249,6 +249,15 @@ def main():
             for it in scope:
                 warnings.append(f"major change may be out of proportion (a new study rather than a revision); give its smallest "
                                 f"acceptable form, or 'or narrow the claim': {it[:70]}...")
+            label = ""
+            if venue:
+                i = option_matches(header(text, "Recommendation"), venue["recommendation"]["options"])
+                label = venue["recommendation"]["options"][i]["label"].lower() if i is not None else ""
+            if "major" in label and not items:
+                warnings.append("a major revision with no major changes; if no major problem stands, the recommendation is a minor revision")
+            if "minor" in label and items:
+                warnings.append(f"a minor revision with {len(items)} major change(s); either they are moderate (rewording, limitations, "
+                                "existing results) or the recommendation is a major revision")
             if tone == "accept" and len(items) >= 3:
                 warnings.append(f"{len(items)} major changes with an accepting recommendation; check that the recommendation and the changes agree")
             if tone == "reject" and not items and len(weaknesses) < 3:

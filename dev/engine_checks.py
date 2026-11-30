@@ -275,6 +275,10 @@ sv.report_path(rd).write_text(sv.write_review({**review, "recommendation": "mino
                                                 "summary": closing}, pr), encoding="utf-8")
 out = sv.check_review(rd)
 check("the checker flags a summary that recommends another option", "recommends 'Major revision'" in out["check"], out["check"][-300:])
+sv.report_path(rd).write_text(sv.write_review({**review, "recommendation": "major", "scores": {}, "confidence": "",
+                                                "changes": {**review["changes"], "major": []}}, pr), encoding="utf-8")
+out = sv.check_review(rd)
+check("the checker flags a major revision without a major change", "a major revision with no major changes" in out["check"], out["check"][-300:])
 many = {**review, "changes": {**review["changes"], "major": [f"§5: run experiment {i} → report it. (W1)" for i in range(3)]
                                                   + ["§6: add a user study with astronomers. (W1)"]}}
 sv.write_json(rd / "venue.json", neurips)

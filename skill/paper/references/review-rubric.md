@@ -4,19 +4,26 @@ How to decide a recommendation, scores and confidence on the venue's own scale, 
 
 ## Deciding the recommendation
 
-Decide the recommendation **before** the scores, from the evidence as a whole, then give the scores that explain it.
+Decide the recommendation **before** the scores, from the evidence as a whole, then give the scores that explain it. The recommendation follows from **the most serious problem that survives scrutiny**, not from how many weaknesses were found: a careful reader can list weaknesses in any paper, including excellent published ones.
 
-1. **Start from the middle and move only for evidence.** A competent paper with real merits and real weaknesses sits at the venue's borderline (conference) or at Major revision (journal). Move up for evidence that the main claims hold and matter; move down for evidence that they don't.
-2. **Test both neighbours.** Write the strongest case for the option one step better and one step worse, each citing locations, and say in one line why neither fits better. This guards against both harshness and leniency.
-3. **What decides it, in order:**
+1. **Grade the severity of each problem strictly.**
+   - **Major**: a main claim is wrong, or unsupported as the paper states it, *and* only new results or a new analysis could settle it. Examples: leakage between training and test data, tuning on the test set, a wrong proof step, a comparison that is unfair in a way that could reverse the conclusion, a central claim resting on an experiment that cannot show it.
+   - **Moderate**: the evidence is weaker than the paper says, but the claims can stand with careful wording, a stated limitation, a clearer description, or an analysis of results the authors already have. A claim that is fine once narrowed is a moderate problem, not a major one.
+   - **Minor**: presentation, detail, completeness of references, small inconsistencies.
+
+   Before calling anything major, ask: does the main claim actually fail, or could it simply be stated more carefully? Selection effects, single runs, overlapping data or a missing baseline are major only if they could plausibly change the paper's conclusion, not merely its numbers' precision.
+2. **Map the surviving problems to the venue's options.**
+   - **Journals**: **Accept** when only minor problems remain. **Minor revision** when the paper is sound and its problems are moderate or minor: rewording, limitations, clarifications, analyses of existing results; this is the usual outcome for a competent paper with fixable issues. **Major revision** only when at least one major problem stands: the paper cannot be accepted until new work is done and re-reviewed. **Reject** when a major problem could not be fixed in one revision, or the work is out of scope.
+   - **Conferences**: an accepting option when the main claims are supported and the remaining problems can be fixed for the final version; a borderline option when a main claim is only partly supported or the contribution is thin for the venue; a rejecting option when a major problem stands.
+3. **Check it against reality.** Ask: would an experienced referee at this venue, reading this paper, send it back for another full round of review? A sound, well-executed paper that a good journal would publish after edits gets Minor revision, however long the list of possible improvements. Many papers accepted at strong venues still have weaknesses a reviewer could list.
+4. **Test both neighbours.** Write the strongest case for the option one step better and one step worse, each citing locations, and say in one line why neither fits better. This guards against both harshness and leniency.
+5. **What decides it, in order:**
    - **Soundness.** Do the experiments, proofs or analyses support the main claims? A flaw that undermines a main claim (leakage, tuning on the test set, a wrong proof step, an unfair comparison) rules out acceptance on its own.
    - **Contribution.** Is there something the field did not have: a method, result, dataset, analysis or negative result, at the level of significance the venue expects? Modest but correct contributions are acceptable at venues that say so (TMLR accepts on claims and evidence plus audience interest alone).
    - **Clarity.** Could an expert reproduce or build on it? Poor writing lowers the presentation score; it decides the recommendation only when it hides whether the claims hold.
-4. **Conference or journal.**
-   - **Conferences** decide once. There is no revision round, so ask: is the paper acceptable as submitted, given fixes the authors can make for the camera-ready version? Fixable minor flaws are not grounds for rejection. Required changes are what would make it acceptable or stronger.
-   - **Journals** expect revision. Recommend **Minor revision** when the paper is sound and the changes are checkable by the editor; **Major revision** when it is potentially publishable but needs substantial work (new experiments, analyses or reframing) and another review; **Reject** when a flaw in soundness, novelty or scope is one a revision could not fix.
-5. **Do not penalise** a paper for: not comparing with concurrent or arXiv-only work that appeared shortly before submission; not doing a different study than the one it set out to do; negative results honestly reported; language that is imperfect but clear (non-native phrasing belongs in the minor changes, not the recommendation).
-6. **Never** reward or penalise a paper for its authors, affiliations or presumed identity. Do not try to identify the authors.
+6. **Conferences decide once.** There is no revision round, so ask: is the paper acceptable as submitted, given fixes the authors can make for the camera-ready version? Fixable flaws are not grounds for rejection.
+7. **Do not penalise** a paper for: not comparing with concurrent or arXiv-only work that appeared shortly before submission; not doing a different study than the one it set out to do; negative results honestly reported; language that is imperfect but clear (non-native phrasing belongs in the minor changes, not the recommendation).
+8. **Never** reward or penalise a paper for its authors, affiliations or presumed identity. Do not try to identify the authors.
 
 ## Scores
 
@@ -42,8 +49,8 @@ Every major and moderate change follows from a numbered weakness and cites it as
 
 | Tier | What belongs here | Typical examples |
 |---|---|---|
-| **Major** | Revision a main claim depends on, in proportion (see below). Usually one to three. | Run the one missing baseline; add an ablation that isolates the claimed component; report variance over seeds with a significance test; evaluate on one more dataset when the claim is general, or narrow the claim; narrow or withdraw a claim the evidence does not support; change a title that overstates the contribution; restructure when the main contribution is buried. |
-| **Moderate** | Rework with what the authors already have. | Clarify the method so it can be reproduced; reposition against named related work; analyse failure cases from existing results; move key details from the appendix; correct a misleading figure or table. |
+| **Major** | New results or analysis without which a main claim cannot stand (a major problem, as defined above). Usually one to three; none when no major problem stands. | Run the one missing baseline whose result could reverse the conclusion; add an ablation that isolates the claimed component; rerun the evaluation without the leakage; withdraw the central claim if the evidence cannot support it. |
+| **Moderate** | Rework with what the authors already have, including changes to what the paper claims. | Narrow or reword a claim, the abstract or the title so it matches the evidence; state a limitation; clarify the method so it can be reproduced; report variance or selection details the authors already have; reposition against named related work; analyse failure cases from existing results; correct a misleading figure or table. |
 | **Minor** | Quick fixes, a fuller list (typically 5-15). | Typos, undefined notation or acronyms, missing units or axis labels, inconsistent terminology, citation details, wrong cross-references, unclear sentences. |
 
 A weakness that cannot be fixed (limited novelty, a scope the venue doesn't cover) is stated as a weakness and reflected in the recommendation, without a change.
@@ -53,7 +60,7 @@ A weakness that cannot be fixed (limited novelty, a scope the venue doesn't cove
 A good referee asks for what the paper's own claims need, not for the paper they would have written. Test every major change before it stays:
 
 1. **Does a main claim depend on it?** If the paper's claims stand without it, it is not a major change. Make it a moderate change, a question, or drop it. "It would be interesting to also…" is never a required change; extensions and future work are not changes at all.
-2. **What is the cheapest fix that would make the claim stand?** Prefer, in this order: narrow or reword the claim (often in the title, abstract and conclusion); add a stated limitation; analyse results the authors already have; run one targeted experiment (a missing baseline, an ablation of the claimed component, seeds and a significance test). Asking for a new dataset, a new study, a user study or a new method is out of proportion unless the paper's central claim cannot stand without it. Where a claim could be fixed either way, offer both: "Run X, or narrow the claim to Y."
+2. **What is the cheapest fix that would make the claim stand?** Prefer, in this order: narrow or reword the claim (often in the title, abstract and conclusion); add a stated limitation; analyse results the authors already have; run one targeted experiment (a missing baseline, an ablation of the claimed component, seeds and a significance test). If the cheapest sufficient fix is one of the first three, the change is **moderate**, not major, and it does not justify a major revision. Asking for a new dataset, a new study, a user study or a new method is out of proportion unless the paper's central claim cannot stand without it. Where a claim could be fixed either way, offer both ("Run X, or narrow the claim to Y"); because narrowing alone would settle it, that is a moderate change.
 3. **Is it feasible in one revision at this venue?**
    - **Conferences**: only what fits the rebuttal or the final version: clarifications, reworded claims, analyses of existing results, at most one small targeted experiment. If the paper needs more than that to be acceptable, say so in the recommendation instead of listing the work.
    - **Journals**: what a revision of a few weeks to about three months can do. A major revision should need one focused round of work, not a new project.
@@ -63,7 +70,7 @@ A good referee asks for what the paper's own claims need, not for the paper they
 Each major change names its smallest acceptable form: what exactly to run or rewrite, on what, and what result would settle it.
 
 > Out of proportion: "Evaluate on five additional radio surveys, add a user study with astronomers, and compare against all recent self-supervised methods."
-> In proportion: "The domain-adaptation claim rests on one survey (§5, Table 4). Evaluate the selected checkpoint on one held-out survey with the same protocol, or narrow the claim in the title and abstract to FIRST-like data. (W1)"
+> In proportion, and moderate, because narrowing the claim would settle it: "The domain-adaptation claim rests on one survey (§5, Table 4). Evaluate the selected checkpoint on one held-out survey with the same protocol, or narrow the claim in the title and abstract to FIRST-like data. (W1)"
 
 ## Questions for the authors
 
