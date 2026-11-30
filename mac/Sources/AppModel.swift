@@ -685,21 +685,13 @@ final class AppModel {
         return detail?.form
     }
 
-    /// Copies one form field (or, with nil, the whole review laid out as the venue's form) for pasting into the
+    /// Copies the whole review, laid out as the venue's form, for pasting into the
     /// venue's submission system.
-    func copyReviewForm(field: String? = nil) async {
+    func copyReviewForm() async {
         guard let form = await currentForm() else { return }
-        let text: String
-        if let field {
-            guard let f = form.fields.first(where: { $0.title == field }) else { return }
-            text = f.text
-        } else {
-            text = form.text
-        }
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        banner = Banner(kind: .success, text: field.map { "Copied “\($0)”. Paste it into the matching field of the review form." }
-                        ?? "Copied the whole review, laid out as \(detail?.venue_form?.name ?? "the venue")'s form.")
+        NSPasteboard.general.setString(form.text, forType: .string)
+        banner = Banner(kind: .success, text: "Copied the whole review, laid out as \(detail?.venue_form?.name ?? "the venue")'s form.")
     }
 
     func exportReview() async {

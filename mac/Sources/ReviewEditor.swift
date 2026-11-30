@@ -270,7 +270,7 @@ struct ReviewEditor: View {
                 ReviewQuestionsSection(questions: r.questions).equatable()
                 ReviewChangesSection(major: r.major, moderate: r.moderate, minor: r.minor, journal: venue.isJournal).equatable()
                 ReviewNotesSection(limitations: r.limitations, ethics: r.ethics, confidential: r.confidential).equatable()
-                SubmitSection(venue: venue, form: detail?.form, dirty: model.dirty)
+                SubmitSection(venue: venue, dirty: model.dirty)
                 if let panel = detail?.panel_review {
                     ReviewInternalNotes(panel: panel, venue: venue).equatable()
                 }
@@ -667,35 +667,15 @@ struct ReviewNotesSection: View, Equatable {
     }
 }
 
-/// The last step: the review laid out as the venue's own form, field by field, ready to copy or export.
+/// The last step: copy the review laid out as the venue's own form, or export it.
 struct SubmitSection: View {
     @Environment(AppModel.self) private var model
     let venue: Venue
-    let form: ReviewForm?
     let dirty: Bool
 
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(form?.fields ?? [], id: \.title) { f in
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(f.title).font(.callout.weight(.semibold))
-                            Text(f.text.replacingOccurrences(of: "\n", with: " "))
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                        Spacer()
-                        Button("Copy") { Task { await model.copyReviewForm(field: f.title) } }
-                            .controlSize(.small)
-                            .help("Copy this field for the venue's review form")
-                    }
-                }
-                if let ratings = form?.ratings, !ratings.isEmpty {
-                    Divider()
-                    ForEach(ratings, id: \.name) { r in
-                        LabeledContent(r.name, value: r.value.isEmpty ? "–" : r.value).font(.callout)
-                    }
-                }
                 HStack(spacing: 10) {
                     Button { Task { await model.copyReviewForm() } } label: {
                         Label("Copy Whole Review", systemImage: "doc.on.clipboard").frame(minWidth: 180)
@@ -708,7 +688,6 @@ struct SubmitSection: View {
                 }
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 6)
                 Text(dirty ? "Copying saves your edits first." : "The whole review is laid out as \(venue.name)'s review form, field by field.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
