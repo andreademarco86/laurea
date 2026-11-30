@@ -64,7 +64,7 @@ Three examiners each **read the whole dissertation** in `pages.txt` (every crite
 | Reader | Close attention on | Leads on |
 |---|---|---|
 | **Methods** | The method and results chapters, with every results table, figure and pipeline diagram viewed as an image; the domain checklists from `domains.md`; whether the claimed numbers hold up. | (c), (d) |
-| **Field** | The literature review against the current state of the field, how the contributions are positioned, missed work, originality signals, and whether the discussion reads the results the way the field would. | (b), (e) |
+| **Field** | What the dissertation contributes and how it is positioned (the contribution map below), the literature review against the current state of the field, missed work, originality signals, and whether the discussion reads the results the way the field would. | (b), (e) |
 | **Holistic** | The argument end to end: the objectives, whether the conclusions answer each one, whether the abstract and conclusions claim more than the results show (`claims.md`), and the document as a whole. | (a) |
 
 In a Laurea run there is no web access: the Field reader judges currency and missed work from their own knowledge (labelled unverified), checks the bibliography for internal consistency, and looks for originality signals such as shifts in voice, uncited textbook passages and reproduced figures. Never accuse in the report; serious concerns go to the examiner in the final message.
@@ -86,6 +86,17 @@ Each reader writes `<work>/panel/<role>.md` (`methods.md`, `field.md`, `holistic
    Severity, as the rubric defines it: **major** only when the main results cannot be trusted however carefully they are stated (leakage, tuning on test data, a wrong metric, a broken design); **moderate** when the evidence is weaker than claimed, including conclusions that go beyond sound results and acknowledged limits of scope normal at this level; **minor** otherwise.
 3. **Criteria**: for every criterion, the grade, the whole mark within it, and the two or three findings that decided it. Every reader marks all five criteria, starting from the scale's usual starting grade and moving only for evidence.
 
+**Stay in your lane.** Spend your evidence on your own focus. Note a finding outside it in one line only when the reader who leads on it might miss it; never re-argue it.
+
+**The Field reader's contribution map.** Before their evidence, the Field reader writes, in `field.md`, at the level of the degree:
+
+1. **The existing work**, in two to five strands: the established approaches to the same problem, earlier uses of the same kind of technique in this or nearby fields, and existing systems or studies for the same application. For each: what it does, the closest examples (from the dissertation's references, and from your own knowledge marked "from knowledge"), and how this dissertation differs.
+2. **What the candidate contributes**, element by element, as the rubric's rule 2 expects at this level. At BSc level novelty is not required: credit what the candidate built, studied, measured or found (a working system, a careful comparison, data collected). At MSc level, identify the new element or elements of the candidate's own (an application new to the domain, a new combination or adaptation of methods, a new dataset or evaluation, a measured improvement), and say plainly if there is none. At PhD level, name each original contribution to knowledge. At MSc and PhD, rate each element *new*, *new combination*, *incremental* or *already known*, with one line of reasoning. A first that the candidate claims and that fits what you know of the field counts as new; say "to my knowledge".
+3. **Why it matters**: who could use the work, and what it makes possible.
+4. **Missing work** the review should have covered, from knowledge and labelled as such, or "none that I know of".
+
+The map is the basis for the report's account of what the work adds, in criteria (b) and (e) and in the summary.
+
 ### 5. The chair
 
 You chair, and decide each criterion on the evidence:
@@ -95,7 +106,7 @@ You chair, and decide each criterion on the evidence:
 3. **Check agreed criteria.** Where the readers agree on the starting grade, note in one line why neither the grade above nor the grade below fits. Where they agree on any other grade, write the advocate and critic cases as for a dispute: readers with the same habits can share the same error, so their agreement is not evidence on its own.
 4. **Check severity.** For every finding rated major, ask whether the main results themselves fail, or whether the student claims more than sound results show; downgrade the latter to moderate and deduct it once, where the claim is made. Then mark each criterion from the most serious problems that remain, as the rubric's severity rules say, not from how many weaknesses the readers found. Record downgrades in `evidence.md`.
 5. **Holistic and reality check.** Compare the summed total with the three overall grades and apply the rubric's reality check: would an experienced examiner at this level call this dissertation what its grade means? If the total sits more than one grade from all three readings, or fails the reality check, revisit the criteria.
-6. **Consolidate the evidence.** Write `evidence.md` from the readers' findings as you decided them, one line per finding in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence with page, verdict: supported / partly supported / not supported / not tested).
+6. **Consolidate the evidence.** Start `evidence.md` with what the dissertation contributes, from the Field reader's contribution map, in two or three lines. Then write the rest from the readers' findings as you decided them, one line per finding in the format above. Where a finding has a short verbatim passage on its page, append ` | Quote: ` and 6-18 exact words. Complete `claims.md` (claim, where claimed, evidence with page, verdict: supported / partly supported / not supported / not tested).
 7. Write `<work>/panel.json`:
 
    ```json
@@ -124,8 +135,8 @@ Write from the dissertation, not from your notes. `evidence.md` and the readers'
 **Summary.** Close to the full word limit (90-100%), with substance rather than padding, and **no page or section references**. Never name the student; say "the candidate" if a person is needed. Three paragraphs:
 
 1. **What the work is**: the problem, approach, data and main results, factually.
-2. **What drives the mark**: the strengths and weaknesses that most decide it, in words.
-3. **Summative assessment**, on its own: four to six plain sentences in your own voice - how soundly the work is built and evaluated, what it adds, what the evidence does not yet support, and the overall judgement, naming the quality with the meaning of its grade ("a very good dissertation held back by its evaluation"), never the number or the grade letter.
+2. **What drives the mark**: the strengths and weaknesses that most decide it, in words, starting with what the work contributes.
+3. **Summative assessment**, on its own: four to six plain sentences in your own voice - what the work adds, against the existing work it goes beyond, then how soundly it is built and evaluated, what the evidence does not yet support, and the overall judgement, naming the quality with the meaning of its grade ("a very good dissertation held back by its evaluation"), never the number or the grade letter.
 
 **Viva questions.** 3-5 for a BSc, 4-6 for an MSc, 8-10 for a PhD. Broad, open questions that let the candidate show they understand their work as a whole: what they set out to do and why, why they chose their approach over the alternatives, how they know it works, what the results really show, where the work sits in the field, its limitations, and what they would do differently or next. Most questions are about the whole dissertation or a whole chapter; at most two focus on a specific part, and even those ask about the reasoning, never about a specific value, parameter, citation, label or mechanism. Each is one short, plain question of at most about 25 words, as an examiner would ask it across the table, with at most one short follow-up. Give the chapter (or section) it grows from, why it is asked, what a good answer contains and what a weak answer looks like.
 

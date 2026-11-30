@@ -32,7 +32,7 @@ Look for: coverage of foundational and **current** work (for fast-moving CV/ML t
 - Low: list of summaries, outdated, relies on blogs/websites, no connection to the method; misrepresented or unverifiable references.
 
 ### (c) Method and Solution (25)
-Look for: justified design choices (why this architecture/loss/dataset/pre-processing, with alternatives considered); clear, reproducible description (data pipeline, splits, model, training details, hyper-parameters, hardware); sound experimental design planned up front; appropriate technical depth and correctness (equations, algorithms); amount and difficulty of the work done (implementation effort, data collection/annotation, system integration). Existing models are fine at MSc level when their adaptation, integration or study design is well justified.
+Look for: justified design choices (why this architecture/loss/dataset/pre-processing, with alternatives considered); clear, reproducible description (data pipeline, splits, model, training details, hyper-parameters, hardware); sound experimental design planned up front; appropriate technical depth and correctness (equations, algorithms); amount and difficulty of the work done (implementation effort, data collection/annotation, system integration). Existing models are fine at MSc level when their adaptation, integration or study design is well justified and the work adds something of its own (rule 2).
 - High: another MSc student could reproduce it; every major choice is argued; the design actually tests the research questions.
 - Low: "we used YOLO because it is popular"; missing training details; methodological flaws (leakage, test-set tuning) designed into the pipeline.
 
@@ -64,7 +64,7 @@ Same criteria and scale; the expectation behind each grade rises:
 - (c) Methods that are original, or applied in an original way, and rigorous enough for peer review.
 - (d) Evaluation at publication standard: strong baselines, ablations, statistics, uncertainty, external validation.
 - (e) A convincing case for the contribution to knowledge, its limits and the research it opens.
-Novelty is required (rule 2 does not apply). Published papers are evidence of quality, but judge the thesis itself.
+An original contribution to knowledge is required (rule 2). Published papers are evidence of quality, but judge the thesis itself.
 
 ## Astronomy and astrophysics applications
 
@@ -92,7 +92,10 @@ For a related field listed in `domains.md`, read the criteria the same way: (c) 
 ## Calibration rules (apply every time)
 
 1. **Start, then move.** Start each criterion at the scale's usual starting grade and move only for evidence in the log. Write down which evidence moved it.
-2. **Mark to the level** (BSc and MSc). Do not require novelty or state-of-the-art results. Reward rigour, insight and honest evaluation; a careful study with negative results can earn a high (d).
+2. **Mark to the level.** Never require state-of-the-art results. Reward rigour, insight and honest evaluation; a careful study with negative results can earn a high (d).
+   - **BSc**: novelty is not required.
+   - **MSc**: expect some novelty, at a modest scale: at least one new element of the candidate's own, such as an application new to the domain, a new combination or adaptation of methods, a new dataset or evaluation, or a measured improvement on an existing approach. It need not be a contribution to knowledge at PhD level. An MSc with no new element at all (a straight re-implementation or replication with nothing added) is held back by that in (c) and (e); novelty never makes up for weak execution.
+   - **PhD**: an original contribution to knowledge is required (see PhD level).
 3. **Mark what is there.** Do not penalise for not doing a different project; do penalise for not doing what the dissertation promised.
 4. **No double penalty.** Penalise a flaw once, in the criterion where it originates (leakage in the split -> (c); its effect on results is noted in (d) without a second deduction), unless it independently damages both. An overclaim is penalised where it is made ((e), or (a) for the abstract), not again in (d) when the measurements behind it are sound.
 5. **Grade severity strictly, at the level.** Ask of every weakness: if the student stated their conclusions carefully, would the work's main results still stand?
