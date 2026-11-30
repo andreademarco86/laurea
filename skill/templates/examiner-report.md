@@ -92,7 +92,7 @@ title: "{{DOC_TITLE - BSc Dissertation - Examiner's Report / MSc Dissertation - 
 
 {{VIVA_COUNT - 3-5 questions for a BSc, 4-6 for an MSc, 8-10 for a PhD; delete this line}}
 
-**Q1. {{Question - broad and open, about methodology, outcomes, knowledge of the field, something the report leaves unclear, or limitations and next steps; may focus on a subsection, but never on a specific value, parameter, citation or label}}** ({{§x.y it grows from}})
+**Q1. {{Question - one short, broad, open question (at most about 25 words) about the whole dissertation or a whole chapter: aims, approach and alternatives, how they know it works, results, the field, limitations, what they would do differently; never about a specific value, parameter, citation, label or mechanism}}** ({{Chapter N, or §x.y it grows from}})
 
 - *Why asked:* {{what the examiners want to find out about the candidate's understanding}}
 - *Expected / acceptable answer:* {{key points a good answer covers}}

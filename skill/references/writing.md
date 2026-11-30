@@ -27,7 +27,9 @@ Write for the editor or examiner: a scientist who knows the field broadly but no
 4. **Why it matters**, spelled out. Say the reasoning an expert might take for granted, in one sentence. "A detector allowed more false alarms will always find more true events, so equal recall does not mean equal sensitivity."
 5. In a change or correction: **what to do**, and why that would settle it.
 
-Three to five sentences in all. **One problem per point**: if you reach for "also", or a second problem, split the point or drop the weaker part.
+**Length.** In a paper review, three to five sentences. In a dissertation report, a strength or weakness is much shorter: **one or two sentences, about 20-45 words**, the headline and the single most important reason, with one reference. The board reads many of them, most of its members are not specialists in the topic, and the details belong in the corrections and the viva.
+
+**One problem per point**: if you reach for "also", or a second problem, split the point or drop the weaker part.
 
 ## Argue at the level of the paper's reasoning
 
@@ -70,11 +72,17 @@ A strength:
 >
 > Readable: "The energy budget is easy to follow. The authors break it down stage by stage, so it is clear that most of the energy goes on reading off-chip memory, and they explain why (Table 2)."
 
-A dissertation weakness:
+Dissertation points, short and plain:
 
 > Hard to read: "Absence of a speaker-disjoint partition compromises the generalisability inference (§4.2, p. 33, Table 5.1, pp. 41–43)."
 >
-> Readable: "The test set shares speakers with the training set. Section 4.2 splits the recordings at random, so the same voices appear on both sides (p. 33). The model may partly be recognising speakers rather than learning the task, which would make the 94% accuracy in Table 5.1 too optimistic."
+> Readable: "The test set shares speakers with the training set. The model may partly be recognising voices, so the reported accuracy is probably too optimistic (§4.2, p. 33)."
+
+> Too long and technical: "The user study leaves the principal effectiveness questions unresolved. The method specifies logging of interaction traces, but only self-reported acceptance measures were retained for analysis. These responses support conclusions about initial acceptance, while recommendation accuracy and the effect of personalisation remain unquantified (§4.6, p. 52 and §5.3, p. 61)."
+>
+> Readable: "The user study shows that people liked the app, not that its recommendations helped them. Only questionnaire answers were kept, so the personalisation was never measured in use (§5.3, p. 61)."
+
+> Strength: "The software was tested carefully. Unit tests cover the main features, and end-to-end tests check that the parts work together (§5.1, p. 58)."
 
 A change:
 

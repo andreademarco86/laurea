@@ -4,18 +4,26 @@ How to decide a recommendation, scores and confidence on the venue's own scale, 
 
 ## The core questions
 
-Every review answers the same questions, in this order, so that two reviews of the same paper cover the same ground:
+Every review answers the same questions, in this order, so that two reviews of the same paper cover the same ground. They cover the whole paper, not only its results:
 
-1. **Main claims.** What does the paper claim? At most five headline claims, from the abstract, introduction and conclusion (`claims.md`).
-2. **Support.** Does the evidence support each main claim as the paper states it?
-3. **Fair comparisons.** Are the comparisons with baselines or prior work like for like: the same data, settings, tuning effort and measures?
-4. **Reliable results.** Are the numbers trustworthy: enough runs or data, uncertainty reported, no leakage or tuning on the test data, correct statistics?
-5. **Reproducibility.** Could an expert in the field redo the work from the paper and its materials?
-6. **Prior work.** Is the contribution placed correctly against what the field already has?
-7. **Limitations.** Does the paper state its scope and limitations honestly?
-8. **Clarity.** Is it written clearly enough to judge all of the above?
+1. **Main claims.** What does the paper claim and contribute? At most five headline claims, from the abstract, introduction and conclusion (`claims.md`), and the stated contributions.
+2. **Motivation and significance.** Is the problem well motivated, and would the contribution matter to this venue's readers?
+3. **Method.** Is the approach itself (the method, model, design, theory or derivation) sound, with its main choices justified?
+4. **Support.** Does the evidence support each main claim as the paper states it?
+5. **Fair comparisons.** Are the comparisons with baselines or prior work like for like: the same data, settings, tuning effort and measures?
+6. **Reliable results.** Are the numbers trustworthy: enough runs or data, uncertainty reported, no leakage or tuning on the test data, correct statistics?
+7. **Reproducibility.** Could an expert in the field redo the work from the paper and its materials?
+8. **Prior work.** Is the contribution placed correctly against what the field already has?
+9. **Limitations.** Does the paper state its scope and limitations honestly?
+10. **Clarity.** Is it written clearly enough to judge all of the above?
 
-**Choosing the weaknesses.** Each weakness answers one core question about one main claim. Keep the **three to five** that matter most, ranked by how much they affect the main claims, with ties in the order of the questions above. Smaller findings become minor changes or questions, or are dropped. A problem that only your own derivation reveals is rarely among the most important: keep it only if a main claim depends on it, and then state it at the level of the paper's argument. Strengths follow the same questions: two to four, the ones that matter most.
+**Choosing the weaknesses.** Each weakness answers one core question about one main claim. Keep the **three to five** that matter most, ranked by how much they affect the main claims, with ties in the order of the questions above. Draw them from different questions and different parts of the paper where the evidence allows: at most two from the same question, and not all from the results. Smaller findings become minor changes or questions, or are dropped. A problem that only your own derivation reveals is rarely among the most important: keep it only if a main claim depends on it, and then state it at the level of the paper's argument.
+
+**Strengths** follow the same questions: two to four, the ones that matter most. The first is usually the contribution itself: what is new (a first application to the domain, a new algorithm, method, design or implementation, a new dataset) and why it matters to the field, judged from the paper's positioning and what you know of the field. The others say what is good about the method and its evaluation.
+
+**Weigh the contribution, not only the verification.** A referee judges what the field gains as well as whether every number holds. A review that lists only problems with the analysis misjudges the paper: a new, useful contribution with fixable problems in how its results are presented is what a minor revision is for.
+
+**Coverage.** A referee reads the whole paper and the review shows it. Before writing, check that the review as a whole (summary, strengths, weaknesses, questions and minor changes together) says something about each main part of the paper (the motivation and introduction, the method or design, the experiments and results, the discussion and conclusions, and the appendix or supplement where the claims rely on it) and about each stated contribution, including what is new about it. A part with nothing to fault earns a strength or a sentence in the summary; a part with small problems earns minor changes.
 
 ## Deciding the recommendation
 
@@ -56,7 +64,7 @@ Confidence is about the review, not the paper:
 - Middle when you checked the main argument but not every derivation or the supplementary material.
 - Lower when a central part (a proof, a specialised subfield) is outside what you could verify, and say which part in the summary or confidential comments.
 
-Laurea runs without web access, so related work is judged from knowledge: never claim certainty that work is missing or that a contribution is new. Say "I am not aware of…" and lower the confidence by one step when novelty is decisive and unverifiable.
+Laurea runs without web access, so related work is judged from knowledge. Say so the way a referee does ("To my knowledge, this is the first…", "I am not aware of…"), and never claim certainty that related work is missing. Credit a first that the paper claims, and that fits what you know of the field, as a contribution; doubt it only when you know of earlier work. Lower the confidence by one step when novelty is decisive and you cannot judge it.
 
 ## Required changes
 

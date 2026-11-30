@@ -143,6 +143,10 @@ def main():
             for b in bl:
                 for problem in point_shape(b):
                     warnings.append(f"criterion ({k}) {name} point hard to read: {problem}: {b.strip()[:60]}...")
+                n_words = len(re.sub(r"\([^)]*\)", " ", b).split())
+                if n_words > 50:
+                    warnings.append(f"criterion ({k}) {name} point has {n_words} words; keep it to one or two plain sentences "
+                                    f"(about 20-45 words): the headline and the main reason: {b.strip()[:60]}...")
                 if not PAGE_REF.search(b):
                     warnings.append(f"criterion ({k}) {name} point has no page ref: {b.strip()[:70]}...")
                 elif len(PAGE_REF.findall(b)) + len(PLACE.findall(b)) > 4:
@@ -166,6 +170,9 @@ def main():
         lo, hi = VIVA_QUESTIONS[report_level(path, text)]
         if not lo <= len(qn) <= hi:
             errors.append(f"{len(qn)} viva questions, expected {lo}-{hi} at {report_level(path, text).upper()} level")
+        for q in re.findall(r"^\*\*Q\d+\.\s*(.*?)\*\*", qs, re.M):
+            if len(q.split()) > 30:
+                warnings.append(f"viva question has {len(q.split())} words; ask one short, broad question (about 25 words at most): {q[:60]}...")
         exp = len(re.findall(r"Expected / acceptable answer", qs))
         if exp < len(qn):
             errors.append(f"{len(qn) - exp} viva question(s) without an expected/acceptable answer")

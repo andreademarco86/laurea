@@ -51,7 +51,7 @@ def point_shape(point):
     """Problems with a strength or weakness against the shape in references/writing.md: a plain headline sentence
     (no numbers, symbols or references, about 6-15 words) and few numbers."""
     problems = []
-    head = first_sentence(point)
+    head = re.sub(r"\s*\([^)]*\)", "", first_sentence(point))  # a reference at the end of a one-sentence point is fine
     if len(head.split()) > 20:
         problems.append("its opening sentence is long; open with a plain headline of about 6-15 words that says the point")
     elif re.search(r"\d|[§×≈±=<>]|\(", head):

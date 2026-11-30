@@ -2042,12 +2042,12 @@ def run_exam(eid, prompt, kind, provider, path):
             if review_panel and code == 0 and not is_error and report_path(d).is_file() and not exam_work.is_symlink():
                 current_panel = panel_stamp(panel)
                 if current_panel is not None and current_panel != previous_panel:
-                    review = review_disputed_criteria(d, exam_work, panel, provider, path, Path(work) / "review",
+                    second = review_disputed_criteria(d, exam_work, panel, provider, path, Path(work) / "review",
                                                         model, skill, register)
-                    if review and status(d).get("state") != "cancelled":
-                        append_progress(d, {"kind": "text", "text": review})
-                        final = f"{final}\n\nThorough review of flagged criteria\n\n{review}".strip()
-                    elif review == "" and status(d).get("state") != "cancelled":
+                    if second and status(d).get("state") != "cancelled":
+                        append_progress(d, {"kind": "text", "text": second})
+                        final = f"{final}\n\nThorough review of flagged criteria\n\n{second}".strip()
+                    elif second == "" and status(d).get("state") != "cancelled":
                         append_progress(d, {"kind": "warn", "text": "The Thorough review was unavailable. Check the flagged criteria manually."})
         if status(d).get("state") == "cancelled":
             return
