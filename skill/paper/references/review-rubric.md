@@ -50,10 +50,23 @@ Every major and moderate change follows from a numbered weakness and cites it as
 | Tier | What belongs here | Typical examples |
 |---|---|---|
 | **Major** | New results without which no honest version of the main claims would be publishable (a major problem, as defined above). Usually one to three; none when no major problem stands. Never written with "or narrow the claim": if narrowing would do, the change is moderate. | Run the one missing baseline the whole contribution rests on beating; add an ablation that isolates the claimed component; rerun the evaluation without the leakage; withdraw the central claim if the evidence cannot support it. |
-| **Moderate** | Rework with what the authors already have, including changes to what the paper claims. | Narrow or reword a claim, the abstract or the title so it matches the evidence; state a limitation; clarify the method so it can be reproduced; report variance or selection details the authors already have; reposition against named related work; analyse failure cases from existing results; correct a misleading figure or table. |
+| **Moderate** | Rework with what the authors already have, including changes to what the paper claims. Each one a single focused task, typically up to six for a journal and four for a conference. | Narrow or reword a claim, the abstract or the title so it matches the evidence; state a limitation; clarify the method so it can be reproduced; report variance or selection details the authors already have; reposition against named related work; analyse failure cases from existing results; correct a misleading figure or table. |
 | **Minor** | Quick fixes, a fuller list (typically 5-15). | Typos, undefined notation or acronyms, missing units or axis labels, inconsistent terminology, citation details, wrong cross-references, unclear sentences. |
 
 A weakness that cannot be fixed (limited novelty, a scope the venue doesn't cover) is stated as a weakness and reflected in the recommendation, without a change.
+
+## The changes match the recommendation
+
+The whole list (major, moderate and minor together) is the revision the recommendation asks for, so its size must be what the recommendation means at this venue:
+
+| Recommendation | What the list may require |
+|---|---|
+| **Accept** | Minor changes only, perhaps one or two small moderate ones. |
+| **Minor revision** | Work the editor can check without another review: rewording, limitations, clarifications, analyses of results the authors already have. **No new experiments are required.** An experiment appears only as an alternative, and the change says the cheaper path is enough ("Run X, or narrow the claim to Y; either settles W1"). |
+| **Major revision** | One focused round of new work, a few weeks to about three months, re-reviewed afterwards. |
+| **Conferences** | Whatever the recommendation, only what fits the rebuttal or the camera-ready version. |
+
+Read the list once more as the authors will, after writing it. If, for a minor revision, the moderate changes together amount to a new analysis campaign (many tasks, each bundling several asks, or new calculations and measurements), merge them, trim them to what the claims need, or turn them into questions, until the list is a minor revision. If it cannot be trimmed without leaving a main claim unsupported, the recommendation is wrong, not the list.
 
 ## Proportion: one revision, not a second paper
 

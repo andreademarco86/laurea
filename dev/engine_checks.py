@@ -285,6 +285,17 @@ sv.report_path(rd).write_text(sv.write_review({**review, "recommendation": "majo
                               encoding="utf-8")
 out = sv.check_review(rd)
 check("the checker flags a major change that narrowing would settle", "offers narrowing the claim" in out["check"], out["check"][-300:])
+heavy = {**review, "recommendation": "minor", "scores": {}, "confidence": "",
+         "summary": "One.\n\nTwo.\n\nIt is sound. It is useful. Comparable sensitivity requires a result at a matched candidate rate. I recommend minor revision.",
+         "changes": {**review["changes"], "major": [],
+                     "moderate": ["§5: Run a threshold sweep at the reference candidate rate. (W1)",
+                                  "§6: Run the sweep at a matched rate, or narrow the claim to the reported operating point. (W1)"]
+                                 + [f"§{i}: Clarify point {i}. (W1)" for i in range(5)]}}
+sv.report_path(rd).write_text(sv.write_review(heavy, pr), encoding="utf-8")
+out = sv.check_review(rd)
+check("for a minor revision, the checker flags a required experiment, too many moderate changes and a summary that asks for new results",
+      out["check"].count("requires no new experiments") == 1 and "7 moderate changes for a journal" in out["check"]
+      and "seems to require new results" in out["check"], out["check"][-600:])
 many = {**review, "changes": {**review["changes"], "major": [f"§5: run experiment {i} → report it. (W1)" for i in range(3)]
                                                   + ["§6: add a user study with astronomers. (W1)"]}}
 sv.write_json(rd / "venue.json", neurips)

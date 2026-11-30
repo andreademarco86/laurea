@@ -116,6 +116,7 @@ def main():
     if not header(text, "Paper"):
         errors.append("header field 'Paper' missing or empty")
     tone = None
+    light = False  # an acceptance or a minor revision: no new experiments may be required
     if venue:
         rec = header(text, "Recommendation")
         options = venue["recommendation"]["options"]
@@ -126,6 +127,8 @@ def main():
         else:
             tone = options[i].get("tone")
             print(f"recommendation: {options[i]['value']}: {options[i]['label']}")
+        if i is not None:
+            light = options[i].get("tone") == "accept" or "minor" in options[i]["label"].lower()
         conf = venue.get("confidence")
         entry = header(text, "Confidence")
         if conf and option_matches(entry, conf["options"]) is None:
@@ -161,6 +164,12 @@ def main():
                 warnings.append(f"the summary's closing assessment recommends '{others[0]}', but the recommendation is '{label}'")
             elif current not in named:
                 warnings.append(f"the summary's closing assessment does not state the recommendation; end it with, e.g., 'I recommend {label.lower()}.'")
+        if light and paragraphs:
+            m = re.search(r"[^.]*\b(?:requires?|needs?|calls? for|must (?:run|add|provide|include))\b[^.]{0,60}?\b(?:experiments?|results?|runs?|"
+                          r"sweeps?|tests?|evaluations?|retrain\w*|measurements?)\b[^.]*\.?", paragraphs[-1], re.I)
+            if m:
+                warnings.append(f"the closing assessment of a minor revision or acceptance seems to require new results; describe "
+                                f"what must be reworded or clarified instead: '{m.group(0).strip()[:90]}'")
         if PAGE_REF.search(summ) or "§" in summ or re.search(r"\bL\.\s?\d|\blines?\s\d", summ):
             errors.append("the summary contains page, section or line references; remove them (they belong in the points below)")
 
@@ -236,6 +245,18 @@ def main():
             v = VAGUE.search(it)
             if v:
                 warnings.append(f"{tier.lower()} change is vague ('{v.group(0)}'); say exactly what to do: {it[:60]}...")
+        if tier == "Moderate" and venue:
+            limit = 4 if venue.get("kind") == "conference" else 6
+            if len(items) > limit:
+                warnings.append(f"{len(items)} moderate changes for a {venue.get('kind')}; merge or trim them to what the claims need "
+                                f"(usually at most {limit}) so the list is one revision")
+            if light:
+                for it in items:
+                    if (re.search(r"\b(?:run|re-?run|re-?train|train|collect|repeat|conduct|evaluate (?:on|with|the|it)|"
+                                  r"add (?:an? |one )?(?:new )?(?:experiment|ablation|baseline|dataset|user study)|new experiments?)\b", it, re.I)
+                            and not re.search(r"\bor\b", it, re.I)):
+                        warnings.append(f"a minor revision or acceptance requires no new experiments; offer a cheaper path "
+                                        f"(\"Run X, or narrow the claim to Y\") or drop the experiment: {it[:70]}...")
         if tier == "Minor" and items and len(items) < 3:
             warnings.append(f"{len(items)} minor change(s); list the quick fixes you found (typically 5-15)")
         if tier == "Major" and venue:
