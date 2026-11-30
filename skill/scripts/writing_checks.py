@@ -32,3 +32,32 @@ def process_mentions(body, words):
     """Mentions of a process behind the document, e.g. 'the panel' or 'the reviewers'."""
     pattern = r"\b(?:the|our|this|other) (?:" + "|".join(words) + r")\b"
     return sorted({m.group(0).lower() for m in re.finditer(pattern, body, re.I)})
+
+
+# Abbreviations whose full stop does not end a sentence
+_ABBREV = r"(?:\b(?:Fig|Figs|Eq|Eqs|Tab|Sec|Ref|Refs|No|vs|al|approx|cf|e\.g|i\.e|etc|Supp|p|pp|L)\.)"
+
+
+def first_sentence(point):
+    """The point's opening sentence, ignoring full stops in abbreviations and numbers."""
+    text = re.sub(r"\s+", " ", point).strip()
+    masked = re.sub(_ABBREV, lambda m: m.group(0).replace(".", "\0"), text)
+    masked = re.sub(r"(?<=\d)\.(?=\d)", "\0", masked)
+    m = re.search(r"[.?](?=\s|$)", masked)
+    return (masked[:m.end()] if m else masked).replace("\0", ".")
+
+
+def point_shape(point):
+    """Problems with a strength or weakness against the shape in references/writing.md: a plain headline sentence
+    (no numbers, symbols or references, about 6-15 words) and few numbers."""
+    problems = []
+    head = first_sentence(point)
+    if len(head.split()) > 20:
+        problems.append("its opening sentence is long; open with a plain headline of about 6-15 words that says the point")
+    elif re.search(r"\d|[§×≈±=<>]|\(", head):
+        problems.append("its opening sentence has numbers, symbols or references; open with a plain headline that says the point")
+    body = re.sub(r"\([^)]*\)", " ", point)  # references and asides
+    numbers = re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?(?:%|×)?", body)
+    if len(numbers) > 4:
+        problems.append(f"it quotes {len(numbers)} numbers; keep the two or three that make the point")
+    return problems

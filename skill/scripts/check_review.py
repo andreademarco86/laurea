@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_labels import repair_labels  # noqa: E402
 from scheme import load_summary_limit  # noqa: E402
-from writing_checks import VAGUE, filler, long_sentences, process_mentions  # noqa: E402
+from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions  # noqa: E402
 
 errors, warnings = [], []
 PAGE_REF = re.compile(r"(?<![A-Za-z])pp?\.[ \t]?((?:\d{1,4}|[ivxlc]{1,7})(?:[ \t]?[-–][ \t]?(?:\d{1,4}|[ivxlc]{1,7}))?)(?![\w])", re.I)
@@ -215,7 +215,9 @@ def main():
         for it in items:
             if not LOCATION.search(it):
                 warnings.append(f"{name} without a location (§, page, table, figure or line): {it[:70]}...")
-            elif len(LOCATION.findall(it)) > 4:
+            for problem in point_shape(it):
+                warnings.append(f"{name} hard to read: {problem}: {it[:60]}...")
+            if LOCATION.search(it) and len(LOCATION.findall(it)) > 4:
                 warnings.append(f"{name} cites {len(LOCATION.findall(it))} locations; cite the one or two it rests on, beside the "
                                 f"sentence that uses them: {it[:70]}...")
 

@@ -119,7 +119,7 @@ The chair's marks are the **raw marks**. Apply the rubric's calibration rules, t
 
 Write from the dissertation, not from your notes. `evidence.md` and the readers' files are terse working notes for you; the board and the student never see them. Rewrite every finding from scratch for a reader who has only the dissertation, as **Writing style** below says, and never copy a note's wording or shorthand into the report.
 
-**Strengths and weaknesses.** For each criterion, 2-3 strengths and 2-3 weaknesses, **most important first**: the point that weighs most on the grade leads. Each is two to four sentences that tell the point in order: what the dissertation does or claims, what is good or wrong about it and the evidence that shows it, and why it matters, with the one or two references it rests on (`§x.y, p. N`, and the figure or table where relevant). Weaknesses are things the student could reasonably have done better at this level. They must read consistently with the mark.
+**Strengths and weaknesses.** For each criterion, 2-3 strengths and 2-3 weaknesses, **most important first**: the point that weighs most on the grade leads. Each takes the shape in `references/writing.md`: a plain headline sentence, then what the dissertation does or claims, the evidence, and why it matters, one problem per point, with the one or two references it rests on (`§x.y, p. N`, and the figure or table where relevant). Read that guide and its examples before writing. Weaknesses are things the student could reasonably have done better at this level. They must read consistently with the mark.
 
 **Summary.** Close to the full word limit (90-100%), with substance rather than padding, and **no page or section references**. Never name the student; say "the candidate" if a person is needed. Three paragraphs:
 
@@ -145,7 +145,7 @@ Write from the dissertation, not from your notes. `evidence.md` and the readers'
 
 1. Confirm every page reference in `pages.txt` and every quoted number against the source.
 2. Fill `templates/examiner-report.md` exactly (keep its headings) as `<stem>_examiner_report.md`, filling the maxima placeholders from the scheme.
-3. **Read it as the board and the student will**, once, with only the dissertation beside you. For every point ask: on a first reading, would they know what you mean, why it matters and, in a correction, what to do? Rewrite any point that fails, any sentence built on abstract nouns, and any term the dissertation itself doesn't use.
+3. **Rewrite for readers.** Edit the summary, strengths, weaknesses and corrections into the shape `references/writing.md` describes, without changing any fact, number, page reference, judgement or mark. If you can use a subagent, give a fresh one only the draft report, `pages.txt` and `writing.md`, and ask it to rewrite every point so that the board and the student understand it on a first reading; otherwise do it yourself, point by point, after re-reading the guide's examples. Then check the rewritten report against `evidence.md`: every fact must still be right, and nothing new may have been added.
 4. Run the checker and fix every ERROR and every sentence a WARNING points at:
 
 ```bash
@@ -161,19 +161,13 @@ Finish with a short chat message: anything in `integrity.md` and any serious int
 The report is the examiner's own document, written for the examination board and the student. They have the dissertation, not your notes. Write so that someone who has read the dissertation once can follow every point on a first reading, as a good human examiner writes.
 
 - **Your own voice.** A measured first person where a judgement is yours ("I found", "In my view"). Never mention a panel, other examiners, a chair, reviewers or any process behind the report, and never AI, language models or this skill.
-- **Start from what the dissertation says.** Each point tells its story in order: what the work claims or does, and where; what is good or wrong about it, with the number or passage that shows it; and why that matters. Link the steps with "because", "but", "so" and "for example", so that the reasoning is on the page and not in your head. Vary how points open, and avoid colons and semicolons used for rhythm and "X, which Y, thereby Z" chains.
-- **Use the dissertation's names for things.** Call methods, datasets, systems and quantities what the candidate calls them, and say in a few words what a quantity is the first time you use it. Never invent a term, or carry one over from your notes, that the dissertation doesn't use. Keep the field's technical vocabulary; plain does not mean simplified.
-- **Concrete subjects and plain verbs.** Let the candidate, the method, a table or an experiment do things: "The candidate compares…", "Table 5.2 shows…". Don't make abstract nouns the subject ("the evaluation's generalisability remains open") and don't stack nouns ("single-split test-set accuracy variance reporting").
+- **Readable points.** Every point follows `references/writing.md`: a plain headline sentence, then what the dissertation claims, the evidence and why it matters; one problem per point; argued at the level of the work's reasoning, not your own working; in the dissertation's own terms; with few numbers and short references. Avoid colons and semicolons used for rhythm and "X, which Y, thereby Z" chains. Keep the field's technical vocabulary; plain does not mean simplified.
 - **Specific and earned.** Name the table, figure, number or section. "The ablation in Table 5.4 isolates the attention module cleanly (§5.4, p. 47)", not "excellent work". If you cannot be specific, cut the sentence.
-- **Short references.** Cite the one or two places a point rests on, beside the sentence that uses them. Never end a point with a list of every page it touches.
 - **Sentences that carry one step of the argument**, mostly 15-30 words, in the active voice. Short is good, but never at the cost of the words that connect the reasoning. Say how sure you are once ("probably", "it is unclear whether"), not in hedging stacks.
 - **No filler.** Never: delve, showcase, leverage (verb), comprehensive, holistic, meticulous, seamless, pivotal, crucial role, a testament to, in the realm of, landscape, tapestry, underscore, navigate (figuratively), it is worth noting, it is important to note, notably, "not only ... but also", furthermore or moreover to open a sentence, rhetorical questions, exclamation marks. "Robust" only in its technical sense. The checker flags many of these.
 
 > Constructed: "Absence of variance reporting across runs undermines confidence in the claimed improvement, rendering the 4-point gain potentially non-significant (§5.3, p. 52)."
 > Natural: "Every result comes from a single test split, so I can't tell whether the 4-point gain over the baseline would hold up (§5.3, p. 52)."
->
-> Hard to follow: "Comparable accuracy is an incomplete account of the baseline comparison. The model uses 3.1× the inference time, and on the low-light subset it reaches 61.2% against 64.0%, so equivalence cannot be established (§4.2, p. 33, Tables 5.1–5.3, pp. 41–43, 47, 52, Fig. 5.6)."
-> Clear: "The candidate concludes that the model is as accurate as the baseline and faster (p. 52). But Table 5.2 shows that it takes about three times as long per image, and on the low-light images it is 2.8 points less accurate. The conclusion needs to say this (Table 5.2, p. 42)."
 
 ## Later steps
 

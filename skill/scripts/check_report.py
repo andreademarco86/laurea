@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_labels import repair_labels  # noqa: E402
 from scheme import KEYS, dissertation_max, load_scheme, load_summary_limit  # noqa: E402
-from writing_checks import VAGUE, filler, long_sentences, process_mentions  # noqa: E402
+from writing_checks import VAGUE, filler, long_sentences, point_shape, process_mentions  # noqa: E402
 
 MAX = {}  # filled from the marking scheme in main()
 errors, warnings = [], []
@@ -141,6 +141,8 @@ def main():
             if not 2 <= len(bl) <= 3:
                 errors.append(f"criterion ({k}): {len(bl)} {name}, expected 2-3")
             for b in bl:
+                for problem in point_shape(b):
+                    warnings.append(f"criterion ({k}) {name} point hard to read: {problem}: {b.strip()[:60]}...")
                 if not PAGE_REF.search(b):
                     warnings.append(f"criterion ({k}) {name} point has no page ref: {b.strip()[:70]}...")
                 elif len(PAGE_REF.findall(b)) + len(PLACE.findall(b)) > 4:

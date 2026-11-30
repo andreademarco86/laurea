@@ -2233,6 +2233,7 @@ examining standards: never mention Claude, Anthropic, AI, language models or "th
 
 When they ask for a change, make the smallest careful edit that achieves it, in the file where it belongs:
 - SKILL.md: the dissertation workflow and writing style; references/marking-rubric.md: the default grading scale, levels and calibration rules;
+- references/writing.md: how every point in reports and reviews is written, with examples;
 - paper/SKILL.md: the paper review workflow and writing style; paper/references/review-rubric.md: how recommendations,
   scores, confidence and required changes are decided for papers;
   references/ml-cv-checklist.md and references/astro-ml-checklist.md: technical checks;

@@ -21,11 +21,11 @@ title: "Paper Review"
 
 ## 3. Strengths
 
-1. {{Most important strength first, ending with its location (§x.y, p. N, Table/Figure, or L. N).}}
+1. {{Most important strength first: a plain headline sentence, then what the paper does, the evidence with its location (§x.y, p. N, Table/Figure, or L. N), and why it matters.}}
 
 ## 4. Weaknesses
 
-1. {{Most important weakness first: what is missing or wrong, why it matters for the claims, ending with its location.}}
+1. {{Most important weakness first: a plain headline sentence, then what the paper claims, the evidence with its location, and why it matters. One problem per point.}}
 
 ## 5. Questions for the authors
 
