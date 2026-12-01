@@ -212,6 +212,9 @@ final class AppModel {
     // Panels and sheets
     var showPDF = false
     var pdfTarget: PDFTarget?
+    /// Where the open PDF's sections, figures and tables are, read in the background when an item opens.
+    var pdfIndex: PDFIndex?
+    @ObservationIgnored var pdfIndexURL: URL?
     var showRevise = false
     var reviseText = ""
     var showDeleteConfirm = false
@@ -394,6 +397,7 @@ final class AppModel {
             guard selectedExamID == id else { return }
             if let r = ifRevision, draftRevision != r { return }
             detail = d
+            indexPDF()
             resetBuffers()
             if d.isReview {
                 draft = nil; docDraft = nil

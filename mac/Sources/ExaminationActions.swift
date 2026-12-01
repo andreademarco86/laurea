@@ -188,6 +188,23 @@ extension AppModel {
         return ps.contains(where: { $0 == nil }) ? nil : ps.compactMap { $0 }.reduce(0, +)
     }
 
+    /// Reads where the PDF's sections, figures and tables are, off the main thread, once per PDF.
+    func indexPDF() {
+        guard let url = pdfURL, url != pdfIndexURL else { return }
+        pdfIndexURL = url
+        pdfIndex = nil
+        Task {
+            let index = await Task.detached(priority: .utility) { PDFIndex.build(url: url) }.value
+            guard pdfIndexURL == url else { return }
+            pdfIndex = index
+        }
+    }
+
+    /// Opens the PDF at a section, figure, table or algorithm, with its heading or caption highlighted.
+    func openPDF(at place: PDFIndex.Place, context: String) {
+        openPDF(at: PageReference(label: String(place.page + 1), physical: true), highlighting: [place.text], context: context)
+    }
+
     func openPDF(at reference: PageReference? = nil, highlighting highlights: [String] = [], context: String = "") {
         showPDF = true
         if let reference { pdfTarget = PDFTarget(reference: reference, highlights: highlights, context: context) }

@@ -655,7 +655,7 @@ struct BulletList: View {
     }
 }
 
-/// Clickable printed-page references that open the dissertation at that page.
+/// Clickable page, section, figure and table references that open the PDF there.
 struct RefChips: View, Equatable {
     @Environment(AppModel.self) private var model
     let text: String
@@ -670,8 +670,23 @@ struct RefChips: View, Equatable {
 
     var body: some View {
         let refs = pageRefs(in: text)
-        if !refs.isEmpty {
+        // Sections, figures and tables found in the PDF (the index is read in the background when an item opens).
+        let places: [(LocationReference, PDFIndex.Place)] = model.pdfIndex.map { index in
+            locationRefs(in: text).compactMap { r in index.place(r).map { (r, $0) } }
+        } ?? []
+        if !refs.isEmpty || !places.isEmpty {
             HStack(spacing: 6) {
+                ForEach(places, id: \.0) { r, place in
+                    Button { model.openPDF(at: place, context: text) } label: {
+                        Label(r.title, systemImage: "doc.text.magnifyingglass")
+                            .font(.caption)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(.quaternary.opacity(0.6), in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+                    .help("Open \(r.kind.name(r.id)) (PDF page \(place.page + 1)) and highlight its \(r.kind == .section ? "heading" : "caption")")
+                }
                 ForEach(refs, id: \.self) { r in
                     Button { model.openPDF(at: r, highlighting: highlights.isEmpty ? evidenceAnchors(in: text) : highlights, context: text) } label: {
                         Label(r.title, systemImage: "doc.text.magnifyingglass")
