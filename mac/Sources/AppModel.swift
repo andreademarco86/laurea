@@ -7,6 +7,7 @@ enum SidebarItem: Hashable {
     case skill
     case calibration
     case exam(String)
+    case coursework(String)
 }
 
 struct PDFTarget: Equatable {
@@ -251,11 +252,13 @@ final class AppModel {
             await loadVenues()
             Task { await checkSetupNeeded() }
             await refreshList()
+            await refreshCourseworks()
             Snapshot.runIfRequested(self)
             listTask = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(5))
                     if let self, self.anyRunning { await self.refreshList() }
+                    if let self, self.courseworks.contains(where: { $0.state == "running" }) { await self.refreshCourseworks() }
                 }
             }
         } catch {
@@ -304,12 +307,15 @@ final class AppModel {
         resetBuffers()
         selection = item
         pollTask?.cancel()
+        cwPoll?.cancel()
+        coursework = nil; cwMarks = [:]; rubricDraft = []; rubricEdited = false
         detail = nil; draft = nil; reviewDraft = nil; docDraft = nil; dirty = false; banner = nil; progress = nil
         showPDF = false
         pdfTarget = nil
         pdfCurrentLabel = ""
         switch item {
         case .exam(let id): await load(id)
+        case .coursework(let id): await loadCoursework(id)
         case .calibration: await loadCalibration()
         case .skill: await loadSkillChat(); await loadSkillHistory()
         case nil: break
@@ -557,12 +563,13 @@ final class AppModel {
 
     // MARK: Save / export
 
-    var canSave: Bool { hasDraft && dirty && !isSaving }
+    var canSave: Bool { (hasDraft || isCoursework) && dirty && !isSaving }
 
     /// Saves the report; returns true when it was stored. The Word report is produced only at export.
     @discardableResult
     func save() async -> Bool {
         commitEdits()
+        if isCoursework { return await saveCoursework() }
         if isReview { return await saveReview() }
         if isDocument { return await saveDocument() }
         guard let id = selectedExamID, var d = draft else { return false }
@@ -831,6 +838,288 @@ final class AppModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+
+    // MARK: Coursework
+
+    /// Assignments being marked, for the sidebar.
+    var courseworks: [CourseworkSummary] = []
+    /// The selected assignment.
+    var coursework: CourseworkDetail?
+    /// Unsaved edits to the selected assignment: marks and feedback by student code, and the rubric being edited.
+    var cwMarks: [String: CWMarks] = [:]
+    var rubricDraft: [RubricSection] = []
+    var rubricTotal: Double = 100
+    var rubricEdited = false
+    var showNewCoursework = false
+    var showBriefEditor = false
+    // The new-assignment and brief sheets
+    var newCourseworkTitle = ""
+    var newCourseworkBrief = ""
+    var newCourseworkFile: URL?
+    var briefTitleDraft = ""
+    var briefDraft = ""
+
+    func startNewCoursework() {
+        newCourseworkTitle = ""; newCourseworkBrief = ""; newCourseworkFile = nil
+        showNewCoursework = true
+    }
+    private var cwPoll: Task<Void, Never>?
+
+    var selectedCourseworkID: String? { if case .coursework(let id) = selection { return id } else { return nil } }
+    var filteredCourseworks: [CourseworkSummary] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        return q.isEmpty ? courseworks : courseworks.filter { $0.title.lowercased().contains(q) }
+    }
+    var isCoursework: Bool { selectedCourseworkID != nil }
+
+    func refreshCourseworks() async {
+        guard engineReady, let list: [CourseworkSummary] = try? await backend.get("/api/coursework") else { return }
+        let before = Dictionary(uniqueKeysWithValues: courseworks.map { ($0.id, $0.state) })
+        for c in list where before[c.id] == "running" && c.state != "running" { SystemIntegration.notifyMarked(c) }
+        if list != courseworks { courseworks = list }
+    }
+
+    func loadCoursework(_ id: String, keepEdits: Bool = false) async {
+        do {
+            let c: CourseworkDetail = try await backend.get("/api/coursework/\(id)")
+            guard selectedCourseworkID == id else { return }
+            coursework = c
+            if !keepEdits {
+                cwMarks = c.marks
+                rubricDraft = c.rubric.sections
+                rubricTotal = c.rubric.total ?? 100
+                rubricEdited = false
+                dirty = false
+            }
+            if c.running { pollCoursework(id) }
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    private func pollCoursework(_ id: String) {
+        cwPoll?.cancel()
+        cwPoll = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                guard let self, self.selectedCourseworkID == id else { return }
+                guard let c: CourseworkDetail = try? await self.backend.get("/api/coursework/\(id)") else { continue }
+                guard self.selectedCourseworkID == id else { return }
+                self.coursework = c
+                // Newly marked students appear as they finish, without overwriting the tutor's own edits.
+                for (code, m) in c.marks where self.cwMarks[code] == nil || !self.dirty { self.cwMarks[code] = m }
+                await self.refreshCourseworks()
+                if !c.running {
+                    if !self.dirty { self.cwMarks = c.marks }
+                    if !self.rubricEdited { self.rubricDraft = c.rubric.sections; self.rubricTotal = c.rubric.total ?? 100 }
+                    return
+                }
+            }
+        }
+    }
+
+    /// Creates an assignment from a pasted brief or a brief file, then reads its rubric.
+    func createCoursework(title: String, brief: String, briefFile: URL?) async {
+        struct Body: Encodable { let title: String; let task: String; let task_path: String? }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let made: CourseworkSummary = try await backend.send("POST", "/api/coursework",
+                                                                 Body(title: title, task: brief, task_path: briefFile?.path))
+            showNewCoursework = false
+            await refreshCourseworks()
+            await select(.coursework(made.id))
+            await extractRubric()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func updateBrief(title: String? = nil, brief: String? = nil) async {
+        guard let id = selectedCourseworkID else { return }
+        struct Body: Encodable { let title: String?; let task: String? }
+        do {
+            let c: CourseworkDetail = try await backend.send("PUT", "/api/coursework/\(id)/task", Body(title: title, task: brief))
+            coursework = c
+            await refreshCourseworks()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func extractRubric() async {
+        guard let id = selectedCourseworkID else { return }
+        do {
+            let _: OK = try await backend.send("POST", "/api/coursework/\(id)/rubric", ["provider": activeEngine.rawValue])
+            await loadCoursework(id)
+            pollCoursework(id)
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Saves the rubric as edited; confirming it lets marking start.
+    func saveRubric(confirm: Bool) async {
+        guard let id = selectedCourseworkID else { return }
+        struct Section: Encodable { let name: String; let max: Double; let criteria: String }
+        struct Body: Encodable { let sections: [Section]; let total: Double; let confirmed: Bool }
+        let sections = rubricDraft.map { Section(name: $0.name, max: $0.max, criteria: $0.criteria ?? "") }
+        do {
+            let c: CourseworkDetail = try await backend.send("PUT", "/api/coursework/\(id)/rubric",
+                                                             Body(sections: sections, total: rubricTotal, confirmed: confirm))
+            coursework = c
+            rubricDraft = c.rubric.sections
+            rubricTotal = c.rubric.total ?? 100
+            rubricEdited = false
+            if !dirty { cwMarks = c.marks }
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func addSubmissions() {
+        guard let id = selectedCourseworkID else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.message = "Choose the submissions: a folder (one folder or file per student, as exported from your VLE), zip files, or the students' files"
+        panel.prompt = "Add Submissions"
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        Task {
+            do {
+                let _: OK = try await backend.send("POST", "/api/coursework/\(id)/submissions", ["paths": panel.urls.map(\.path)])
+                await loadCoursework(id)
+                pollCoursework(id)
+            } catch { errorMessage = error.localizedDescription }
+        }
+    }
+
+    func renameStudent(_ code: String, to name: String) async {
+        guard let id = selectedCourseworkID, !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        struct Student: Encodable { let code: String; let name: String }
+        struct Body: Encodable { let students: [Student] }
+        do {
+            let c: CourseworkDetail = try await backend.send("PUT", "/api/coursework/\(id)/students",
+                                                             Body(students: [Student(code: code, name: name)]))
+            coursework = c
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func removeStudents(_ codes: [String]) async {
+        guard let id = selectedCourseworkID else { return }
+        do {
+            let c: CourseworkDetail = try await backend.send("POST", "/api/coursework/\(id)/remove", ["codes": codes])
+            coursework = c
+            for code in codes { cwMarks[code] = nil }
+            await refreshCourseworks()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Marks every unmarked student, or the ones given.
+    func markCoursework(_ codes: [String] = []) async {
+        guard let id = selectedCourseworkID else { return }
+        if dirty { guard await saveCoursework() else { return } }
+        if rubricEdited { await saveRubric(confirm: true) }
+        struct Body: Encodable { let provider: String; let codes: [String] }
+        do {
+            let _: OK = try await backend.send("POST", "/api/coursework/\(id)/mark", Body(provider: activeEngine.rawValue, codes: codes))
+            await loadCoursework(id)
+            await refreshCourseworks()
+            pollCoursework(id)
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func stopCoursework() async {
+        guard let id = selectedCourseworkID else { return }
+        try? await backend.post("/api/coursework/\(id)/cancel")
+        await loadCoursework(id, keepEdits: true)
+    }
+
+    func cwMark(_ code: String, _ key: String) -> Binding<String> {
+        Binding(get: { [unowned self] in self.cwMarks[code]?.sections[key].map { Fmt.mark($0) } ?? "" },
+                set: { [unowned self] text in
+                    let t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+                    var m = self.cwMarks[code] ?? CWMarks(sections: [:], feedback: "")
+                    if t.isEmpty { m.sections[key] = nil } else if let v = Double(t) { m.sections[key] = v } else { return }
+                    let keys = self.coursework?.sections.map(\.key) ?? []
+                    m.total = keys.allSatisfy { m.sections[$0] != nil } ? keys.reduce(0) { $0 + (m.sections[$1] ?? 0) } : nil
+                    self.cwMarks[code] = m
+                    self.dirty = true
+                })
+    }
+
+    func cwFeedback(_ code: String) -> Binding<String> {
+        Binding(get: { [unowned self] in self.cwMarks[code]?.feedback ?? "" },
+                set: { [unowned self] text in
+                    var m = self.cwMarks[code] ?? CWMarks(sections: [:], feedback: "")
+                    m.feedback = text
+                    self.cwMarks[code] = m
+                    self.dirty = true
+                })
+    }
+
+    /// Saves the tutor's mark and feedback edits.
+    @discardableResult
+    func saveCoursework() async -> Bool {
+        guard let id = selectedCourseworkID, let c = coursework else { return false }
+        let changed = cwMarks.filter { c.marks[$0.key] != $0.value }
+        if changed.isEmpty { dirty = false; return true }
+        for (code, m) in changed {
+            for s in c.sections {
+                if let v = m.sections[s.key], v < 0 || v > s.max {
+                    let name = c.students.first { $0.code == code }?.name ?? code
+                    errorMessage = "\(name)'s mark for \(s.name) must be between 0 and \(Fmt.mark(s.max))."
+                    return false
+                }
+            }
+        }
+        struct Mark: Encodable { let sections: [String: Double]; let feedback: String }
+        struct Body: Encodable { let marks: [String: Mark] }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let body = Body(marks: changed.mapValues { Mark(sections: $0.sections, feedback: $0.feedback) })
+            let updated: CourseworkDetail = try await backend.send("PUT", "/api/coursework/\(id)/marks", body)
+            coursework = updated
+            cwMarks = updated.marks
+            dirty = false
+            saveCount += 1
+            banner = Banner(kind: .success, text: "Saved.")
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func exportCoursework() async {
+        guard let id = selectedCourseworkID else { return }
+        if dirty { guard await saveCoursework() else { return } }
+        struct Exported: Decodable { let path: String }
+        do {
+            let exported: Exported = try await backend.send("POST", "/api/coursework/\(id)/export", [String: String]())
+            let url = URL(fileURLWithPath: exported.path)
+            banner = Banner(kind: .success, text: "Excel file exported: \(url.lastPathComponent)")
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            await loadCoursework(id, keepEdits: true)
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func revealCoursework(_ code: String? = nil) {
+        guard let id = selectedCourseworkID ?? deleteCourseworkID else { return }
+        Task { let _: OK? = try? await backend.send("POST", "/api/coursework/\(id)/reveal", ["code": code ?? ""]) }
+    }
+
+    var deleteCourseworkID: String?
+    var showDeleteCoursework = false
+
+    func confirmDeleteCoursework(_ id: String? = nil) {
+        guard let target = id ?? selectedCourseworkID else { return }
+        deleteCourseworkID = target
+        showDeleteCoursework = true
+    }
+
+    func deleteCoursework() async {
+        guard let id = deleteCourseworkID else { return }
+        deleteCourseworkID = nil
+        do {
+            try await backend.post("/api/coursework/\(id)/delete")
+            if id == selectedCourseworkID { dirty = false; await select(nil) }
+            await refreshCourseworks()
+        } catch { errorMessage = error.localizedDescription }
     }
 
     // MARK: Calibration

@@ -13,13 +13,20 @@
 - **Drafts are versioned.** **Add Next Draft…** (⌥⌘N) gives feedback on the next draft with the earlier feedback as context: what improved, and which priorities are still open. The student's notes on what they changed are optional.
 - Three readers (method, field and argument) read each draft, and the lead supervisor chooses the priorities.
 
+**Coursework marking**
+- **Mark a whole cohort's coursework** against your rubric (**New Coursework Marking…**, ⇧⌘M). Give the brief, pasted or as a file; Laurea reads its rubric (sections and maximum marks, or one overall mark) for you to check and confirm.
+- **Add the submissions as they come**: a VLE export (one folder or file per student, including Moodle's naming), zip files or loose files. PDF, Word, Jupyter notebooks (with their text outputs), code and text are read on your Mac.
+- **Names stay on your Mac.** Each submission is sent for marking with a code such as S01; names, student numbers and email addresses are replaced first, and come back only in the app and the Excel file.
+- Each submission is marked on its own against the confirmed rubric, two at a time: a mark per section and feedback of at most 50 words to the student. A moderation pass then compares each mark with the rest of the cohort, and near-identical submissions are found on your Mac. Both are prompts for you to look at, never verdicts, and no mark is changed.
+- Edit marks and feedback in a table, mark any student again, and **Export Excel…** (⇧⌘E): a row per student with the marks per section, the total and the feedback, and a sheet of flags.
+
 **Citation checks**
 - **Every reference is checked before the panel starts**, for dissertations, papers and drafts. Laurea reads the bibliography on your Mac and checks each reference against Crossref, OpenAlex and arXiv: whether the cited work exists, whether its authors and year match, and whether it has been retracted. Only the cited works' bibliographic details are sent (titles, authors, years, venues, DOIs and arXiv ids), never anything else from the document.
 - The examiners and reviewers judge the references with this check in hand: a reference that isn't found is a reason to look closer, not proof of fabrication, and a retracted work is flagged.
 - It works with numbered (IEEE-style) and author-year bibliographies, and never holds a run up for more than a few minutes.
 
 **Across the app**
-- The sidebar has a **Supervision** section, and examinations show their corrections checks beneath them. Dropped PDFs can also be drafts for feedback.
+- The sidebar has **Supervision** and **Coursework** sections, and examinations show their corrections checks beneath them. Dropped PDFs can also be drafts for feedback. The welcome screen offers all four.
 - **Examining Standards** cover corrections checks and supervision feedback too.
 
 **Development**

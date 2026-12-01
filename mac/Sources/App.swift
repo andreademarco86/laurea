@@ -31,14 +31,20 @@ struct LaureaApp: App {
                 Button("New Draft Feedback…") { model.chooseAndImport(.supervision) }
                     .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(!model.engineReady)
+                Button("New Coursework Marking…") { model.startNewCoursework() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
+                    .disabled(!model.engineReady)
             }
             CommandGroup(replacing: .saveItem) {
                 Button("Save") { Task { await model.save() } }
                     .keyboardShortcut("s")
                     .disabled(!model.canSave)
-                Button("Export \(model.documentNoun.capitalized)…") { Task { await model.exportWord() } }
-                    .keyboardShortcut("e", modifiers: [.command, .shift])
-                    .disabled(!model.hasDraft || model.detail?.state == "running")  // export explains what's missing
+                Button(model.isCoursework ? "Export Excel…" : "Export \(model.documentNoun.capitalized)…") {
+                    Task { if model.isCoursework { await model.exportCoursework() } else { await model.exportWord() } }
+                }
+                .keyboardShortcut("e", modifiers: [.command, .shift])
+                .disabled(model.isCoursework ? (model.coursework?.running ?? true)
+                          : (!model.hasDraft || model.detail?.state == "running"))  // export explains what's missing
             }
             CommandMenu("Examination") {
                 Button(model.isReview ? "Review Paper" : model.detail?.isCorrections == true ? "Check Corrections"
@@ -66,9 +72,10 @@ struct LaureaApp: App {
                     .keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Open Calibration Notes") { model.openCalibrationNotes() }
                 Divider()
-                Button("Move to Trash…") { model.confirmDelete() }
+                Button("Move to Trash…") { if model.isCoursework { model.confirmDeleteCoursework() } else { model.confirmDelete() } }
                     .keyboardShortcut(.delete, modifiers: [.command])
-                    .disabled(model.detail == nil || model.detail?.state == "running")
+                    .disabled(model.isCoursework ? (model.coursework?.running ?? true)
+                              : (model.detail == nil || model.detail?.state == "running"))
             }
             SidebarCommands()
             InspectorCommands()
@@ -98,7 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard let model = AppModel.current else { return .terminateNow }
         if model.dirty {
             let a = NSAlert()
-            a.messageText = "Save changes to the \(model.documentNoun)?"
+            a.messageText = model.isCoursework ? "Save changes to the marks?" : "Save changes to the \(model.documentNoun)?"
             a.informativeText = "Your changes will be lost if you don't save them."
             a.addButton(withTitle: "Save")
             a.addButton(withTitle: "Cancel")

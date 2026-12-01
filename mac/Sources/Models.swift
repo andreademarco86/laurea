@@ -833,3 +833,89 @@ enum Engine: String, CaseIterable, Identifiable {
         [adaptiveEffort: "Adaptive", "low": "Light", "medium": "Standard", "high": "Thorough", "xhigh": "Very thorough", "max": "Maximum", "ultra": "Ultra"][e] ?? e.capitalized
     }
 }
+
+// MARK: - Coursework
+
+struct CWProgress: Codable, Hashable {
+    let done: Int
+    let total: Int
+    let phase: String
+}
+
+struct CourseworkSummary: Codable, Identifiable, Hashable {
+    let id: String
+    let title: String
+    let created: String
+    let state: String
+    let students: Int
+    let marked: Int
+    var progress: CWProgress?
+}
+
+struct RubricSection: Codable, Hashable, Identifiable {
+    var key: String
+    var name: String
+    var max: Double
+    var criteria: String?
+    var id: String { key }
+}
+
+struct Rubric: Codable, Equatable {
+    var sections: [RubricSection]
+    var total: Double?
+    var source: String?
+    var confirmed: Bool?
+}
+
+struct CWStudent: Codable, Identifiable, Hashable {
+    let code: String
+    var name: String
+    var files: [String]?
+    var state: String?
+    var chars: Int?
+    var truncated: Bool?
+    var unread: [String]?
+    var id: String { code }
+}
+
+struct CWMarks: Codable, Equatable {
+    var sections: [String: Double]
+    var reasons: [String: String]?
+    var total: Double?
+    var feedback: String
+    var flags: [String]?
+    var edited: Bool?
+}
+
+struct SimilarPair: Codable, Hashable {
+    let a: String
+    let b: String
+    let score: Double
+}
+
+/// An assignment being marked: the brief, the rubric, the students (real names stay on this Mac) and their marks.
+struct CourseworkDetail: Codable {
+    let id: String
+    let title: String
+    let created: String
+    /// "running" while a step runs; otherwise new, ready, done, error, cancelled or interrupted.
+    let state: String
+    /// The step: importing, rubric, marking, ready, done…
+    let phase: String?
+    let message: String?
+    let progress: CWProgress?
+    let task: String
+    let rubric: Rubric
+    /// The sections marks are given for: the rubric's own, or one overall mark.
+    let sections: [RubricSection]
+    let students: [CWStudent]
+    let marks: [String: CWMarks]
+    let similar: [SimilarPair]
+    let moderation: [String: String]
+    let export: String?
+
+    var running: Bool { state == "running" }
+    var hasSections: Bool { !rubric.sections.isEmpty }
+    var markTotal: Double { sections.reduce(0) { $0 + $1.max } }
+    var unmarked: Int { students.filter { $0.state != "done" }.count }
+}

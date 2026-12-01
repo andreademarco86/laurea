@@ -31,7 +31,7 @@ struct ContentView: View {
         } message: {
             Text("Dissertations get an examiner's report with marks. Papers get a review for a journal or conference. Drafts get a supervisor's feedback for the next draft.")
         }
-        .alert("Save changes to the \(model.documentNoun)?", isPresented: $model.showDiscardAlert) {
+        .alert(model.isCoursework ? "Save changes to the marks?" : "Save changes to the \(model.documentNoun)?", isPresented: $model.showDiscardAlert) {
             Button("Save") { Task { await model.confirmDiscard(save: true) } }
             Button("Don't Save", role: .destructive) { Task { await model.confirmDiscard(save: false) } }
             Button("Cancel", role: .cancel) { model.pendingSelection = nil }
@@ -49,6 +49,12 @@ struct ContentView: View {
             Text("Its PDF, report or review and working notes are moved to the Trash, and it is removed from your calibration. You can restore the files from the Trash.")
         }
         .sheet(isPresented: $model.showRevise) { ReviseSheet() }
+        .sheet(isPresented: $model.showNewCoursework) { NewCourseworkSheet() }
+        .confirmationDialog("Move this coursework to the Trash?", isPresented: $model.showDeleteCoursework) {
+            Button("Move to Trash", role: .destructive) { Task { await model.deleteCoursework() } }
+        } message: {
+            Text("Its brief, rubric, submissions, marks and exports are moved to the Trash. You can restore them from the Trash.")
+        }
         .sheet(isPresented: $model.showSetup) { SetupView().environment(model) }
     }
 }
@@ -94,6 +100,19 @@ struct SidebarView: View {
                     }
                 }
             }
+            let courseworks = model.filteredCourseworks
+            if !courseworks.isEmpty {
+                Section("Coursework") {
+                    ForEach(courseworks) { c in
+                        CourseworkRow(coursework: c)
+                            .tag(SidebarItem.coursework(c.id))
+                            .contextMenu {
+                                Button("Move to Trash…", role: .destructive) { model.confirmDeleteCoursework(c.id) }
+                                    .disabled(c.state == "running")
+                            }
+                    }
+                }
+            }
             if !drafts.isEmpty {
                 // One group per piece of work: the newest draft, then the earlier drafts beneath it.
                 let works = Dictionary(grouping: drafts) { $0.series ?? $0.id }.values
@@ -108,13 +127,13 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .onDeleteCommand { model.confirmDelete() }
+        .onDeleteCommand { if model.isCoursework { model.confirmDeleteCoursework() } else { model.confirmDelete() } }
         .searchable(text: Binding(get: { model.search }, set: { model.search = $0 }), placement: .sidebar, prompt: "Search")
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) { Divider(); EngineStatusBar() }.background(.bar)
         }
         .overlay {
-            if model.engineReady && model.exams.isEmpty {
+            if model.engineReady && model.exams.isEmpty && model.courseworks.isEmpty {
                 ContentUnavailableView {
                     Label("Nothing Here Yet", systemImage: "doc.text.magnifyingglass")
                 } description: {
@@ -128,6 +147,7 @@ struct SidebarView: View {
                     Button("New Examination…") { model.chooseAndImport() }
                     Button("New Paper Review…") { model.chooseAndImport(.review) }
                     Button("New Draft Feedback…") { model.chooseAndImport(.supervision) }
+                    Button("New Coursework Marking…") { model.startNewCoursework() }
                 } label: {
                     Label("New", systemImage: "plus")
                 } primaryAction: {
@@ -354,6 +374,13 @@ struct DetailView: View {
                     } else {
                         ProgressView()
                     }
+                case .coursework:
+                    if let c = model.coursework {
+                        CourseworkView(detail: c)
+                            .toolbar { CourseworkToolbar(detail: c) }
+                    } else {
+                        ProgressView()
+                    }
                 case nil:
                     WelcomeView()
                 }
@@ -396,6 +423,30 @@ struct ExamView: View {
             return student.isEmpty ? file : student
         }
         return model.draft?.student.isEmpty == false ? model.draft!.student : file
+    }
+}
+
+struct CourseworkToolbar: ToolbarContent {
+    @Environment(AppModel.self) private var model
+    let detail: CourseworkDetail
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button { Task { await model.exportCoursework() } } label: { Label("Export Excel", systemImage: "square.and.arrow.up") }
+                .help("Export the marks and feedback as an Excel file (⇧⌘E)")
+                .disabled(detail.running || detail.students.count == detail.unmarked)
+            Button { Task { await model.save() } } label: {
+                if model.isSaving { ProgressView().controlSize(.small) } else { Label("Save", systemImage: "checkmark") }
+            }
+            .help("Save your mark and feedback edits (⌘S)")
+            .disabled(!model.canSave)
+            Button { model.revealCoursework() } label: { Label("Show in Finder", systemImage: "folder") }
+                .help("Show this coursework's folder in Finder")
+            if !detail.running {
+                Button(role: .destructive) { model.confirmDeleteCoursework() } label: { Label("Move to Trash", systemImage: "trash") }
+                    .help("Move this coursework to the Trash (⌘⌫)")
+            }
+        }
     }
 }
 

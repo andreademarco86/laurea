@@ -30,24 +30,32 @@ struct WelcomeView: View {
                     FeatureRow(icon: "dial.medium.fill", tint: .green, title: "Learns your standard",
                                text: "Adjust the marks or the recommendation, and Laurea calibrates the next draft to you.")
                     FeatureRow(icon: "signature", tint: .purple, title: "Ready to send",
-                               text: "Signed examiner's and corrections reports, reviews and feedback, in Word.")
+                               text: "Signed examiner's and corrections reports, reviews and feedback in Word, and coursework marks in Excel.")
                 }
                 .frame(maxWidth: 460)
-                HStack(spacing: 16) {
-                    StartCard(icon: "graduationcap", tint: .indigo, title: "Examine a Dissertation",
-                              text: "BSc, MSc or PhD: marks, viva questions and corrections.", shortcut: "⌘N") {
-                        model.chooseAndImport()
+                Grid(horizontalSpacing: 16, verticalSpacing: 16) {
+                    GridRow {
+                        StartCard(icon: "graduationcap", tint: .indigo, title: "Examine a Dissertation",
+                                  text: "BSc, MSc or PhD: marks, viva questions and corrections.", shortcut: "⌘N") {
+                            model.chooseAndImport()
+                        }
+                        StartCard(icon: "doc.text.magnifyingglass", tint: .teal, title: "Review a Paper",
+                                  text: "For a journal or conference: recommendation, scores and changes.", shortcut: "⇧⌘N") {
+                            model.chooseAndImport(.review)
+                        }
                     }
-                    StartCard(icon: "doc.text.magnifyingglass", tint: .teal, title: "Review a Paper",
-                              text: "For a journal or conference: recommendation, scores and changes.", shortcut: "⇧⌘N") {
-                        model.chooseAndImport(.review)
-                    }
-                    StartCard(icon: "text.bubble", tint: .orange, title: "Feedback on a Draft",
-                              text: "As a supervisor: priorities, comments and edits for the next draft.", shortcut: "⇧⌘D") {
-                        model.chooseAndImport(.supervision)
+                    GridRow {
+                        StartCard(icon: "text.bubble", tint: .orange, title: "Feedback on a Draft",
+                                  text: "As a supervisor: priorities, comments and edits for the next draft.", shortcut: "⇧⌘D") {
+                            model.chooseAndImport(.supervision)
+                        }
+                        StartCard(icon: "tablecells", tint: .mint, title: "Mark Coursework",
+                                  text: "A whole cohort against your rubric: marks, feedback and an Excel sheet.", shortcut: "⇧⌘M") {
+                            model.startNewCoursework()
+                        }
                     }
                 }
-                .frame(maxWidth: 820)
+                .frame(maxWidth: 560)
                 .disabled(!model.engineReady)
                 Text("or drop PDFs anywhere in this window")
                     .font(.callout).foregroundStyle(.tertiary)
@@ -274,6 +282,15 @@ enum SystemIntegration {
         c.body = body
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: exam.id + "-" + exam.state, content: c, trigger: nil))
+        NSApp.requestUserAttention(.informationalRequest)
+    }
+
+    static func notifyMarked(_ c: CourseworkSummary) {
+        let n = UNMutableNotificationContent()
+        n.title = c.state == "done" ? "Marking finished" : "Marking needs attention"
+        n.body = "\(c.title) · \(c.marked) of \(c.students) marked"
+        n.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: c.id + "-" + c.state, content: n, trigger: nil))
         NSApp.requestUserAttention(.informationalRequest)
     }
 

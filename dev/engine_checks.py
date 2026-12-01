@@ -6,6 +6,7 @@ Run by dev/check.sh. Uses a temporary data folder, so it never touches real exam
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -506,6 +507,109 @@ check("dissertation, paper and draft prompts tell the run that the references we
       all("refcheck.md" in t for t in (sv.build_exam_prompt("x", skill), sv.build_review_prompt("x", skill),
                                         sv.build_doc_prompt("supervision", "x", skill))))
 
+# ---- coursework: grouping, reading and coding submissions, marks and the Excel export (no engine runs)
+cohort = Path(tmp) / "cohort"
+for folder in ("Jane Doe_123456_assignsubmission_file_", "Tom Smith_654321_assignsubmission_file_",
+               "Ann Lee_777777_assignsubmission_file_"):
+    (cohort / folder).mkdir(parents=True)
+docx_path = cohort / "Jane Doe_123456_assignsubmission_file_" / "report.docx"
+with zipfile.ZipFile(docx_path, "w") as z:
+    z.writestr("word/document.xml", '<w:document><w:body><w:p><w:r><w:t>Report by Jane Doe (123456), '
+               'jane.doe@uni.edu.</w:t></w:r></w:p><w:p><w:r><w:t>We train a classifier &amp; test it.</w:t></w:r></w:p>'
+               '</w:body></w:document>')
+(cohort / "Jane Doe_123456_assignsubmission_file_" / "model.py").write_text("print('Jane')\n", encoding="utf-8")
+(cohort / "Tom Smith_654321_assignsubmission_file_" / "work.ipynb").write_text(json.dumps({"cells": [
+    {"cell_type": "markdown", "source": ["# Tom's analysis"]},
+    {"cell_type": "code", "source": ["x = 1\n", "print(x)"], "outputs": [{"output_type": "stream", "text": ["1\n"]},
+                                                                       {"data": {"image/png": "..."}}]}]}), encoding="utf-8")
+shared_text = " ".join(f"Step {i}: the method sorts block {i} of the data, then counts each value in block {i} twice "
+                       f"so that a missing value in row {i * 7} is caught." for i in range(12))
+inner = Path(tmp) / "ann.zip"
+with zipfile.ZipFile(inner, "w") as z:
+    z.writestr("answer.md", shared_text)
+    z.writestr("../escape.txt", "outside")
+shutil.copyfile(inner, cohort / "Ann Lee_777777_assignsubmission_file_" / "ann.zip")
+(cohort / "Ben Ray.md").write_text(shared_text, encoding="utf-8")
+groups = sv.group_submissions([str(cohort)], Path(tmp))
+check("a VLE export is grouped one student per folder, with zips unpacked and loose files as students",
+      sorted(g["name"] for g in groups.values()) == ["Ann Lee", "Ben Ray", "Jane Doe", "Tom Smith"]
+      and groups["jane doe"]["number"] == "123456" and not (Path(tmp) / "escape.txt").exists()
+      and [shown for _, shown in groups["ann lee"]["files"]] == ["answer.md"], str({k: v["files"] for k, v in groups.items()})[:300])
+sv.COURSEWORK.mkdir(parents=True, exist_ok=True)
+cw = sv.COURSEWORK / "20261201-130000-Lab_1"
+cw.mkdir()
+(cw / "task.md").write_text("Build a classifier and report on it.", encoding="utf-8")
+sv.write_json(cw / "status.json", {"kind": "coursework", "title": "Lab 1", "created": "2026-12-01T13:00:00", "state": "new"})
+sv.write_json(cw / "roster.json", {"students": []})
+sv.CW_RUNS[cw.name] = {"cancel": False, "procs": set()}
+sv.import_submissions(cw.name, [str(cohort)])
+students = sv.roster(cw)["students"]
+jane = next(x for x in students if x["name"] == "Jane Doe")
+jane_text = (cw / "submissions" / jane["code"] / "submission.md").read_text()
+tom = next(x for x in students if x["name"] == "Tom Smith")
+tom_text = (cw / "submissions" / tom["code"] / "submission.md").read_text()
+check("submissions are read on this Mac and coded: no name, student number or email reaches the text for marking",
+      len(students) == 4 and sv.cw_status(cw)["state"] == "ready" and "Jane" not in jane_text and "Doe" not in jane_text
+      and "123456" not in jane_text and "@" not in jane_text and "[Student]" in jane_text
+      and "We train a classifier & test it." in jane_text and "print(" in jane_text, jane_text[:300])
+check("notebooks are read cell by cell with their text outputs, and figures are noted",
+      "[cell 2: code]" in tom_text and "[output]\n1" in tom_text and "a figure, not included" in tom_text and "Tom" not in tom_text, tom_text[:300])
+secs = [{"key": "s1", "name": "Method", "max": 40}, {"key": "s2", "name": "Report", "max": 10}]
+settled = sv.settle_marks({"sections": {"s1": {"mark": 52, "reason": "Strong."}, "s2": {"mark": 7.3}},
+                           "feedback": " ".join(["Good work overall."] * 30), "flags": []}, secs)
+check("marks are kept within each section's range, and long feedback is cut to 50 words",
+      settled["sections"] == {"s1": 40, "s2": 7.5} and settled["total"] == 47.5 and len(settled["feedback"].split()) <= 50
+      and any("shortened" in f for f in settled["flags"]), str(settled))
+pairs = sv.similar_submissions(cw, students)
+codes = {x["code"]: x["name"] for x in students}
+check("near-identical submissions are flagged as a pair", len(pairs) == 1 and
+      {codes[pairs[0]["a"]], codes[pairs[0]["b"]]} == {"Ann Lee", "Ben Ray"}, str(pairs))
+check("a rubric needs named sections with maxima above 0",
+      sv.valid_rubric({"sections": secs, "total": 50}) and not sv.valid_rubric({"sections": [{"name": "", "max": 5}]})
+      and not sv.valid_rubric({"sections": [{"name": "A", "max": 0}]}))
+sv.write_json(cw / "rubric.json", sv.norm_rubric({"sections": secs}, source="task", confirmed=True))
+sv.write_json(cw / "marks.json", {jane["code"]: settled})
+sv.write_json(cw / "flags.json", {"similar": pairs})
+out, problem = sv.export_coursework(cw)
+with zipfile.ZipFile(out) as z:
+    marks_xml = z.read("xl/worksheets/sheet1.xml").decode()
+    flags_xml = z.read("xl/worksheets/sheet2.xml").decode()
+check("the Excel export has a column per rubric section, the total and the feedback, and a flags sheet",
+      problem is None and "Method (/40)" in marks_xml and "Total (/50)" in marks_xml and "Jane Doe" in marks_xml
+      and "<v>47.5</v>" in marks_xml and "Very similar to" in flags_xml, str(problem))
+sv.CW_RUNS.pop(cw.name, None)
+
+# A whole marking run with a stand-in engine: each marker writes marks.json from what is in its folder.
+seen = {}
+
+
+def fake_stream(cmd, cwd, provider, on_item, register):
+    folder = Path(cwd)
+    text = (folder / "submission.md").read_text()
+    seen[text.splitlines()[0]] = {"files": sorted(p.name for p in folder.iterdir()), "text": text}
+    rubric = json.loads((folder / "rubric.json").read_text())
+    sv.write_json(folder / "marks.json", {"sections": {x["key"]: {"mark": x["max"] - 1, "reason": "Fine."} for x in rubric["sections"]},
+                                          "feedback": "Clear and correct work; explain your choices more.", "flags": []})
+    return 0, "done", False
+
+
+real_stream, real_pass = sv.run_stream, sv.adaptive_pass
+sv.run_stream = fake_stream
+sv.adaptive_pass = lambda *a, **k: '{"notes": [{"code": "S01", "note": "Higher than similar work."}]}'
+sv.write_json(cw / "marks.json", {})
+sv.CW_RUNS[cw.name] = {"cancel": False, "procs": set()}
+sv.mark_cohort(cw.name, "claude", "/bin/true", [])
+sv.run_stream, sv.adaptive_pass = real_stream, real_pass
+marked = sv.read_json(cw / "marks.json", {})
+flags = sv.read_json(cw / "flags.json", {})
+check("a marking run marks every student from only the brief, the rubric, the workflow and their coded submission",
+      sv.cw_status(cw)["state"] == "done" and len(marked) == 4 and all(m["total"] == 48 for m in marked.values())
+      and all(v["files"] == ["coursework.md", "rubric.json", "submission.md", "task.md"] for v in seen.values())
+      and not any("Jane" in v["text"] or "Smith" in v["text"] for v in seen.values()), str(seen)[:300])
+check("after marking, the cohort is moderated and similar submissions are recorded for the tutor",
+      flags.get("moderation", {}).get("S01") == "Higher than similar work." and len(flags.get("similar", [])) == 1, str(flags))
+check("every student is shown as marked", all(x["state"] == "done" for x in sv.roster(cw)["students"]))
+
 # ---- the HTTP API the app decodes, for the new kinds of document
 import http.client
 import threading
@@ -558,6 +662,22 @@ check("the next draft joins the same supervision series", code == 200 and up_n.g
 code, listing = api("GET", "/api/exams")
 check("the sidebar list shows every kind", code == 200 and {"examination", "corrections", "supervision", "review"}
       <= {e.get("kind") for e in listing}, str({e.get("kind") for e in listing}))
+code, made = api("POST", "/api/coursework", {"title": "Lab 2", "task": "Write a sorting program."})
+check("a coursework assignment is created from a pasted brief", code == 200 and made["title"] == "Lab 2", str(made))
+code, cwd = api("PUT", f"/api/coursework/{made['id']}/rubric", {"sections": [{"name": "Code", "max": 30},
+                                                                            {"name": "Report", "max": 20}], "confirmed": True})
+check("a confirmed rubric is saved with its total", code == 200 and cwd["rubric"]["confirmed"] and cwd["rubric"]["total"] == 50
+      and [x["key"] for x in cwd["sections"]] == ["s1", "s2"], str(cwd)[:300])
+code, listing = api("GET", "/api/coursework")
+check("the coursework list shows the assignment", code == 200 and any(x["id"] == made["id"] for x in listing), str(listing)[:200])
+code, detail = api("GET", f"/api/coursework/{cw.name}")
+check("an assignment's detail carries the students, marks, flags and rubric the app needs",
+      code == 200 and {"task", "rubric", "sections", "students", "marks", "similar", "moderation", "phase", "message"} <= set(detail)
+      and len(detail["students"]) == 4, str(detail)[:300])
+code, edited = api("PUT", f"/api/coursework/{cw.name}/marks", {"marks": {jane["code"]: {"sections": {"s1": 30}, "feedback": "Fine."}}})
+check("a tutor's mark edit is kept, and the total follows it",
+      code == 200 and edited["marks"][jane["code"]]["total"] == 30 + marked[jane["code"]]["sections"]["s2"]
+      and edited["marks"][jane["code"]]["edited"], str(edited["marks"])[:200])
 server.shutdown()
 print(f"\nengine checks: {'all passed' if not failures else str(len(failures)) + ' failed'}")
 sys.exit(1 if failures else 0)

@@ -3,7 +3,7 @@
 Laurea is a macOS app for dissertation examiners and paper reviewers.
 - It drafts examiner's reports for **BSc, MSc and PhD** dissertations, with suggested marks on your institution’s grading scale, page-referenced feedback, viva questions and corrections. You review the draft, decide the marks and export a signed Word report.
 - It reviews **journal and conference papers** before submission, as a referee at the target venue would, on that venue's own form and scale: a recommendation, scores, strengths and weaknesses, questions for the authors and required changes.
-- It checks the **corrections** in a corrected dissertation against your report, and drafts a supervisor's **feedback on a student's draft**.
+- It checks the **corrections** in a corrected dissertation against your report, drafts a supervisor's **feedback on a student's draft**, and **marks a cohort's coursework** against your rubric, into an Excel sheet.
 
 **[Download the latest Laurea for macOS (.dmg)](https://github.com/andreademarco86/laurea/releases/latest/download/Laurea.dmg)** · [Release notes](https://github.com/andreademarco86/laurea/releases/latest) · [Changelog](CHANGELOG.md)
 
@@ -63,6 +63,16 @@ It is written in your voice as an anonymous reviewer. Three reviewers read each 
 3. The feedback is written to the student, as their supervisor: where the draft stands against what the level expects, three to five priorities for the next draft, comments by section, line edits and questions for your next meeting. It never gives a mark or grade. An indicative grade, for you only, is under **Internal notes**.
 4. When the next draft arrives, click **Add Next Draft…** (**⌥⌘N**). The new feedback says what improved and which earlier priorities are still open. You can attach the student's notes on what they changed.
 5. Click **Export Feedback** (**⇧⌘E**) for a Word copy to send.
+
+## Mark coursework
+
+1. Click **New Coursework Marking…** (**⇧⌘M**). Give the assignment a title, and paste its brief or choose the brief's file (PDF, Word, Markdown or text).
+2. Laurea reads the rubric from the brief: the sections and their maximum marks. If the brief gives none, each student gets one overall mark (out of 100, or a total you set). Check the rubric, edit or add sections, and click **Confirm Rubric**.
+3. Click **Add Submissions…** and choose the submissions: a folder exported from your VLE (one folder or file per student, including Moodle's naming), zip files, or the students' files. PDF, Word, Jupyter notebooks (with their text outputs), code and text files are read. Check the student names, and edit any that are wrong.
+4. Click **Mark All**. Each submission is marked on its own against the confirmed rubric: a mark per section and feedback of at most 50 words. Then the whole cohort's marks are compared, and near-identical submissions are found on your Mac. Both appear under **For You to Check**, as prompts to look, never verdicts.
+5. Edit any mark or feedback in the table (right-click a student to mark them again), then click **Export Excel…** (**⇧⌘E**). The workbook has a row per student with the marks per section, the total and the feedback, and a second sheet of flags.
+
+Student names, student numbers and email addresses never leave your Mac: each submission is sent for marking with a code such as S01, and the names come back only in the app and the Excel file. Marking reads text, code and notebook outputs; figures and images are not viewed.
 
 ## What the report contains
 
@@ -133,7 +143,7 @@ Use **Evidence for learned offsets** to see how many examinations support each a
 
 ## Your data
 
-Laurea sends the material needed for each examination, review or revision to your selected provider. To check references, it sends only the cited works' titles, authors, years, venues, DOIs and arXiv ids to Crossref, OpenAlex and arXiv. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. Examinations, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
+Laurea sends the material needed for each examination, review or revision to your selected provider. To check references, it sends only the cited works' titles, authors, years, venues, DOIs and arXiv ids to Crossref, OpenAlex and arXiv. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. For coursework, only the brief, the rubric and each student's coded submission are sent: names, student numbers and email addresses are replaced on your Mac first. Examinations, coursework, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
 
 ## Troubleshooting
 
