@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// The examining standards: the conversation that teaches them, and their history of changes.
+/// The standards: the conversation that teaches them, and their history of changes.
 @Observable
 @MainActor
 final class StandardsStore {
@@ -10,6 +10,8 @@ final class StandardsStore {
 
     init(app: AppModel) { self.app = app }
 
+    /// The kind of work being taught: dissertations, papers, supervision or coursework.
+    var scope: Library = .dissertations
     var chat: SkillChat?
     var input = ""
     var history: [SkillRevision] = []
@@ -35,7 +37,7 @@ final class StandardsStore {
         sending = true
         defer { sending = false }
         do {
-            let body = ["provider": app.engine.active.rawValue, "message": msg]
+            let body = ["provider": app.engine.active.rawValue, "message": msg, "scope": scope.rawValue]
             let _: OK = try await app.backend.send("POST", "/api/skill/chat", body)
             input = ""
             await loadChat()

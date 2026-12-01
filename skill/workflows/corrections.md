@@ -12,6 +12,8 @@ In `<work>/previous/` (`<work>` is the extraction folder):
 
 The corrected dissertation is in `pages.txt`, with page images through `render_pages.py`.
 
+`references/house-preferences.md` holds the examiner's standing rules: follow those under **All work** and **Dissertations**. They override this workflow where they conflict.
+
 ## Workflow
 
 1. **List the required corrections** in `<work>/checklist.md`: every substantial correction (S1…) and minor correction (C1…) from `examiner-report.md`, in order. If an earlier corrections report exists, start from it: corrections it marked Done stay Done unless the new version undid them, and the corrections it listed under "Further corrections required" are the focus now.

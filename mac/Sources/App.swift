@@ -83,6 +83,8 @@ struct LaureaApp: App {
                         .disabled(model.nextVersionLabel == nil || model.detail?.state == "running")
                 }
                 Divider()
+                let kind = model.library.hasItems ? model.library : model.standards.scope
+                Button("Edit Standards for \(kind.title)…") { model.openStandards(for: kind) }
                 Button("Open Calibration Notes") { model.calibration.openNotes() }
             }
             SidebarCommands()

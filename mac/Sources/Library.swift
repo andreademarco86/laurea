@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The kinds of work, shown in the window's left column. The first four hold items, listed in the middle column;
-/// the examining standards and calibration are single pages.
+/// the standards and calibration are single pages.
 enum Library: String, CaseIterable, Identifiable, Hashable {
     case dissertations, papers, supervision, coursework, standards, calibration
 
@@ -16,7 +16,7 @@ enum Library: String, CaseIterable, Identifiable, Hashable {
         case .papers: "Paper Reviews"
         case .supervision: "Supervision"
         case .coursework: "Coursework"
-        case .standards: "Examining Standards"
+        case .standards: "Standards"
         case .calibration: "Calibration"
         }
     }
@@ -109,6 +109,60 @@ enum Library: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// The Standards page, for this kind of work.
+    var standardsSubtitle: String {
+        switch self {
+        case .papers: "How papers are reviewed, in plain words"
+        case .supervision: "How drafts get feedback, in plain words"
+        case .coursework: "How coursework is marked, in plain words"
+        default: "How dissertations are examined, in plain words"
+        }
+    }
+
+    var standardsIntro: String {
+        switch self {
+        case .papers: "Describe how you want papers reviewed. Every future review follows your standards."
+        case .supervision: "Describe the feedback you want students to get on their drafts. Every future draft follows your standards."
+        case .coursework: "Describe how you want coursework marked. Every future marking run follows your standards."
+        default: "Describe how you want dissertations examined and corrections checked. Every future examination follows your standards."
+        }
+    }
+
+    var standardsPrompt: String {
+        switch self {
+        case .papers: "Describe a change, or ask how papers are reviewed…"
+        case .supervision: "Describe a change, or ask how drafts get feedback…"
+        case .coursework: "Describe a change, or ask how coursework is marked…"
+        default: "Describe a change, or ask how dissertations are examined…"
+        }
+    }
+
+    var standardsSuggestions: [String] {
+        switch self {
+        case .papers: [
+            "Always ask whether the code and data will be released, and say what is missing.",
+            "Be gentler with writing problems in papers by authors writing in a second language.",
+            "How do you decide between minor and major revision?",
+        ]
+        case .supervision: [
+            "For BSc students, keep the priorities to three and explain each in simple terms.",
+            "Always comment on whether the research questions are answerable in the time left.",
+            "How does feedback on a proposal differ from feedback on a full draft?",
+        ]
+        case .coursework: [
+            "Don't mark down for code style unless the brief asks for it.",
+            "In the feedback, always name one specific thing the student did well.",
+            "How do you decide a mark when the report and the code disagree?",
+        ]
+        default: [
+            "Be stricter about reproducibility: penalise missing code or data release in (c) and (d).",
+            "Add a house rule: always ask one viva question about ethics and data protection.",
+            "How is a PhD thesis marked differently from an MSc dissertation?",
+            "What is checked in astronomy and physics theses?",
+        ]
+        }
+    }
+
     /// The library an examination, review or draft belongs to.
     init(exam: ExamSummary) {
         self = exam.isReview ? .papers : exam.isSupervision ? .supervision : .dissertations
@@ -121,24 +175,32 @@ struct LibrarySidebar: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let selection = Binding<Library?>(get: { model.library }, set: { if let l = $0 { model.requestLibrary(l) } })
-        List(selection: selection) {
-            Section {
-                ForEach(Library.collections) { lib in
-                    Label(lib.title, systemImage: lib.icon)
-                        .badge(model.count(lib))
-                        .tag(lib)
-                }
-            }
-            Section("Examiner") {
-                ForEach(Library.pages) { lib in
-                    Label(lib.title, systemImage: lib.icon).tag(lib)
-                }
+        // Two lists share the selection: the kinds of work at the top, and the examiner's own pages pinned at the
+        // bottom, above the engine status. Each highlights only its own rows.
+        let work = Binding<Library?>(get: { model.library.hasItems ? model.library : nil },
+                                     set: { if let l = $0 { model.requestLibrary(l) } })
+        let pages = Binding<Library?>(get: { model.library.hasItems ? nil : model.library },
+                                      set: { if let l = $0 { model.requestLibrary(l) } })
+        List(selection: work) {
+            ForEach(Library.collections) { lib in
+                Label(lib.title, systemImage: lib.icon)
+                    .badge(model.count(lib))
+                    .tag(lib)
             }
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) { Divider(); EngineStatusBar() }.background(.bar)
+            VStack(spacing: 0) {
+                List(selection: pages) {
+                    ForEach(Library.pages) { lib in
+                        Label(lib.title, systemImage: lib.icon).tag(lib)
+                    }
+                }
+                .listStyle(.sidebar)
+                .scrollDisabled(true)
+                .frame(height: 74)
+                VStack(spacing: 0) { Divider(); EngineStatusBar() }.background(.bar)
+            }
         }
     }
 }

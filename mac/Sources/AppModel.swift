@@ -317,6 +317,7 @@ final class AppModel {
     /// Called by the left column; asks before throwing away edits, then opens the item last open there.
     func requestLibrary(_ lib: Library) {
         guard lib != library else { return }
+        if lib == .standards && library.hasItems { standards.scope = library }  // teach the kind of work you were in
         let target: SidebarItem? = lib == .standards ? .skill : lib == .calibration ? .calibration : lastSelection[lib]
         if dirty {
             pendingLibrary = lib
@@ -351,6 +352,12 @@ final class AppModel {
         case .coursework: return .coursework
         case .exam(let id): return exams.first { $0.id == id }.map(Library.init(exam:))
         }
+    }
+
+    /// Opens Standards for a kind of work: the one shown, unless another is given.
+    func openStandards(for lib: Library? = nil) {
+        standards.scope = lib ?? (library.hasItems ? library : standards.scope)
+        requestLibrary(.standards)
     }
 
     /// Move the selected item (examination, review, draft or coursework) to the Trash, after asking.
@@ -424,7 +431,7 @@ final class AppModel {
     var correctionsExpanded = true
     var previousExpanded = true
 
-    /// The examining standards in use: taught ones in the data folder, else the app's own.
+    /// The standards in use: taught ones in the data folder, else the app's own.
     var standardsURL: URL? { settings.skill_path.map { URL(fileURLWithPath: $0) } }
 
     /// The examiner turned the declaration date off for this examination: export must not add one.

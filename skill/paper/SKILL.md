@@ -18,7 +18,7 @@ Below, `$SKILL` means the standards directory Laurea supplies; this workflow is 
 
 - The paper PDF, and `venue.json` next to it (the target venue): the venue's name and kind (conference or journal), its recommendation scale, its scores and confidence scale (each option listed best first, with its exact value and label), its form fields and its criteria. Use the venue's own values and labels exactly.
 - The summary word limit from the run instructions (default 350).
-- `$SKILL/paper/references/review-rubric.md` (how to decide), `references/house-preferences.md` (the reviewer's standing rules) and `references/calibration-notes.md` (the reviewer's learned tendency for papers, possibly absent). The last two override the rubric where they conflict.
+- `$SKILL/paper/references/review-rubric.md` (how to decide), `references/house-preferences.md` (the reviewer's standing rules: those under **All work** and **Paper reviews**) and `references/calibration-notes.md` (the reviewer's learned tendency for papers, possibly absent). The last two override the rubric where they conflict.
 
 ## Outputs
 

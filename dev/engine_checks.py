@@ -69,6 +69,30 @@ sv.install_examiner()
 check("a new build clears taught standards, history and chat",
       sv.current_standards() == sv.BUNDLED and not sv.skill_history() and not sv.SKILL_CHAT.exists())
 
+# House rules by kind of work
+house = (Path(sv.BUNDLED) / "references" / "house-preferences.md").read_text()
+check("the app's house rules have a section for all work and for each kind of work",
+      all(f"## {h}" in house for h in ["All work", *sv.HOUSE_SECTIONS.values()]) and sv.house_rules(house, "coursework") == "")
+taught_house = house.replace("## All work\n\n- (none yet)", "## All work\n\n- Use British spelling.").replace(
+    "## Coursework\n\nMarking students' coursework against an assignment's rubric.\n\n- (none yet)",
+    "## Coursework\n\nMarking students' coursework against an assignment's rubric.\n\n- Do not mark down for code style.")
+check("each kind of work reads the rules for all work and for itself only",
+      sv.house_rules(taught_house, "coursework") == "- Use British spelling.\n- Do not mark down for code style."
+      and sv.house_rules(taught_house, "papers") == "- Use British spelling.", sv.house_rules(taught_house, "coursework"))
+broken = {**sv.standard_files(sv.BUNDLED)}
+broken["workflows/coursework.md"] = broken["workflows/coursework.md"].replace("marks.json", "grades.json")
+check("teaching may change a workflow, but not the file Laurea reads back",
+      any("marks.json" in p for p in sv.validate_skill(broken)) and not sv.validate_skill(sv.standard_files(sv.BUNDLED)))
+check("every workflow is told about its house rules",
+      all("house-preferences.md" in (Path(sv.BUNDLED) / f).read_text()
+          for f in ("SKILL.md", "paper/SKILL.md", "workflows/corrections.md", "workflows/supervision.md"))
+      and "house-rules.md" in (Path(sv.BUNDLED) / "workflows" / "coursework.md").read_text())
+before = sv.standard_files(sv.current_standards())
+sv.save_standards(sv.STANDARDS, before, {**before, "references/house-preferences.md": taught_house}, "Coursework rule",
+                  sv.standards_revision() or sv.BUNDLED_REVISION, scope="coursework")
+check("a taught change records the kind of work it was for", sv.skill_history()[0].get("scope") == "coursework")
+sv.undo_standards(sv.skill_history()[0]["revision"])
+
 # Grading scales
 check("both grading presets are valid", all(sv.valid_grading_scale(g) for g in sv.GRADING_PRESETS))
 um = next(g for g in sv.GRADING_PRESETS if g["name"] == "University of Malta")

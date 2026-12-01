@@ -27,11 +27,12 @@
 - It works with numbered (IEEE-style) and author-year bibliographies, and never holds a run up for more than a few minutes.
 
 **Across the app**
-- **A three-column window, as in Mail.** The left column lists the kinds of work (Dissertations, Paper Reviews, Supervision, Coursework, ⌘1 to ⌘4) with their counts, then Examining Standards and Calibration (⌘5, ⌘6). The middle column lists the chosen kind's work, with search and a **+** button. PDFs dropped on a list are added there; dropped elsewhere, Laurea asks what they are. Examinations show their corrections checks beneath them.
+- **A three-column window, as in Mail.** The left column lists the kinds of work (Dissertations, Paper Reviews, Supervision, Coursework, ⌘1 to ⌘4) with their counts, and, at the bottom above the engine status, Standards and Calibration (⌘5, ⌘6). The middle column lists the chosen kind's work, with search and a **+** button. PDFs dropped on a list are added there; dropped elsewhere, Laurea asks what they are. Examinations show their corrections checks beneath them.
 - **One New… window** (⌘N) with a card for each kind of work, replacing the separate shortcuts for papers, drafts and coursework.
 - **Tidier menus.** **File** has New…, Save, Export, Show in Finder and Move to Trash. **View** has the kinds of work and the PDF. The **Assessment** menu holds the main action for what's open (examine, review, check, give feedback or mark, ⌘R), Revise and Add Next Version.
 - **The same header and toolbar everywhere**: every report, review, document and coursework opens with the same header (a tile, the title, status pills and whether it's saved). The toolbar is always the main action, then Export, Save and the PDF.
-- **Examining Standards** cover corrections checks and supervision feedback too.
+- **Standards for every kind of work.** Examining Standards is now **Standards**, with a switch at the top for Dissertations, Paper Reviews, Supervision and Coursework. The suggestions, the request and the history follow the kind of work you choose. **Assessment → Edit Standards for …** opens it on the work you're on.
+- **Standing rules per kind of work.** Your house rules have a section for each kind of work and one for all work, and every run reads its own: corrections checks, supervision feedback and coursework marking now follow them too. Teaching can also change the corrections, supervision and coursework instructions, while what Laurea reads back from each run stays protected.
 
 **Development**
 - `dev/check.sh` also compiles the engine and scripts with macOS's own Python 3.9, which the app falls back on.

@@ -22,11 +22,11 @@ Examination, revision and teaching use your signed-in plan’s allowance and any
 4. In the Setup Assistant, choose **Claude**, **ChatGPT** or **Gemini**, click **Install** if needed and click **Sign In…**. Complete the provider’s sign-in in your browser, then return to Laurea. Gemini CLI runs on Node.js: Laurea uses your Mac’s Node.js 20 or later if you have it, or installs its own copy.
 5. Set your name, institution, marking weights and optional signature. You can change these later in **Settings**.
 
-To update, quit Laurea and replace the copy in **Applications**. Your examinations, settings, signature and calibration are kept. A new version starts from its own examining standards, so anything taught in an earlier version is cleared.
+To update, quit Laurea and replace the copy in **Applications**. Your examinations, settings, signature and calibration are kept. A new version starts from its own standards, so anything taught in an earlier version is cleared.
 
 ## Find your way around
 
-The window has three columns, as in Mail. On the left are the kinds of work: **Dissertations**, **Paper Reviews**, **Supervision** and **Coursework** (**⌘1** to **⌘4**). Then come **Examining Standards** and **Calibration** (**⌘5** and **⌘6**). The middle column lists the chosen kind's work, with search and a **+** button to add more, and the right column is the editor.
+The window has three columns, as in Mail. On the left are the kinds of work: **Dissertations**, **Paper Reviews**, **Supervision** and **Coursework** (**⌘1** to **⌘4**). At the bottom, above the engine status, are **Standards** and **Calibration** (**⌘5** and **⌘6**). The middle column lists the chosen kind's work, with search and a **+** button to add more, and the right column is the editor.
 
 Press **⌘N** to choose what to start, or drop PDFs on a list to add them there. The **Assessment** menu holds the main action for what's open: examine, review, check, give feedback or mark (**⌘R**), revise (**⇧⌘R**), and add the next version (**⌥⌘N**). **File** has **Save** (**⌘S**), **Export** (**⇧⌘E**), **Show in Finder** and **Move to Trash** (**⌘⌫**). **View** shows or hides the PDF (**⌥⌘P**).
 
@@ -125,7 +125,7 @@ Revisions reuse the existing report and evidence, reopening only the pages the c
 
 ## Settings
 
-- **General**: your name, institution and signature, and links to your examinations, examining standards and calibration notes.
+- **General**: your name, institution and signature, and links to your examinations, standards and calibration notes.
 - **Marking**:
   - The marking scheme: each criterion’s weight is its maximum mark, and the criteria and the viva add up to 100.
   - Your **Grading Scale**: **University of Malta** by default, or **International**. You can edit the grades, their lower bounds and what each means.
@@ -138,7 +138,7 @@ Revisions reuse the existing report and evidence, reopening only the pages the c
 
 Laurea covers AI and machine learning, computing and ICT, speech and language processing, physics, astronomy, and related computational fields. [Full list of supported fields](skill/references/domains.md)
 
-In **Examining Standards** (**⌘5**), describe a standing preference for dissertations or paper reviews, such as asking a viva question about reproducibility. Your changes are saved on your Mac and can be undone until you install a new version of Laurea.
+In **Standards** (**⌘5**), describe how you want each kind of work done, in plain words: for example, always asking a viva question about reproducibility, or not marking coursework down for code style. Choose the kind of work at the top (**Dissertations**, **Paper Reviews**, **Supervision** or **Coursework**), or open it from the work you're on with **Assessment → Edit Standards for …**. Your request changes that kind's standards. Standing rules can also apply to all work. Your changes are saved on your Mac, are listed by kind of work in **History**, and can be undone until you install a new version of Laurea.
 
 **Calibration** (**⌘6**) learns from how you change the proposed marks, separately for each degree level and criterion. For papers, it learns one tendency across all venues from how you change the proposed recommendation (**Calibration → Papers**).
 - An adjustment needs at least three examinations in which you changed that mark in the same direction.
@@ -149,7 +149,7 @@ Use **Evidence for learned offsets** to see how many examinations support each a
 
 ## Your data
 
-Laurea sends the material needed for each examination, review or revision to your selected provider. To check references, it sends only the cited works' titles, authors, years, venues, DOIs and arXiv ids to Crossref, OpenAlex and arXiv. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. For coursework, only the brief, the rubric and each student's coded submission are sent: names, student numbers and email addresses are replaced on your Mac first. Examinations, coursework, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
+Laurea sends the material needed for each examination, review or revision to your selected provider. To check references, it sends only the cited works' titles, authors, years, venues, DOIs and arXiv ids to Crossref, OpenAlex and arXiv. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. For coursework, only the brief, the rubric and each student's coded submission are sent: names, student numbers and email addresses are replaced on your Mac first. Examinations, coursework, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
 
 ## Troubleshooting
 

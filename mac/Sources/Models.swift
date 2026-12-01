@@ -765,6 +765,8 @@ struct SkillRevision: Codable, Identifiable, Hashable {
     let date: String
     let message: String
     var undoable: Bool?
+    /// The kind of work the change was taught for.
+    var scope: String?
 }
 
 // MARK: - Examination engines (Claude Code / Codex / Gemini CLI)

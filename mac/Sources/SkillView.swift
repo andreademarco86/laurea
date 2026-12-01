@@ -1,16 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Conversation for changing (or asking about) the examining standards (the skill). Every change is versioned and can be undone.
+/// Conversation for changing (or asking about) the standards (the skill). Every change is versioned and can be undone.
 struct SkillView: View {
     @Environment(AppModel.self) private var model
-
-    static let suggestions = [
-        "Be stricter about reproducibility: penalise missing code or data release in (c) and (d).",
-        "Add a house rule: always ask one viva question about ethics and data protection.",
-        "How is a PhD thesis marked differently from an MSc dissertation?",
-        "What is checked in astronomy and physics theses?",
-    ]
 
     var body: some View {
         @Bindable var model = model
@@ -45,14 +38,23 @@ struct SkillView: View {
             Divider()
             Composer()
         }
-        .navigationTitle("Examining Standards")
-        .navigationSubtitle("How dissertations are examined, in plain words")
+        .navigationTitle("Standards")
+        .navigationSubtitle(model.standards.scope.standardsSubtitle)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Kind of work", selection: $model.standards.scope) {
+                    ForEach(Library.collections) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .help("The kind of work you are teaching: your request goes to its standards")
+                .disabled(model.standards.busy)
+            }
             ToolbarItemGroup(placement: .primaryAction) {
                 Menu {
                     if model.standards.history.isEmpty { Text("No changes yet") }
                     ForEach(model.standards.history) { c in
-                        Menu("\(c.date)  ·  \(c.message.replacingOccurrences(of: "Skill: ", with: ""))") {
+                        Menu("\(c.date)  ·  \(c.scope.flatMap { Library(rawValue: $0)?.title }.map { "\($0): " } ?? "")\(c.message.replacingOccurrences(of: "Skill: ", with: ""))") {
                             Button("Undo This Change") { Task { await model.standards.undo(c.revision) } }
                                 .disabled(c.undoable == false)
                         }
@@ -82,15 +84,15 @@ private struct Intro: View {
                 Image(systemName: "text.book.closed")
                     .font(.system(size: 30)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Teach the Examiner").font(.title2.weight(.semibold))
-                    Text("Describe how you want dissertations examined. Every future examination follows your standards.")
+                    Text("Teach Your Standards").font(.title2.weight(.semibold))
+                    Text(model.standards.scope.standardsIntro)
                         .foregroundStyle(.secondary)
                 }
             }
             Text("Your selected engine processes teaching messages. Laurea saves validated changes and undo history on this Mac.")
                 .font(.callout).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(SkillView.suggestions, id: \.self) { s in
+                ForEach(model.standards.scope.standardsSuggestions, id: \.self) { s in
                     Button { Task { await model.standards.send(s) } } label: {
                         HStack {
                             Image(systemName: "text.bubble").foregroundStyle(.tint)
@@ -217,7 +219,7 @@ private struct Composer: View {
         @Bindable var model = model
         HStack(alignment: .bottom, spacing: 10) {
             TextField("Message", text: $model.standards.input,
-                      prompt: Text("Describe a change, or ask how dissertations are examined…"), axis: .vertical)
+                      prompt: Text(model.standards.scope.standardsPrompt), axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...8)
                 .padding(.horizontal, 12).padding(.vertical, 9)

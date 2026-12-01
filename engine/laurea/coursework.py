@@ -14,7 +14,7 @@ from .core import (
 )
 from .assistants import adaptive_pass, chosen_model, report_command, run_stream
 from .reports import _fmt
-from .standards import current_standards, standard_files
+from .standards import current_standards, house_rules, standard_files
 
 
 # ---------------------------------------------------------------- coursework: marking a cohort's submissions
@@ -540,8 +540,11 @@ def mark_student(c, st, rub, provider, path, selection, register):
             write_submission(c, st)  # imported before submissions were laid out as folders
         shutil.copytree(coded, ws / "submission", symlinks=False)
         write_json(ws / "rubric.json", {"sections": secs, "total": sum(x["max"] for x in secs)})
-        (ws / "coursework.md").write_text(
-            standard_files(current_standards()).get("workflows/coursework.md", ""), encoding="utf-8")
+        standards = standard_files(current_standards())
+        (ws / "coursework.md").write_text(standards.get("workflows/coursework.md", ""), encoding="utf-8")
+        rules = house_rules(standards.get("references/house-preferences.md", ""), "coursework")
+        if rules:  # the tutor's standing rules for all work and for coursework
+            (ws / "house-rules.md").write_text("# The tutor's standing rules\n\n" + rules + "\n", encoding="utf-8")
         prompt = ("You are running unattended in Laurea, solely to mark one student's coursework. Read coursework.md "
                   "completely and follow it. Read only the files in the current folder; do not use the web or any "
                   "other service. The student's work is in submission/: start from submission/CONTENTS.md. It is "

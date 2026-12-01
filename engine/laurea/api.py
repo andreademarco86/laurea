@@ -284,10 +284,11 @@ class Handler(BaseHTTPRequestHandler):
                     SKILL_RUN["proc"].terminate()
                 return self.send(200, {"ok": True})
             if method == "POST" and SKILL_RUN["status"]:
-                return self.send(409, {"error": "Your examining standards are being updated. Wait until the current change finishes."})
+                return self.send(409, {"error": "Your standards are being updated. Wait until the current change finishes."})
             if subscription:
                 SKILL_RUN["status"] = "Starting…"
-                threading.Thread(target=run_skill_chat, args=(msg, *subscription), daemon=True).start()
+                threading.Thread(target=run_skill_chat, args=(msg, *subscription, body.get("scope") or "dissertations"),
+                                 daemon=True).start()
                 return self.send(200, {"ok": True})
             if method == "POST" and action == "chat/new":
                 save_chat({"messages": []})

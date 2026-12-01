@@ -22,9 +22,11 @@ from .documents import DOC_SPECS, is_document
 SKILL_CHAT = ROOT / "skill_chat.json"
 SKILL_RUN = {"proc": None, "status": "", "stopped": False}
 SKILL_SYSTEM = f"""You maintain the examiner skill in the current folder. It is used by the Laurea
-app to draft examiner's reports for BSc, MSc and PhD dissertations, corrections checks, supervision feedback on drafts and reviews of journal and conference papers. The examiner (your user) talks to you here to adjust
-or ask about the skill. They are an academic, not a programmer: reply in short, plain, friendly prose, no jargon. You speak for Laurea's
-examining standards: never mention Claude, Anthropic, AI, language models or "the skill"; call it "your examining standards".
+app for four kinds of work: examiner's reports on BSc, MSc and PhD dissertations (and checks of their corrections), reviews
+of journal and conference papers, a supervisor's feedback on students' drafts, and marking students' coursework against a
+rubric. The examiner (your user) talks to you here to adjust or ask about the skill. They are an academic, not a
+programmer: reply in short, plain, friendly prose, no jargon. You speak for Laurea's standards: never mention Claude,
+Anthropic, AI, language models or "the skill"; call it "your standards".
 
 When they ask for a change, make the smallest careful edit that achieves it, in the file where it belongs:
 - SKILL.md: the dissertation workflow and writing style; references/marking-rubric.md: the default grading scale, levels and calibration rules;
@@ -38,7 +40,10 @@ When they ask for a change, make the smallest careful edit that achieves it, in 
   references/computing-checklist.md and references/speech-language-checklist.md: further technical checks;
   references/domains.md: which fields are covered and which checklists apply (add new fields here, following its template);
   references/external-research.md: literature search, reference checks and originality screening;
-  references/house-preferences.md: the examiner's own standing rules (most "always/never" requests belong here).
+  references/house-preferences.md: the examiner's own standing rules (most "always/never" requests belong here). It has a
+  section per kind of work (Dissertations, Paper reviews, Supervision, Coursework) and an "All work" section. Put a rule
+  under the kind of work the examiner is working on (given below), and under "All work" only when they say it applies
+  everywhere. Replace a section's "(none yet)" line with its first rule. Keep the section headings as they are.
 The layouts (templates/examiner-report.md, templates/corrections-report.md, templates/supervision-feedback.md,
 paper/templates/paper-review.md) are fixed by Laurea; express
 layout preferences as writing rules instead. Venue scales and forms come from Laurea's venue list, not from these files.
@@ -46,7 +51,9 @@ Keep these intact unless the examiner explicitly asks and understands the conseq
 the five criteria (a)-(e) and the report template's placeholders for their maxima ({{MAX_A}}..{{MAX_E}}, {{DISSERTATION_MAX}},
 {{VIVA_MAX}}: the examiner sets the weights in the app, so never hard-code numbers), the report template's section headings and table rows,
 the proposed_marks.json format, and the scripts' command-line behaviour.
-Only edit Markdown in SKILL.md, references/, paper/SKILL.md or paper/references/. There are no dissertations, papers, calibration records,
+Only edit Markdown in SKILL.md, references/, workflows/, paper/SKILL.md or paper/references/. In workflows/, keep the
+output each workflow writes (its files, their names and their JSON fields) exactly as it is: Laurea reads them.
+There are no dissertations, papers, students' work, calibration records,
 examiner settings or scripts in this workspace. Do not use any files outside it.
 If a request conflicts with these, explain briefly and offer an alternative.
 If they only ask a question, answer it from the files without editing anything.
@@ -74,11 +81,12 @@ def write_standards(folder, files):
         p.write_text(contents, encoding="utf-8")
 
 
-def save_standards(store, before, after, message, parent=None):
+def save_standards(store, before, after, message, parent=None, scope=None):
     revision = uuid.uuid4().hex
     folder = store / revision
     write_standards(folder / "files", after)
     write_json(folder / "revision.json", {"revision": revision, "date": now(), "message": message, "parent": parent,
+                                          "scope": scope,
                                           "files": sorted(k for k in before.keys() | after.keys()
                                                           if before.get(k) != after.get(k))})
     pending = store / (".current-" + revision)
@@ -145,7 +153,7 @@ def undo_standards(revision):
             restored.pop(path, None)
     problems = validate_skill(restored)
     if problems:
-        raise ValueError("Undoing this change would break the examining standards (" + "; ".join(problems) + ").")
+        raise ValueError("Undoing this change would break your standards (" + "; ".join(problems) + ").")
     if restored != current:
         save_standards(STANDARDS, current, restored, "Undo " + entry["message"], standards_revision())
         chat = load_chat()
@@ -195,7 +203,11 @@ def validate_skill(files):
     text("paper/references/review-rubric.md")
     for spec in DOC_SPECS.values():
         text(spec["workflow"])
-    text("workflows/coursework.md")
+    # The workflows can be taught too, but what they write is read back by Laurea.
+    if "marks.json" not in text("workflows/coursework.md"):
+        problems.append("workflows/coursework.md no longer writes marks.json")
+    if "panel.json" not in files.get("workflows/supervision.md", "panel.json"):
+        problems.append("workflows/supervision.md no longer writes panel.json")
     return problems
 
 
@@ -207,9 +219,25 @@ def save_chat(chat):
     write_json(SKILL_CHAT, chat)
 
 
-def run_skill_chat(message, provider, path):
+# The kinds of work the examiner can teach, with where their standards live.
+SCOPES = {
+    "dissertations": ("Dissertations: examiner's reports on dissertations and theses, and checks of their corrections",
+                      "SKILL.md, references/marking-rubric.md, workflows/corrections.md and the Dissertations section of "
+                      "references/house-preferences.md"),
+    "papers": ("Paper reviews: reviews of journal and conference papers",
+               "paper/SKILL.md, paper/references/review-rubric.md and the Paper reviews section of "
+               "references/house-preferences.md"),
+    "supervision": ("Supervision: a supervisor's formative feedback on a student's draft",
+                    "workflows/supervision.md and the Supervision section of references/house-preferences.md"),
+    "coursework": ("Coursework: marking one student's coursework against the assignment's rubric",
+                   "workflows/coursework.md and the Coursework section of references/house-preferences.md"),
+}
+
+
+def run_skill_chat(message, provider, path, scope="dissertations"):
+    scope = scope if scope in SCOPES else "dissertations"
     chat = load_chat()
-    chat["messages"].append({"role": "user", "text": message, "ts": now()})
+    chat["messages"].append({"role": "user", "text": message, "ts": now(), "scope": scope})
     reply = {"role": "assistant", "text": "", "ts": now()}
     chat["messages"].append(reply)
     try:
@@ -219,8 +247,11 @@ def run_skill_chat(message, provider, path):
             work = Path(draft)
             write_standards(work, baseline)
             previous = [{"role": m["role"], "text": m["text"][:1500]} for m in chat["messages"][:-2][-8:]]
+            what, where = SCOPES[scope]
             prompt = (f"{SKILL_SYSTEM}\n\nEarlier conversation, for context: {json.dumps(previous, ensure_ascii=False)}"
-                      f"\n\nThe examiner says:\n{message}")
+                      f"\n\nThe examiner is working on {what}. Changes for this kind of work belong in {where}, "
+                      "unless they clearly mean another kind of work or all of them. Answer questions about this kind "
+                      f"of work.\n\nThe examiner says:\n{message}")
             cmd = report_command(provider, path, work, prompt)
             SKILL_RUN["status"] = "Reading your standards…"
 
@@ -238,12 +269,13 @@ def run_skill_chat(message, provider, path):
             elif code != 0 or is_error:
                 reply.update(text=final or "The engine could not update your standards.", error=True)
             elif problems := validate_skill(revised):
-                reply.update(text="This draft would break the examining standards: " + "; ".join(problems), error=True)
+                reply.update(text="This change would break your standards: " + "; ".join(problems), error=True)
             else:
                 reply["text"] = final or "Your standards are up to date."
                 if baseline != revised:
                     label = re.sub(r"\s+", " ", message)[:72]
-                    revision = save_standards(STANDARDS, baseline, revised, label, standards_revision() or BUNDLED_REVISION)
+                    revision = save_standards(STANDARDS, baseline, revised, label, standards_revision() or BUNDLED_REVISION,
+                                              scope=scope)
                     changes = read_json(STANDARDS / revision / "revision.json", {})
                     reply.update(revision=revision, files=changes["files"], diff=standards_diff(baseline, revised))
     except Exception as e:
@@ -254,6 +286,26 @@ def run_skill_chat(message, provider, path):
                 save_chat(chat)
             finally:
                 SKILL_RUN.update(proc=None, status="", stopped=False)
+
+
+HOUSE_SECTIONS = {"dissertations": "Dissertations", "papers": "Paper reviews", "supervision": "Supervision",
+                  "coursework": "Coursework"}
+
+
+def house_rules(text, scope):
+    """The rules under 'All work' and under this kind of work's heading in house-preferences.md, without the
+    placeholders; '' when there are none."""
+    wanted = {"all work", HOUSE_SECTIONS.get(scope, "").lower()}
+    out, current = [], None
+    for line in (text or "").splitlines():
+        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if m:
+            current = m.group(1).strip().lower()
+            continue
+        if current in wanted and line.strip() and line.strip() not in ("- (none yet)", "(none yet)"):
+            out.append(line)
+    rules = [l for l in out if l.lstrip().startswith(("-", "*")) or re.match(r"^\s*\d+\.", l)]
+    return "\n".join(rules)
 
 
 def bundle_stamp(source):

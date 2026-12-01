@@ -112,7 +112,7 @@ struct CalibrationView: View {
                 Button("Open Calibration Notes") { model.calibration.openNotes() }
                     .buttonStyle(.link)
             } footer: {
-                Text("The notes file holds your learned calibration. To add standing rules, use Examining Standards.")
+                Text("The notes file holds your learned calibration. To add standing rules, use Standards.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

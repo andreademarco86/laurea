@@ -20,7 +20,7 @@ Below, `$SKILL` means the skill directory Laurea supplies (standalone: `~/.claud
 
 - The dissertation PDF; the level (`--level`, else the title page, else MSc); the examiner's name (arguments, else `config.json` `examiner_name`, else `[Examiner name]` - never stop to ask in an unattended run).
 - The **marking scheme**, **grading scale** and **summary limit** from the run instructions; otherwise `scheme.json` in the examination folder, then `config.json`. Each criterion's weight is its maximum mark; the five criteria plus the viva total 100. Defaults: (a) 10, (b) 20, (c) 25, (d) 25, (e) 10, viva 10; summary 350 words; the University of Malta scale in the rubric.
-- `references/house-preferences.md` (the examiner's standing rules) and `references/calibration-notes.md` (learned offsets, possibly absent). Both override the generic rubric where they conflict.
+- `references/house-preferences.md` (the examiner's standing rules: those under **All work** and **Dissertations**) and `references/calibration-notes.md` (learned offsets, possibly absent). Both override the generic rubric where they conflict.
 - The report's Institution is the one on the title page, else `config.json` `institution`.
 
 ## Outputs

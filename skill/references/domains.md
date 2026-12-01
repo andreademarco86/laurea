@@ -56,4 +56,4 @@ To make a related field a full checklist, create `references/<field>-checklist.m
 6. **Literature**: the canonical works, venues and sources to search.
 7. **Level expectations**: BSc, MSc and PhD.
 
-The examiner can also ask for this in plain words in the app's Examining Standards (e.g. "Add a full checklist for robotics dissertations").
+The examiner can also ask for this in plain words in the app's Standards (e.g. "Add a full checklist for robotics dissertations").
