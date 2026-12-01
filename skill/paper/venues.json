@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "about": "Laurea's venue database. Each venue's reviewer form, recommendation scale and reviewer policy, taken from the venue's own guidelines where they are public. 'form' is 'published' when the scale and fields come from the venue's own pages, 'partial' when the venue does not publish its form and the scale follows its recent practice, and 'generic' for the general-purpose entries. Recommendation, score and confidence options are listed best first. Each option's tone (accept, borderline, revise or reject) drives the editor's colours. Form fields map the review's sections (summary, strengths, weaknesses, questions, changes_major, changes_moderate, changes_minor, limitations, ethics) onto the venue's own form, for copying into the submission system. Add venues here in future releases; ids never change.",
   "venues": [
     {
@@ -709,11 +709,11 @@
         {"title": "Report to the authors", "from": ["summary", "strengths", "weaknesses", "questions", "changes_major", "changes_moderate", "changes_minor", "limitations"], "guidance": "MNRAS requires original research with clear novelty, significant results, clear presentation in good scientific English, and a subject of interest to its readers."}
       ],
       "policy": {
-        "level": "unknown",
-        "text": "MNRAS's public instructions do not state a rule on referees' use of AI tools. Treat the manuscript as confidential and check with the editor before sharing it."
+        "level": "prohibited",
+        "text": "The RAS says reviewers should not share information about the manuscript, its content or their review with any AI tool, including large language models and other machine learning tools, and must not use generative AI in place of their own expert judgement."
       },
       "notes": "The options follow the editor decisions MNRAS lists; the referee form itself is not public.",
-      "sources": ["https://academic.oup.com/mnras/pages/general_instructions"]
+      "sources": ["https://academic.oup.com/mnras/pages/general_instructions", "https://ras.ac.uk/sites/default/files/2026-01/Advice%20for%20Reviewers%20%28Jan%202026%29_MNRAS.pdf"]
     },
     {
       "id": "aas",
@@ -795,6 +795,110 @@
       },
       "notes": "Uses a general journal recommendation scale.",
       "sources": ["https://iopscience.iop.org/journal/2632-2153"]
+    },
+    {
+      "id": "jai",
+      "name": "J. Astron. Instrumentation",
+      "full_name": "Journal of Astronomical Instrumentation (World Scientific)",
+      "kind": "journal",
+      "fields": ["astro", "physics", "instrumentation"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [{"$ref": "journal"}],
+      "policy": {
+        "level": "unknown",
+        "text": "World Scientific's pages could not be checked for a rule on reviewers' use of AI tools when this list was made. Treat the manuscript as confidential and check with the editor before sharing it."
+      },
+      "notes": "World Scientific uses single-anonymous review, with at least two reviewers for each new manuscript. The journal's own form is not public, so the recommendation options follow the usual accept / revise / reject decisions.",
+      "sources": ["https://www.worldscientific.com/worldscinet/jai", "https://worldscientific.com/page/authors/peer-review-policy"]
+    },
+    {
+      "id": "jatis",
+      "name": "JATIS",
+      "full_name": "Journal of Astronomical Telescopes, Instruments, and Systems (SPIE)",
+      "kind": "journal",
+      "fields": ["astro", "physics", "instrumentation", "computing"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [
+        {"title": "Comments to Author", "from": ["summary", "strengths", "weaknesses", "questions", "changes_major", "changes_moderate", "changes_minor", "limitations"], "guidance": ""}
+      ],
+      "policy": {
+        "level": "restricted",
+        "text": "SPIE says manuscripts, figures, data and review comments must not be entered into web-based large language models, as this breaches the confidentiality of peer review, and the review must not be delegated to AI. Any AI use in reviewing must be recorded in the Private Comments to Editor field."
+      },
+      "notes": "Covers the development, testing and application of telescopes, instruments, techniques and systems for ground- and space-based astronomy. SPIE allows papers that build on work first reported in SPIE proceedings. The journal's own form is not public, so the recommendation options follow the usual accept / revise / reject decisions.",
+      "sources": ["https://www.spiedigitallibrary.org/journals/reviewer-information", "https://www.spiedigitallibrary.org/artificial-intelligence-policy"]
+    },
+    {
+      "id": "pasp",
+      "name": "PASP",
+      "full_name": "Publications of the Astronomical Society of the Pacific (ASP, IOP Publishing)",
+      "kind": "journal",
+      "fields": ["astro", "physics", "instrumentation"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [{"$ref": "journal"}],
+      "policy": {
+        "level": "unknown",
+        "text": "IOP's reviewer pages did not state a rule on AI tools when this list was checked. Check IOP's reviewer guidance before sharing a manuscript."
+      },
+      "notes": "Publishes refereed research and instrumentation articles, reviews, tutorials and dissertation summaries. The journal's own form is not public, so the recommendation options follow the usual accept / revise / reject decisions.",
+      "sources": ["https://publishingsupport.iopscience.iop.org/journals/publications-of-the-astronomical-society-of-the-pacific/"]
+    },
+    {
+      "id": "experimental-astronomy",
+      "name": "Experimental Astronomy",
+      "full_name": "Experimental Astronomy (Springer)",
+      "kind": "journal",
+      "fields": ["astro", "physics", "instrumentation", "computing"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [{"$ref": "journal"}],
+      "policy": {
+        "level": "restricted",
+        "text": "Springer Nature says manuscript text, figures or identifiable content should not be uploaded into public or open AI tools, including those that retain or train on inputs, and AI must not write the review or the recommendation. Secure, institutionally approved tools may support parts of a review; the reviewer stays fully responsible and should declare their use."
+      },
+      "notes": "Covers detection techniques, instruments, and data analysis and image processing techniques. The journal's own form is not public, so the recommendation options follow the usual accept / revise / reject decisions.",
+      "sources": ["https://link.springer.com/journal/10686", "https://www.springernature.com/gp/policies/editorial-policies/using-ai-in-peer-review"]
+    },
+    {
+      "id": "rasti",
+      "name": "RASTI",
+      "full_name": "RAS Techniques and Instruments (Royal Astronomical Society, OUP)",
+      "kind": "journal",
+      "fields": ["astro", "physics", "instrumentation", "computing", "ml"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [
+        {"title": "Comments to authors", "from": ["summary", "strengths", "weaknesses", "questions", "changes_major", "changes_moderate", "changes_minor", "limitations"], "guidance": "Start with a short summary of the work and its strengths, then major and minor comments, numbered. Focus on the quality of the science; there is no need to check grammar or spelling unless an error changes the meaning."}
+      ],
+      "policy": {
+        "level": "prohibited",
+        "text": "The RAS says reviewers should not share information about the manuscript, its content or their review with any AI tool, including large language models and other machine learning tools, and must not use generative AI in place of their own expert judgement."
+      },
+      "notes": "Covers instrumentation, data science, machine learning, software, and numerical and statistical methods in astronomy and geophysics. Article types are research articles, invited reviews, comments and corrections; research articles should be concise. The form's own questions are in ScholarOne; the recommendation options follow the usual accept / revise / reject decisions.",
+      "sources": ["https://ras.ac.uk/sites/default/files/2026-01/Advice%20for%20Reviewers%20%28Jan%202026%29_RASTI.pdf", "https://academic.oup.com/rasti/pages/general-instructions"]
     },
     {
       "id": "generic-conference",

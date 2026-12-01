@@ -37,7 +37,8 @@ When they ask for a change, make the smallest careful edit that achieves it, in 
 - paper/SKILL.md: the paper review workflow and writing style; paper/references/review-rubric.md: how recommendations,
   scores, confidence and required changes are decided for papers;
   references/ml-cv-checklist.md and references/astro-ml-checklist.md: technical checks;
-  references/computing-checklist.md and references/speech-language-checklist.md: further technical checks;
+  references/computing-checklist.md, references/speech-language-checklist.md and references/instrumentation-checklist.md:
+  further technical checks;
   references/domains.md: which fields are covered and which checklists apply (add new fields here, following its template);
   references/external-research.md: literature search, reference checks and originality screening;
   references/house-preferences.md: the examiner's own standing rules (most "always/never" requests belong here). It has a

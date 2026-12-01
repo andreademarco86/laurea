@@ -40,7 +40,7 @@ Press **⌘N** to choose what to start, or drop PDFs on a list to add them there
 ## Review a paper
 
 1. Press **⌘N** and choose **Review a Paper**, or drop a paper PDF on the **Paper Reviews** list.
-2. Choose the target venue: a conference such as NeurIPS, ICML, ICLR, ACL Rolling Review, CVPR or Interspeech, or a journal such as TMLR, IEEE TPAMI, Pattern Recognition, the Physical Review journals, Journal of Physics Communications or MNRAS. **Other conference** and **Other journal** use general scales. Click **Review Paper**.
+2. Choose the target venue: a conference such as NeurIPS, ICML, ICLR, ACL Rolling Review, CVPR or Interspeech, or a journal such as TMLR, IEEE TPAMI, Pattern Recognition, the Physical Review journals, Journal of Physics Communications or MNRAS, or an astronomical instrumentation journal such as JATIS, the Journal of Astronomical Instrumentation, PASP, Experimental Astronomy or RAS Techniques and Instruments. **Other conference** and **Other journal** use general scales. Click **Review Paper**.
 3. Check the draft. Click the venue's scale to change the recommendation (a dot marks the proposal); the summary's closing sentence follows it. Adjust the scores and confidence, and edit the text as you would a report; page references open the paper at the cited page.
 4. Click **Export Review** (**⇧⌘E**) for a Word copy of the review.
 5. When the paper is revised, click **Add Revised Version…** (**⌥⌘N**) in its review and choose the new PDF. Laurea re-reviews it as the next round, with the earlier reviews as context, and maps what changed. Attaching the authors' response to the previous review is optional. The new review starts with how each earlier point was answered. The list shows the paper's rounds together.
@@ -136,7 +136,7 @@ Revisions reuse the existing report and evidence, reopening only the pages the c
 
 ## Examining standards and calibration
 
-Laurea covers AI and machine learning, computing and ICT, speech and language processing, physics, astronomy, and related computational fields. [Full list of supported fields](skill/references/domains.md)
+Laurea covers AI and machine learning, computing and ICT, speech and language processing, physics, astronomy and astronomical instrumentation, and related computational fields. [Full list of supported fields](skill/references/domains.md)
 
 In **Standards** (**⌘5**), describe how you want each kind of work done, in plain words: for example, always asking a viva question about reproducibility, or not marking coursework down for code style. Choose the kind of work at the top (**Dissertations**, **Paper Reviews**, **Supervision** or **Coursework**), or open it from the work you're on with **Assessment → Edit Standards for …**. Your request changes that kind's standards. Standing rules can also apply to all work. Your changes are saved on your Mac, are listed by kind of work in **History**, and can be undone until you install a new version of Laurea.
 

@@ -11,6 +11,7 @@ The common thread is AI/ML and computational work in numerate sciences. In step 
 | Computing and ICT | ICT, Computer Science, Software Engineering, Information Systems, Computer Engineering, Cybersecurity | `computing-checklist.md` (+ `ml-cv-checklist.md` when ML is a main component) |
 | Physics and computational physics | Physics, Computational Physics, Applied Physics, Physics with a computational project | `physics-checklist.md` (+ ML checklist when ML is used) |
 | Astronomy and astrophysics | Astronomy, Astrophysics, Space Science, Physics and Astronomy | `astro-ml-checklist.md` + `physics-checklist.md` |
+| Astronomical instrumentation | Physics, Astronomy, Space Science or Engineering with an instrumentation project: telescopes and optics, detectors and receivers, digital back ends, real-time signal processing and detection pipelines, space payloads | `instrumentation-checklist.md` + `physics-checklist.md` (+ `astro-ml-checklist.md` when evaluated on astronomical data or ML is used; + `computing-checklist.md` for software and firmware) |
 | Speech, language and audio processing | Speech and Language Technology, Computational Linguistics, Linguistics with a computational element, NLP, Audio/Acoustic Engineering | `speech-language-checklist.md` (+ ML checklist when ML is used; + computing checklist for system building) |
 
 ## Related fields (same direction)
@@ -40,6 +41,7 @@ For these, combine the closest primary checklists above with the field-specific 
 - ML and vision: OpenReview, PMLR, CVF Open Access, arXiv cs.LG/cs.CV.
 - Speech and language: ISCA Archive (Interspeech), IEEE ICASSP and TASLP, ACL Anthology (incl. LREC), Speech Communication, Computer Speech & Language, JASA, arXiv eess.AS/cs.CL.
 - Physics and astronomy: NASA ADS, INSPIRE-HEP, APS, IOP, AIP, AAS, arXiv physics/astro-ph.
+- Astronomical instrumentation: SPIE Digital Library (Proc. SPIE, JATIS), the Journal of Astronomical Instrumentation, PASP, Experimental Astronomy, RAS Techniques and Instruments, NASA ADS (including conference proceedings), IEEE Xplore for hardware and signal processing, arXiv astro-ph.IM.
 - Life sciences and medicine: PubMed, Europe PMC, bioRxiv/medRxiv.
 - Earth sciences: AGU, Copernicus journals, ESSOAr/ESS Open Archive.
 - Chemistry and materials: ACS, RSC, ChemRxiv.
