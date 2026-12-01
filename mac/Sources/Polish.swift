@@ -33,31 +33,10 @@ struct WelcomeView: View {
                                text: "Signed examiner's and corrections reports, reviews and feedback in Word, and coursework marks in Excel.")
                 }
                 .frame(maxWidth: 460)
-                Grid(horizontalSpacing: 16, verticalSpacing: 16) {
-                    GridRow {
-                        StartCard(icon: "graduationcap", tint: .indigo, title: "Examine a Dissertation",
-                                  text: "BSc, MSc or PhD: marks, viva questions and corrections.", shortcut: "⌘N") {
-                            model.chooseAndImport()
-                        }
-                        StartCard(icon: "doc.text.magnifyingglass", tint: .teal, title: "Review a Paper",
-                                  text: "For a journal or conference: recommendation, scores and changes.", shortcut: "⇧⌘N") {
-                            model.chooseAndImport(.review)
-                        }
-                    }
-                    GridRow {
-                        StartCard(icon: "text.bubble", tint: .orange, title: "Feedback on a Draft",
-                                  text: "As a supervisor: priorities, comments and edits for the next draft.", shortcut: "⇧⌘D") {
-                            model.chooseAndImport(.supervision)
-                        }
-                        StartCard(icon: "tablecells", tint: .mint, title: "Mark Coursework",
-                                  text: "A whole cohort against your rubric: marks, feedback and an Excel sheet.", shortcut: "⇧⌘M") {
-                            model.startNewCoursework()
-                        }
-                    }
-                }
+                NewItemCards { model.newItem(in: $0) }
                 .frame(maxWidth: 560)
                 .disabled(!model.engineReady)
-                Text("or drop PDFs anywhere in this window")
+                Text("or drop PDFs on the window · New… (⌘N) any time")
                     .font(.callout).foregroundStyle(.tertiary)
             }
             .padding(48)
@@ -71,7 +50,6 @@ struct StartCard: View {
     let tint: Color
     let title: String
     let text: String
-    let shortcut: String
     let action: () -> Void
 
     var body: some View {
@@ -84,10 +62,9 @@ struct StartCard: View {
                 Text(title).font(.headline)
                 Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Text(shortcut).font(.caption).foregroundStyle(.tertiary)
             }
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
             .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(0.6)))
             .contentShape(.rect(cornerRadius: 14))
@@ -159,42 +136,29 @@ struct ScoreHeader: View {
 
     var body: some View {
         let level = Level(rawValue: model.detail?.status.level ?? "msc") ?? .msc
-        HStack(spacing: 26) {
-            MarkRing(value: Double(draft.total), max: Double(draft.dissertationMax), caption: "Dissertation")
-            MarkRing(value: draft.viva.map { Double(draft.total) + $0 }, max: 100, caption: "Final",
-                     colors: [.green, .mint, .teal])
-            VStack(alignment: .leading, spacing: 8) {
-                Text(draft.student.isEmpty ? "Student" : draft.student)
-                    .font(.title2.weight(.semibold))
-                Text(draft.title)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-                HStack(spacing: 8) {
-                    LevelCapsule(level: level)
-                    if let scale = model.detail?.grading_scale, draft.dissertationMax > 0 {
-                        // The final mark (out of 100) once the viva mark is in; until then, the dissertation's share.
-                        let final = draft.viva.map { Double(draft.total) + $0 }
-                        let pct = final ?? Double(draft.total) * 100 / Double(draft.dissertationMax)
-                        if let grade = scale.grade(percent: pct) {
-                            Pill(text: "\(Int(pct.rounded(.down)))% · \(grade)", icon: "graduationcap", tint: .accentColor)
-                                .help(final != nil
-                                      ? "Grade for the final mark on the \(scale.name) scale. The report itself gives marks only."
-                                      : "Grade for the dissertation mark until the viva mark is added (\(scale.name) scale). The report itself gives marks only.")
-                        }
-                    }
-                    if let pt = model.proposedTotal {
-                        Pill(text: "Proposed \(pt)", icon: "doc.text", tint: .secondary)
-                    }
-                    if model.dirty {
-                        Pill(text: "Edited", icon: "pencil", tint: .orange)
-                    } else {
-                        Pill(text: "Saved", icon: "checkmark.circle.fill", tint: .green)
-                    }
+        ItemHeader(title: draft.student.isEmpty ? "Student" : draft.student, subtitle: draft.title) {
+            HStack(spacing: 18) {
+                MarkRing(value: Double(draft.total), max: Double(draft.dissertationMax), caption: "Dissertation")
+                MarkRing(value: draft.viva.map { Double(draft.total) + $0 }, max: 100, caption: "Final",
+                         colors: [.green, .mint, .teal])
+            }
+        } pills: {
+            LevelCapsule(level: level)
+            if let scale = model.detail?.grading_scale, draft.dissertationMax > 0 {
+                // The final mark (out of 100) once the viva mark is in; until then, the dissertation's share.
+                let final = draft.viva.map { Double(draft.total) + $0 }
+                let pct = final ?? Double(draft.total) * 100 / Double(draft.dissertationMax)
+                if let grade = scale.grade(percent: pct) {
+                    Pill(text: "\(Int(pct.rounded(.down)))% · \(grade)", icon: "graduationcap", tint: .accentColor)
+                        .help(final != nil
+                              ? "Grade for the final mark on the \(scale.name) scale. The report itself gives marks only."
+                              : "Grade for the dissertation mark until the viva mark is added (\(scale.name) scale). The report itself gives marks only.")
                 }
             }
-            Spacer(minLength: 0)
+            if let pt = model.proposedTotal {
+                Pill(text: "Proposed \(pt)", icon: "doc.text", tint: .secondary)
+            }
         }
-        .padding(.vertical, 10)
     }
 }
 
@@ -232,7 +196,7 @@ struct EngineStatusBar: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        let running = model.exams.filter { $0.state == "running" }.count
+        let running = model.exams.filter { $0.state == "running" }.count + model.marking.list.filter { $0.state == "running" }.count
         HStack(spacing: 8) {
             if running > 0 {
                 ProgressView().controlSize(.mini)
@@ -241,7 +205,7 @@ struct EngineStatusBar: View {
                 Circle()
                     .fill(model.engineError != nil ? Color.red : model.engineReady ? Color.green : Color.orange)
                     .frame(width: 7, height: 7)
-                Text(model.engineError != nil ? "Engine stopped" : model.engineReady ? "Ready · \(model.activeEngine.label)" : "Starting…")
+                Text(model.engineError != nil ? "Engine stopped" : model.engineReady ? "Ready · \(model.engine.active.label)" : "Starting…")
             }
             Spacer()
             Button {

@@ -3,21 +3,22 @@
 ## 1.3 (in development)
 
 **Corrections checks**
-- **Check the corrections in a corrected dissertation** against your report. Click **Add Corrected Version…** (⌥⌘N) on an examination and choose the corrected PDF; the check joins the examination in the sidebar. Laurea maps what changed between the versions on your Mac and checks each required correction: Done, Partly done or Not done, with where. It notes new problems the corrections introduced and proposes an outcome (Corrections accepted, or Further corrections required with what remains). The mark agreed at the viva is not changed.
+- **Check the corrections in a corrected dissertation** against your report. Click **Add Corrected Version…** (⌥⌘N) on an examination and choose the corrected PDF; the check appears beneath the examination. Laurea maps what changed between the versions on your Mac and checks each required correction: Done, Partly done or Not done, with where. It notes new problems the corrections introduced and proposes an outcome (Corrections accepted, or Further corrections required with what remains). The mark agreed at the viva is not changed.
 - The candidate's own list of corrections is optional: attach a PDF or paste it, and each claim in it is checked.
 - The corrections report is signed and dated when you export it, like the examiner's report.
 
 **Feedback on drafts (supervision)**
-- **Give a supervisor's feedback on a student's draft** (**New Draft Feedback…**, ⇧⌘D): a proposal, chapters, a full draft or a progress report, at BSc, MSc or PhD level, with an optional note on what to focus on.
+- **Give a supervisor's feedback on a student's draft** (**⌘N → Feedback on a Draft**): a proposal, chapters, a full draft or a progress report, at BSc, MSc or PhD level, with an optional note on what to focus on.
 - The feedback is written to the student: where the draft stands against what the level expects, three to five priorities for the next draft, comments by section, line edits and questions for your next meeting. It never gives a mark or grade; an indicative grade on your scale is in **Internal notes**, for you only.
 - **Drafts are versioned.** **Add Next Draft…** (⌥⌘N) gives feedback on the next draft with the earlier feedback as context: what improved, and which priorities are still open. The student's notes on what they changed are optional.
 - Three readers (method, field and argument) read each draft, and the lead supervisor chooses the priorities.
 
 **Coursework marking**
-- **Mark a whole cohort's coursework** against your rubric (**New Coursework Marking…**, ⇧⌘M). Give the brief, pasted or as a file; Laurea reads its rubric (sections and maximum marks, or one overall mark) for you to check and confirm.
-- **Add the submissions as they come**: a VLE export (one folder or file per student, including Moodle's naming), zip files or loose files. PDF, Word, Jupyter notebooks (with their text outputs), code and text are read on your Mac.
+- **Mark a whole cohort's coursework** against your rubric (**⌘N → Mark Coursework**). Give the brief, pasted or as a file; Laurea reads its rubric (sections and maximum marks, or one overall mark) for you to check and confirm.
+- **Add the submissions as they come**: one zip of the whole cohort with a folder per student, a VLE export (one folder or file per student, including Moodle's naming), a zip per student, or loose files. Each student's folder layout is kept, without tooling folders such as `__pycache__` or `venv`. Reports (PDF, Word, RTF, OpenDocument, PowerPoint), Jupyter notebooks (with their text outputs), code and text are read on your Mac.
+- **The marker works through each student's files like a tutor**: a contents page lists them with the report first, and the marker reads the report, then the code and notebooks it describes, and checks by reading that the results plausibly come from the code handed in. Student code is never run: Claude and Gemini marking runs have no shell at all, and Codex's offline sandbox cannot start Python, compilers or Java. A missing deliverable is flagged for you.
 - **Names stay on your Mac.** Each submission is sent for marking with a code such as S01; names, student numbers and email addresses are replaced first, and come back only in the app and the Excel file.
-- Each submission is marked on its own against the confirmed rubric, two at a time: a mark per section and feedback of at most 50 words to the student. A moderation pass then compares each mark with the rest of the cohort, and near-identical submissions are found on your Mac. Both are prompts for you to look at, never verdicts, and no mark is changed.
+- Each submission is marked on its own against the confirmed rubric, two at a time: a mark per section and feedback of at most 50 words to the student. Marking is **Light** by default (Claude Sonnet, or your chosen model at low effort), to keep a cohort quick and cheap; **Thorough** uses the model and effort in Settings. A moderation pass then compares each mark with the rest of the cohort, and near-identical submissions are found on your Mac. Both are prompts for you to look at, never verdicts, and no mark is changed.
 - Edit marks and feedback in a table, mark any student again, and **Export Excel…** (⇧⌘E): a row per student with the marks per section, the total and the feedback, and a sheet of flags.
 
 **Citation checks**
@@ -26,11 +27,16 @@
 - It works with numbered (IEEE-style) and author-year bibliographies, and never holds a run up for more than a few minutes.
 
 **Across the app**
-- The sidebar has **Supervision** and **Coursework** sections, and examinations show their corrections checks beneath them. Dropped PDFs can also be drafts for feedback. The welcome screen offers all four.
+- **A three-column window, as in Mail.** The left column lists the kinds of work (Dissertations, Paper Reviews, Supervision, Coursework, ⌘1 to ⌘4) with their counts, then Examining Standards and Calibration (⌘5, ⌘6). The middle column lists the chosen kind's work, with search and a **+** button. PDFs dropped on a list are added there; dropped elsewhere, Laurea asks what they are. Examinations show their corrections checks beneath them.
+- **One New… window** (⌘N) with a card for each kind of work, replacing the separate shortcuts for papers, drafts and coursework.
+- **Tidier menus.** **File** has New…, Save, Export, Show in Finder and Move to Trash. **View** has the kinds of work and the PDF. The **Assessment** menu holds the main action for what's open (examine, review, check, give feedback or mark, ⌘R), Revise and Add Next Version.
+- **The same header and toolbar everywhere**: every report, review, document and coursework opens with the same header (a tile, the title, status pills and whether it's saved). The toolbar is always the main action, then Export, Save and the PDF.
 - **Examining Standards** cover corrections checks and supervision feedback too.
 
 **Development**
 - `dev/check.sh` also compiles the engine and scripts with macOS's own Python 3.9, which the app falls back on.
+- **The engine is split into modules** in `engine/laurea/`, one per area (core, assistants, reports, reviews, documents, standards, references, runs, coursework, api), each importing only from those before it. `engine/server.py` is the entry point. Python no longer writes `.pyc` files into the app bundle, and quitting also stops coursework marking runs.
+- **The app's state is split by area**: `AppModel` keeps selection, saving and messages; `CourseworkStore`, `EngineStore`, `StandardsStore` and `CalibrationStore` hold their own state; examination actions are in `ExaminationActions.swift`, and the window's columns in `Library.swift`.
 
 ## 1.2
 

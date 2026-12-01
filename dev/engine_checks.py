@@ -554,6 +554,63 @@ check("submissions are read on this Mac and coded: no name, student number or em
       and "We train a classifier & test it." in jane_text and "print(" in jane_text, jane_text[:300])
 check("notebooks are read cell by cell with their text outputs, and figures are noted",
       "[cell 2: code]" in tom_text and "[output]\n1" in tom_text and "a figure, not included" in tom_text and "Tom" not in tom_text, tom_text[:300])
+jane_folder = cw / "submissions" / jane["code"] / "submission"
+jane_contents = (jane_folder / "CONTENTS.md").read_text()
+check("each student's work is laid out as a coded folder, with a contents page that puts the report first",
+      (jane_folder / "report.docx.txt").is_file() and (jane_folder / "model.py").read_text().startswith("print(")
+      and jane_contents.index("report.docx.txt") < jane_contents.index("model.py") and "Jane" not in jane_contents,
+      jane_contents)
+
+# A cohort zip with a folder per student, each with a report, code in folders, tooling folders and a figure.
+cz_src = Path(tmp) / "cohortzip"
+for who in ("Mia Vella", "Luca Borg"):
+    root = cz_src / "Lab 2 submissions" / who
+    (root / "src" / "__pycache__").mkdir(parents=True)
+    (root / "venv" / "lib").mkdir(parents=True)
+    (root / "src" / "train.py").write_text(f"# {who}\nimport numpy as np\n", encoding="utf-8")
+    (root / "src" / "__pycache__" / "train.cpython-312.pyc").write_bytes(b"\x00\x01")
+    (root / "venv" / "lib" / "numpy.py").write_text("junk", encoding="utf-8")
+    (root / "results.png").write_bytes(b"\x89PNG")
+    first = who.split()[0]
+    (root / f"{first}_{who.split()[1]}_notes.md").write_text(f"Notes by {who}.", encoding="utf-8")
+    with zipfile.ZipFile(root / "report.docx", "w") as z:
+        z.writestr("word/document.xml", f"<w:document><w:body><w:p><w:r><w:t>{who}: we trained a model.</w:t></w:r></w:p></w:body></w:document>")
+cohort_zip = Path(tmp) / "Lab2.zip"
+with zipfile.ZipFile(cohort_zip, "w") as z:
+    for f in cz_src.rglob("*"):
+        if f.is_file():
+            z.write(f, str(f.relative_to(cz_src)))
+cw2 = sv.COURSEWORK / "20261201-140000-Lab_2"
+cw2.mkdir()
+(cw2 / "task.md").write_text("Train a model; hand in a short report and your code.", encoding="utf-8")
+sv.write_json(cw2 / "status.json", {"kind": "coursework", "title": "Lab 2", "created": "2026-12-01T14:00:00", "state": "new"})
+sv.write_json(cw2 / "roster.json", {"students": []})
+sv.CW_RUNS[cw2.name] = {"cancel": False, "procs": set()}
+sv.import_submissions(cw2.name, [str(cohort_zip)])
+mia = next((x for x in sv.roster(cw2)["students"] if x["name"] == "Mia Vella"), None)
+mia_dir = cw2 / "submissions" / mia["code"] / "submission" if mia else Path(tmp)
+mia_contents = (mia_dir / "CONTENTS.md").read_text() if mia else ""
+mia_all = " ".join(p.as_posix() + " " + p.read_text() for p in mia_dir.rglob("*") if p.is_file())
+check("a cohort zip with a folder per student keeps each student's layout, without tooling folders",
+      sorted(x["name"] for x in sv.roster(cw2)["students"]) == ["Luca Borg", "Mia Vella"]
+      and sorted(mia["files"]) == ["Mia_Vella_notes.md", "report.docx", "results.png", "src/train.py"]
+      and (mia_dir / "src" / "train.py").is_file() and (mia_dir / "[Student]_[Student]_notes.md").is_file(),
+      str(mia and mia["files"]))
+check("the contents page lists the report and notes first, then code, and notes the figure is not included",
+      mia_contents.index("report.docx.txt") < mia_contents.index("src/train.py") < mia_contents.index("results.png")
+      and "not included" in mia_contents and not mia["unread"], mia_contents)
+check("no name reaches the marker, in file names or text", "Mia" not in mia_all and "Vella" not in mia_all, mia_all[:300])
+pptx = Path(tmp) / "slides.pptx"
+with zipfile.ZipFile(pptx, "w") as z:
+    z.writestr("ppt/slides/slide2.xml", "<p:sld><a:p><a:r><a:t>Results</a:t></a:r></a:p></p:sld>")
+    z.writestr("ppt/slides/slide10.xml", "<p:sld><a:p><a:r><a:t>Thanks</a:t></a:r></a:p></p:sld>")
+rtf = Path(tmp) / "old.rtf"
+rtf.write_text("{\\rtf1\\ansi Old report text.}", encoding="utf-8")
+check("slides and older documents are read too",
+      sv.file_text(pptx) == "[slide 1]\nResults\n\n[slide 2]\nThanks" and "Old report text." in sv.file_text(rtf),
+      repr(sv.file_text(pptx)) + repr(sv.file_text(rtf)))
+sv.CW_RUNS.pop(cw2.name, None)
+
 secs = [{"key": "s1", "name": "Method", "max": 40}, {"key": "s2", "name": "Report", "max": 10}]
 settled = sv.settle_marks({"sections": {"s1": {"mark": 52, "reason": "Strong."}, "s2": {"mark": 7.3}},
                            "feedback": " ".join(["Good work overall."] * 30), "flags": []}, secs)
@@ -585,7 +642,8 @@ seen = {}
 
 def fake_stream(cmd, cwd, provider, on_item, register):
     folder = Path(cwd)
-    text = (folder / "submission.md").read_text()
+    seen.setdefault("_cmds", []).append(cmd)
+    text = "\n".join(p.read_text() for p in sorted((folder / "submission").rglob("*")) if p.is_file())
     seen[text.splitlines()[0]] = {"files": sorted(p.name for p in folder.iterdir()), "text": text}
     rubric = json.loads((folder / "rubric.json").read_text())
     sv.write_json(folder / "marks.json", {"sections": {x["key"]: {"mark": x["max"] - 1, "reason": "Fine."} for x in rubric["sections"]},
@@ -593,18 +651,34 @@ def fake_stream(cmd, cwd, provider, on_item, register):
     return 0, "done", False
 
 
-real_stream, real_pass = sv.run_stream, sv.adaptive_pass
-sv.run_stream = fake_stream
-sv.adaptive_pass = lambda *a, **k: '{"notes": [{"code": "S01", "note": "Higher than similar work."}]}'
+real_stream, real_pass = sv.coursework.run_stream, sv.coursework.adaptive_pass
+sv.coursework.run_stream = fake_stream
+sv.coursework.adaptive_pass = lambda *a, **k: '{"notes": [{"code": "S01", "note": "Higher than similar work."}]}'
 sv.write_json(cw / "marks.json", {})
 sv.CW_RUNS[cw.name] = {"cancel": False, "procs": set()}
 sv.mark_cohort(cw.name, "claude", "/bin/true", [])
-sv.run_stream, sv.adaptive_pass = real_stream, real_pass
+sv.coursework.run_stream, sv.coursework.adaptive_pass = real_stream, real_pass
 marked = sv.read_json(cw / "marks.json", {})
 flags = sv.read_json(cw / "flags.json", {})
+cmds = seen.pop("_cmds")
+check("coursework is marked with the light setting by default (Claude Sonnet at low effort)",
+      all(c[c.index("--model") + 1] == "sonnet" and c[c.index("--effort") + 1] == "low" for c in cmds), str(cmds[:1])[:300])
+check("a Claude marking run can only read and search the submission: no shell, so no student code can run",
+      all(set(c[c.index("--tools") + 1].split(",")) == {"Read", "Write", "Edit", "Glob", "Grep"}
+          and "Bash" not in c[c.index("--allowedTools") + 1] for c in cmds), str(cmds[:1])[:300])
+gem = sv.report_command("gemini", "/usr/bin/false", Path(tmp), "x")
+gem_home = next(Path(a.split("=", 1)[1]) for a in gem if a.startswith("GEMINI_CLI_HOME="))
+gem_settings = (gem_home / ".gemini" / "settings.json").read_text()
+sv.finish_gemini_run(gem)
+check("a Gemini marking run has no shell either", "read_file" in gem_settings and "run_shell_command" not in gem_settings, gem_settings[:300])
+check("thorough marking uses the model and effort chosen in Settings",
+      sv.marking_selection("claude", "thorough") == (sv.chosen_model("claude")[0], sv.DEFAULT_EFFORT
+                                                      if sv.chosen_model("claude")[1] == sv.ADAPTIVE_EFFORT
+                                                      else sv.chosen_model("claude")[1])
+      and sv.marking_selection("openai", "light")[1] == "low")
 check("a marking run marks every student from only the brief, the rubric, the workflow and their coded submission",
       sv.cw_status(cw)["state"] == "done" and len(marked) == 4 and all(m["total"] == 48 for m in marked.values())
-      and all(v["files"] == ["coursework.md", "rubric.json", "submission.md", "task.md"] for v in seen.values())
+      and all(v["files"] == ["coursework.md", "rubric.json", "submission", "task.md"] for v in seen.values())
       and not any("Jane" in v["text"] or "Smith" in v["text"] for v in seen.values()), str(seen)[:300])
 check("after marking, the cohort is moderated and similar submissions are recorded for the tutor",
       flags.get("moderation", {}).get("S01") == "Higher than similar work." and len(flags.get("similar", [])) == 1, str(flags))
@@ -673,7 +747,11 @@ check("the coursework list shows the assignment", code == 200 and any(x["id"] ==
 code, detail = api("GET", f"/api/coursework/{cw.name}")
 check("an assignment's detail carries the students, marks, flags and rubric the app needs",
       code == 200 and {"task", "rubric", "sections", "students", "marks", "similar", "moderation", "phase", "message"} <= set(detail)
-      and len(detail["students"]) == 4, str(detail)[:300])
+      and len(detail["students"]) == 4 and detail["depth"] == "light", str(detail)[:300])
+code, deeper = api("PUT", f"/api/coursework/{cw.name}/task", {"depth": "thorough"})
+code2, bogus = api("PUT", f"/api/coursework/{cw.name}/task", {"depth": "extreme"})
+check("a cohort can be switched to thorough marking, and nothing else",
+      code == 200 and deeper["depth"] == "thorough" and code2 == 200 and bogus["depth"] == "thorough", str(bogus)[:200])
 code, edited = api("PUT", f"/api/coursework/{cw.name}/marks", {"marks": {jane["code"]: {"sections": {"s1": 30}, "feedback": "Fine."}}})
 check("a tutor's mark edit is kept, and the total follows it",
       code == 200 and edited["marks"][jane["code"]]["total"] == 30 + marked[jane["code"]]["sections"]["s2"]

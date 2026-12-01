@@ -130,36 +130,18 @@ struct DocHeaderView: View {
 
     var body: some View {
         let student = draft.header["student"] ?? ""
-        HStack(alignment: .center, spacing: 22) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 18).fill(tint.gradient.opacity(0.18))
-                Image(systemName: detail.isCorrections ? "checklist" : "text.bubble")
-                    .font(.system(size: 34, weight: .medium))
-                    .foregroundStyle(tint)
+        ItemHeader(title: student.isEmpty ? (detail.isCorrections ? "Corrections check" : "Feedback on a draft") : student,
+                   subtitle: subtitle) {
+            HeaderTile(icon: detail.isCorrections ? "checklist" : "text.bubble", tint: tint)
+        } pills: {
+            if detail.isCorrections, let o = draft.header["outcome"], !o.isEmpty {
+                OutcomeCapsule(outcome: o)
             }
-            .frame(width: 92, height: 92)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(student.isEmpty ? (detail.isCorrections ? "Corrections check" : "Feedback on a draft") : student)
-                    .font(.title3.weight(.semibold)).lineLimit(2)
-                Text(subtitle).foregroundStyle(.secondary).lineLimit(2)
-                HStack(spacing: 8) {
-                    if detail.isCorrections, let o = draft.header["outcome"], !o.isEmpty {
-                        OutcomeCapsule(outcome: o)
-                    }
-                    if detail.isSupervision {
-                        RoundCapsule(round: detail.round, label: "Draft \(detail.round)")
-                    }
-                    if let l = detail.status.level, let lv = Level(rawValue: l) { LevelCapsule(level: lv) }
-                    if model.dirty {
-                        Pill(text: "Edited", icon: "pencil", tint: .orange)
-                    } else {
-                        Pill(text: "Saved", icon: "checkmark.circle.fill", tint: .green)
-                    }
-                }
+            if detail.isSupervision {
+                RoundCapsule(round: detail.round, label: "Draft \(detail.round)")
             }
-            Spacer(minLength: 0)
+            if let l = detail.status.level, let lv = Level(rawValue: l) { LevelCapsule(level: lv) }
         }
-        .padding(.vertical, 8)
     }
 
     private var tint: Color {

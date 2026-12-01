@@ -66,7 +66,7 @@ struct SettingsView: View {
         }
         // Fixed size with scrolling forms: tall content never pushes the window off screen.
         .frame(width: 540, height: 620)
-        .task { await model.loadSettings(); await model.loadEngines() }
+        .task { await model.loadSettings(); await model.engine.load() }
     }
 
     private var filesSection: some View {
@@ -78,7 +78,7 @@ struct SettingsView: View {
                 Button("Show in Finder") { if let url = model.standardsURL { NSWorkspace.shared.activateFileViewerSelecting([url]) } }.buttonStyle(.link)
             }
             LabeledContent("Calibration notes") {
-                Button("Open") { model.openCalibrationNotes() }.buttonStyle(.link)
+                Button("Open") { model.calibration.openNotes() }.buttonStyle(.link)
             }
             if let u = model.settings.skill_updated {
                 LabeledContent("Standards last updated", value: u)
@@ -248,13 +248,13 @@ struct EngineSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let active = model.activeEngine
+        let active = model.engine.active
         Section {
             ForEach(Engine.allCases) { engine in
                 SubscriptionRow(engine: engine, selected: engine == active)
             }
-            if model.activeEngineReady {
-                let list = model.models[active.rawValue]?.models ?? []
+            if model.engine.ready {
+                let list = model.engine.models[active.rawValue]?.models ?? []
                 let selected = model.settings.model ?? ""
                 let availableEfforts = list.first { $0.id == selected }?.efforts ?? []
                 let defaults = active.defaultEfforts
@@ -262,21 +262,21 @@ struct EngineSection: View {
                 if !list.isEmpty {
                     Picker("Model", selection: Binding(
                         get: { selected },
-                        set: { id in Task { await model.setEngine(active, model: id) } })) {
+                        set: { id in Task { await model.engine.choose(active, model: id) } })) {
                             Text("Engine default").tag("")
                             if !selected.isEmpty && !list.contains(where: { $0.id == selected }) {
                                 Text(selected).tag(selected)
                             }
                             ForEach(list) { Text($0.name).tag($0.id) }
                         }
-                } else if model.loadingModels.contains(active.rawValue) {
+                } else if model.engine.loadingModels.contains(active.rawValue) {
                     LabeledContent("Loading models") { ProgressView().controlSize(.small) }
-                } else if let error = model.models[active.rawValue]?.error {
+                } else if let error = model.engine.models[active.rawValue]?.error {
                     Text(error).font(.caption).foregroundStyle(.secondary)
                 }
                 Picker("Thoroughness", selection: Binding(
                     get: { model.settings.effort ?? Engine.defaultEffort },
-                    set: { effort in Task { await model.setEngine(active, effort: effort) } })) {
+                    set: { effort in Task { await model.engine.choose(active, effort: effort) } })) {
                         if let current = model.settings.effort, !efforts.contains(current) {
                             Text(Engine.effortLabel(current)).tag(current)
                         }
@@ -302,14 +302,14 @@ private struct SubscriptionRow: View {
     let selected: Bool
 
     var body: some View {
-        let status = model.engines?.providers[engine.rawValue]
+        let status = model.engine.status?.providers[engine.rawValue]
         let signingIn = status?.sign_in?.state == "running"
         let installed = status?.installed == true
         let ready = status?.signed_in == true
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 10) {
                 Button {
-                    Task { await model.setEngine(engine) }
+                    Task { await model.engine.choose(engine) }
                 } label: {
                     Label(engine.label, systemImage: selected ? "largecircle.fill.circle" : "circle")
                         .fontWeight(selected ? .semibold : .regular)
@@ -321,19 +321,19 @@ private struct SubscriptionRow: View {
                     ProgressView().controlSize(.small)
                 } else if !installed {
                     Button(status?.installing?.state == "error" ? "Retry Install" : "Install \(engine.tool)") {
-                        Task { await model.installEngine(engine) }
+                        Task { await model.engine.install(engine) }
                     }
                 } else if signingIn {
                     ProgressView().controlSize(.small)
-                    Button("Cancel") { Task { await model.cancelSignIn(engine) } }
+                    Button("Cancel") { Task { await model.engine.cancelSignIn(engine) } }
                 } else if ready {
                     Menu("Subscription Signed In") {
-                        Button("Sign Out") { Task { await model.signOut(engine) } }
-                            .disabled(model.anyRunning || model.skillBusy)
+                        Button("Sign Out") { Task { await model.engine.signOut(engine) } }
+                            .disabled(model.anyRunning || model.standards.busy)
                     }
                     .fixedSize()
                 } else {
-                    Button("Sign In…") { Task { await model.signIn(engine) } }
+                    Button("Sign In…") { Task { await model.engine.signIn(engine) } }
                 }
             }
             if signingIn {

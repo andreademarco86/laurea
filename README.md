@@ -24,20 +24,26 @@ Examination, revision and teaching use your signed-in plan’s allowance and any
 
 To update, quit Laurea and replace the copy in **Applications**. Your examinations, settings, signature and calibration are kept. A new version starts from its own examining standards, so anything taught in an earlier version is cleared.
 
+## Find your way around
+
+The window has three columns, as in Mail. On the left are the kinds of work: **Dissertations**, **Paper Reviews**, **Supervision** and **Coursework** (**⌘1** to **⌘4**). Then come **Examining Standards** and **Calibration** (**⌘5** and **⌘6**). The middle column lists the chosen kind's work, with search and a **+** button to add more, and the right column is the editor.
+
+Press **⌘N** to choose what to start, or drop PDFs on a list to add them there. The **Assessment** menu holds the main action for what's open: examine, review, check, give feedback or mark (**⌘R**), revise (**⇧⌘R**), and add the next version (**⌥⌘N**). **File** has **Save** (**⌘S**), **Export** (**⇧⌘E**), **Show in Finder** and **Move to Trash** (**⌘⌫**). **View** shows or hides the PDF (**⌥⌘P**).
+
 ## Review a dissertation
 
-1. Drop a PDF into Laurea or press **⌘N**. Choose **BSc**, **MSc** or **PhD** and click **Examine**. The sidebar shows the examination’s progress.
+1. Drop a PDF on the **Dissertations** list, or press **⌘N** and choose **Examine a Dissertation**. Choose **BSc**, **MSc** or **PhD** and click **Examine**. The list shows the examination’s progress.
 2. Open the draft when it’s ready. Click any page reference to check it against the dissertation: the PDF panel opens at that page with the quoted passage, or the figure or table label, highlighted. If neither appears, Laurea lightly highlights the sentence that best matches the comment, but only when one sentence clearly stands out.
 3. Edit the text, and raise or lower individual marks with their arrows; **Your Adjustment** shows how far the total has moved from the proposed mark. The header shows the percentage and grade on your scale: for the final mark once you add the viva mark, and for the dissertation mark until then. Press **⇧⌘R** to request a revision.
 4. Add the viva mark after the oral. Press **⌘S** to save as you go. When the report is final, click **Export Word Report…** at the end of the report (or press **⇧⌘E**). Laurea produces the Word report only then: signed with your signature, with the viva and final marks, from the report as you left it, saves it with the examination and shows it in Finder. Export asks for the viva mark and your signature if either is missing. **Date the report** under **Declaration** is on by default, so an undated report is dated on the day you export it. Pick another date, or turn it off to sign and date by hand.
 
 ## Review a paper
 
-1. Click **New Paper Review…** (**⇧⌘N**), or drop a paper PDF into Laurea and choose **Papers to Review**.
+1. Press **⌘N** and choose **Review a Paper**, or drop a paper PDF on the **Paper Reviews** list.
 2. Choose the target venue: a conference such as NeurIPS, ICML, ICLR, ACL Rolling Review, CVPR or Interspeech, or a journal such as TMLR, IEEE TPAMI, Pattern Recognition, the Physical Review journals, Journal of Physics Communications or MNRAS. **Other conference** and **Other journal** use general scales. Click **Review Paper**.
 3. Check the draft. Click the venue's scale to change the recommendation (a dot marks the proposal); the summary's closing sentence follows it. Adjust the scores and confidence, and edit the text as you would a report; page references open the paper at the cited page.
 4. Click **Export Review** (**⇧⌘E**) for a Word copy of the review.
-5. When the paper is revised, click **Add Revised Version…** (**⌥⌘N**) in its review and choose the new PDF. Laurea re-reviews it as the next round, with the earlier reviews as context, and maps what changed. Attaching the authors' response to the previous review is optional. The new review starts with how each earlier point was answered. The sidebar shows the paper's rounds together.
+5. When the paper is revised, click **Add Revised Version…** (**⌥⌘N**) in its review and choose the new PDF. Laurea re-reviews it as the next round, with the earlier reviews as context, and maps what changed. Attaching the authors' response to the previous review is optional. The new review starts with how each earlier point was answered. The list shows the paper's rounds together.
 
 The review contains:
 - a summary close to its word limit, ending in an overall assessment, with no page references;
@@ -51,14 +57,14 @@ It is written in your voice as an anonymous reviewer. Three reviewers read each 
 
 ## Check corrections
 
-1. Open the examination and click **Add Corrected Version…** (**⌥⌘N**) above the marks, then choose the corrected PDF. The check joins the examination in the sidebar.
+1. Open the examination and click **Add Corrected Version…** (**⌥⌘N**) above the marks, then choose the corrected PDF. The check appears beneath the examination in the list.
 2. Optionally attach the candidate's list of corrections (a PDF or pasted text), then click **Check Corrections**.
 3. Laurea checks every substantial and minor correction from your report against the corrected version: **Done**, **Partly done** or **Not done**, with where the change is. It notes any new problems the corrections introduced and proposes an outcome: **Corrections accepted** or **Further corrections required**, listing what remains. The mark agreed at the viva is not changed.
 4. Edit as you would a report, then click **Export Corrections Report** (**⇧⌘E**) for the signed, dated Word copy. A further corrected version can be checked the same way.
 
 ## Give feedback on a draft
 
-1. Click **New Draft Feedback…** (**⇧⌘D**), or drop a draft PDF into Laurea and choose **Drafts for Feedback**.
+1. Press **⌘N** and choose **Feedback on a Draft**, or drop a draft PDF on the **Supervision** list.
 2. Choose the level (**BSc**, **MSc** or **PhD**), what the draft is (a proposal, one or more chapters, a full draft or a progress report) and, if you like, what the feedback should focus on. Click **Give Feedback**.
 3. The feedback is written to the student, as their supervisor: where the draft stands against what the level expects, three to five priorities for the next draft, comments by section, line edits and questions for your next meeting. It never gives a mark or grade. An indicative grade, for you only, is under **Internal notes**.
 4. When the next draft arrives, click **Add Next Draft…** (**⌥⌘N**). The new feedback says what improved and which earlier priorities are still open. You can attach the student's notes on what they changed.
@@ -66,10 +72,10 @@ It is written in your voice as an anonymous reviewer. Three reviewers read each 
 
 ## Mark coursework
 
-1. Click **New Coursework Marking…** (**⇧⌘M**). Give the assignment a title, and paste its brief or choose the brief's file (PDF, Word, Markdown or text).
+1. Press **⌘N** and choose **Mark Coursework**, or click **+** in the **Coursework** list. Give the assignment a title, and paste its brief or choose the brief's file (PDF, Word, Markdown or text).
 2. Laurea reads the rubric from the brief: the sections and their maximum marks. If the brief gives none, each student gets one overall mark (out of 100, or a total you set). Check the rubric, edit or add sections, and click **Confirm Rubric**.
-3. Click **Add Submissions…** and choose the submissions: a folder exported from your VLE (one folder or file per student, including Moodle's naming), zip files, or the students' files. PDF, Word, Jupyter notebooks (with their text outputs), code and text files are read. Check the student names, and edit any that are wrong.
-4. Click **Mark All**. Each submission is marked on its own against the confirmed rubric: a mark per section and feedback of at most 50 words. Then the whole cohort's marks are compared, and near-identical submissions are found on your Mac. Both appear under **For You to Check**, as prompts to look, never verdicts.
+3. Click **Add Submissions…** and choose the submissions: one zip of the whole cohort with a folder per student, a folder exported from your VLE (one folder or file per student, including Moodle's naming), a zip per student, or the students' files. Each student's folder layout is kept, and tooling folders such as `__pycache__` and `venv` are left out. Reports (PDF, Word, RTF, OpenDocument, PowerPoint), Jupyter notebooks (with their text outputs), code and text files are read. Check the student names, and edit any that are wrong.
+4. Click **Mark All**. Each submission is marked on its own against the confirmed rubric, by a single marker that works through the student's files as a tutor would: the report first, then the code and notebooks it describes, checking one against the other. Each student gets a mark per section and feedback of at most 50 words. Student code is never run: it is marked by reading it, and assignments without code are marked on their documents alone. Marking is **Light** by default: a faster, lighter engine setting (Claude Sonnet, or your chosen model at low effort), which suits most coursework and uses far less of your plan. Choose **Thorough**, beside the button, for demanding work such as final-year projects: it uses the model and effort in Settings. Then the whole cohort's marks are compared, and near-identical submissions are found on your Mac. Both appear under **For You to Check**, as prompts to look, never verdicts.
 5. Edit any mark or feedback in the table (right-click a student to mark them again), then click **Export Excel…** (**⇧⌘E**). The workbook has a row per student with the marks per section, the total and the feedback, and a second sheet of flags.
 
 Student names, student numbers and email addresses never leave your Mac: each submission is sent for marking with a code such as S01, and the names come back only in the app and the Excel file. Marking reads text, code and notebook outputs; figures and images are not viewed.
@@ -132,9 +138,9 @@ Revisions reuse the existing report and evidence, reopening only the pages the c
 
 Laurea covers AI and machine learning, computing and ICT, speech and language processing, physics, astronomy, and related computational fields. [Full list of supported fields](skill/references/domains.md)
 
-In **Examining Standards** (**⇧⌘L**), describe a standing preference for dissertations or paper reviews, such as asking a viva question about reproducibility. Your changes are saved on your Mac and can be undone until you install a new version of Laurea.
+In **Examining Standards** (**⌘5**), describe a standing preference for dissertations or paper reviews, such as asking a viva question about reproducibility. Your changes are saved on your Mac and can be undone until you install a new version of Laurea.
 
-**Calibration** (**⇧⌘K**) learns from how you change the proposed marks, separately for each degree level and criterion. For papers, it learns one tendency across all venues from how you change the proposed recommendation (**Calibration → Papers**).
+**Calibration** (**⌘6**) learns from how you change the proposed marks, separately for each degree level and criterion. For papers, it learns one tendency across all venues from how you change the proposed recommendation (**Calibration → Papers**).
 - An adjustment needs at least three examinations in which you changed that mark in the same direction.
 - Marks you accept unchanged don’t count towards that minimum, but can strengthen an adjustment that points the same way.
 - Recent decisions carry more weight, and the evidence in the current dissertation takes priority.

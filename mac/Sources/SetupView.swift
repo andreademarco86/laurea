@@ -45,7 +45,7 @@ struct SetupView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(step == .engine && !model.activeEngineReady)
+                    .disabled(step == .engine && !model.engine.ready)
                 } else {
                     Button("Start Using Laurea") { model.completeSetup() }
                         .buttonStyle(.borderedProminent)
@@ -55,7 +55,7 @@ struct SetupView: View {
             .padding(16)
         }
         .frame(width: 640, height: 600)
-        .task { await model.loadSettings(); await model.loadEngines() }
+        .task { await model.loadSettings(); await model.engine.load() }
     }
 }
 

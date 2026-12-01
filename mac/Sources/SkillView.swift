@@ -14,7 +14,7 @@ struct SkillView: View {
 
     var body: some View {
         @Bindable var model = model
-        let chat = model.skillChat
+        let chat = model.standards.chat
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -25,7 +25,7 @@ struct SkillView: View {
                         ForEach(chat?.messages ?? []) { m in
                             MessageView(message: m).equatable().id(m.id)
                         }
-                        if chat?.running == true || model.skillSending {
+                        if chat?.running == true || model.standards.sending {
                             HStack(spacing: 8) {
                                 ProgressView().controlSize(.small)
                                 Text(chat?.status.isEmpty == false ? chat!.status : "Thinking…").foregroundStyle(.secondary)
@@ -50,10 +50,10 @@ struct SkillView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Menu {
-                    if model.skillHistory.isEmpty { Text("No changes yet") }
-                    ForEach(model.skillHistory) { c in
+                    if model.standards.history.isEmpty { Text("No changes yet") }
+                    ForEach(model.standards.history) { c in
                         Menu("\(c.date)  ·  \(c.message.replacingOccurrences(of: "Skill: ", with: ""))") {
-                            Button("Undo This Change") { Task { await model.undoSkillChange(c.revision) } }
+                            Button("Undo This Change") { Task { await model.standards.undo(c.revision) } }
                                 .disabled(c.undoable == false)
                         }
                     }
@@ -63,11 +63,11 @@ struct SkillView: View {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
                 .help("Every change to your standards, with undo")
-                Button { Task { await model.newSkillConversation() } } label: {
+                Button { Task { await model.standards.newConversation() } } label: {
                     Label("New Conversation", systemImage: "square.and.pencil")
                 }
                 .help("Start a fresh conversation (your standards keep their changes)")
-                .disabled(model.skillBusy)
+                .disabled(model.standards.busy)
             }
         }
     }
@@ -91,7 +91,7 @@ private struct Intro: View {
                 .font(.callout).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(SkillView.suggestions, id: \.self) { s in
-                    Button { Task { await model.sendSkillMessage(s) } } label: {
+                    Button { Task { await model.standards.send(s) } } label: {
                         HStack {
                             Image(systemName: "text.bubble").foregroundStyle(.tint)
                             Text(s).multilineTextAlignment(.leading)
@@ -102,7 +102,7 @@ private struct Intro: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .disabled(model.skillBusy)
+                    .disabled(model.standards.busy)
                 }
             }
         }
@@ -167,7 +167,7 @@ private struct ChangeCard: View {
                 Label("Updated \(files.map { ($0 as NSString).lastPathComponent }.joined(separator: ", "))", systemImage: "checkmark.seal.fill")
                     .font(.callout).foregroundStyle(.green)
                 Spacer()
-                Button("Undo") { Task { await model.undoSkillChange(revision) } }
+                Button("Undo") { Task { await model.standards.undo(revision) } }
                     .controlSize(.small)
                     .help("Put your standards back the way they were before this change")
             }
@@ -216,28 +216,28 @@ private struct Composer: View {
     var body: some View {
         @Bindable var model = model
         HStack(alignment: .bottom, spacing: 10) {
-            TextField("Message", text: $model.skillInput,
+            TextField("Message", text: $model.standards.input,
                       prompt: Text("Describe a change, or ask how dissertations are examined…"), axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...8)
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 .background(.background, in: .rect(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(.separator))
-                .disabled(model.skillBusy)
-            if model.skillChat?.running == true {
-                Button { Task { await model.stopSkill() } } label: {
+                .disabled(model.standards.busy)
+            if model.standards.chat?.running == true {
+                Button { Task { await model.standards.stop() } } label: {
                     Image(systemName: "stop.circle.fill").font(.system(size: 26))
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)
                 .help("Stop (nothing is changed)")
             } else {
-                Button { Task { await model.sendSkillMessage() } } label: {
+                Button { Task { await model.standards.send() } } label: {
                     Image(systemName: "arrow.up.circle.fill").font(.system(size: 26))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(model.skillInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.secondary : Color.accentColor)
+                .foregroundStyle(model.standards.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.secondary : Color.accentColor)
                 .keyboardShortcut(.return, modifiers: .command)
-                .disabled(model.skillInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.skillBusy)
+                .disabled(model.standards.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.standards.busy)
                 .help("Send (⌘↩)")
             }
         }

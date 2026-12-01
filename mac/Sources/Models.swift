@@ -913,6 +913,8 @@ struct CourseworkDetail: Codable {
     let similar: [SimilarPair]
     let moderation: [String: String]
     let export: String?
+    /// "light" (the default: a lighter engine setting per student) or "thorough".
+    let depth: String?
 
     var running: Bool { state == "running" }
     var hasSections: Bool { !rubric.sections.isEmpty }

@@ -6,23 +6,23 @@ struct CalibrationView: View {
 
     var body: some View {
         @Bindable var model = model
-        let cal = model.calibration
+        let cal = model.calibration.info
         Form {
             Section {
-                Picker("Level", selection: $model.calibrationScope) {
+                Picker("Level", selection: $model.calibration.scope) {
                     ForEach(Level.allCases) { Text($0.label).tag($0.rawValue) }
                     Text("Papers").tag("paper")
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: model.calibrationScope) { Task { await model.loadCalibration() } }
+                .onChange(of: model.calibration.scope) { Task { await model.calibration.load() } }
             } footer: {
-                Text(model.calibrationScope == "paper"
+                Text(model.calibration.scope == "paper"
                      ? "Paper reviews share one calibration across all venues: how far you move the proposed recommendation."
                      : "BSc, MSc and PhD are calibrated separately, because the standard expected at each level differs.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if model.calibrationScope == "paper" {
-                PaperCalibrationSections(info: model.paperCalibration)
+            if model.calibration.scope == "paper" {
+                PaperCalibrationSections(info: model.calibration.paper)
             } else {
 
             Section {
@@ -96,7 +96,7 @@ struct CalibrationView: View {
                             Text(Fmt.signed(e.delta)).monospacedDigit().frame(width: 36, alignment: .trailing)
                                 .foregroundStyle(e.delta > 0 ? Color.green : e.delta < 0 ? Color.red : Color.secondary)
                             Toggle("Use for learning", isOn: Binding(get: { e.include != false },
-                                                                    set: { v in Task { await model.setInclude(e.exam_id, v) } }))
+                                                                    set: { v in Task { await model.calibration.setInclude(e.exam_id, v) } }))
                                 .labelsHidden()
                                 .toggleStyle(.switch)
                                 .controlSize(.small)
@@ -109,7 +109,7 @@ struct CalibrationView: View {
             }
 
             Section {
-                Button("Open Calibration Notes") { model.openCalibrationNotes() }
+                Button("Open Calibration Notes") { model.calibration.openNotes() }
                     .buttonStyle(.link)
             } footer: {
                 Text("The notes file holds your learned calibration. To add standing rules, use Examining Standards.")
@@ -119,7 +119,7 @@ struct CalibrationView: View {
         .formStyle(.grouped)
         .navigationTitle("Calibration")
         .navigationSubtitle("How your marks differ from the proposals")
-        .task { await model.loadCalibration() }
+        .task { await model.calibration.load() }
     }
 
     func maxAbs(_ c: CalibrationInfo) -> Double { c.offsets.values.map(abs).max() ?? 0 }
@@ -173,7 +173,7 @@ struct PaperCalibrationSections: View {
                             .foregroundStyle(steps > 0 ? Color.green : steps < 0 ? Color.red : Color.secondary)
                             .help("Steps more (+) or less (−) favourable than proposed")
                         Toggle("Use for learning", isOn: Binding(get: { e.include != false },
-                                                                set: { v in Task { await model.setInclude(e.exam_id, v) } }))
+                                                                set: { v in Task { await model.calibration.setInclude(e.exam_id, v) } }))
                             .labelsHidden().toggleStyle(.switch).controlSize(.small)
                     }
                 }

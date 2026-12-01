@@ -22,60 +22,68 @@ struct LaureaApp: App {
                     .disabled(!model.engineReady)
             }
             CommandGroup(replacing: .newItem) {
-                Button("New Examination…") { model.chooseAndImport() }
+                Button("New…") { model.showNewItem = true }
                     .keyboardShortcut("n")
                     .disabled(!model.engineReady)
-                Button("New Paper Review…") { model.chooseAndImport(.review) }
-                    .keyboardShortcut("n", modifiers: [.command, .shift])
-                    .disabled(!model.engineReady)
-                Button("New Draft Feedback…") { model.chooseAndImport(.supervision) }
-                    .keyboardShortcut("d", modifiers: [.command, .shift])
-                    .disabled(!model.engineReady)
-                Button("New Coursework Marking…") { model.startNewCoursework() }
-                    .keyboardShortcut("m", modifiers: [.command, .shift])
-                    .disabled(!model.engineReady)
+                Divider()
+                ForEach(Library.collections) { lib in
+                    Button(lib.menuTitle) { model.newItem(in: lib) }
+                        .disabled(!model.engineReady)
+                }
             }
             CommandGroup(replacing: .saveItem) {
                 Button("Save") { Task { await model.save() } }
                     .keyboardShortcut("s")
                     .disabled(!model.canSave)
                 Button(model.isCoursework ? "Export Excel…" : "Export \(model.documentNoun.capitalized)…") {
-                    Task { if model.isCoursework { await model.exportCoursework() } else { await model.exportWord() } }
+                    Task { if model.isCoursework { await model.marking.export() } else { await model.exportWord() } }
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
-                .disabled(model.isCoursework ? (model.coursework?.running ?? true)
+                .disabled(model.isCoursework ? (model.marking.detail?.running ?? true)
                           : (!model.hasDraft || model.detail?.state == "running"))  // export explains what's missing
+                Divider()
+                Button("Show in Finder") { if model.isCoursework { model.marking.reveal() } else { model.revealInFinder() } }
+                    .disabled(model.detail == nil && model.marking.detail == nil)
+                Button("Move to Trash…") { model.confirmDeleteSelected() }
+                    .keyboardShortcut(.delete, modifiers: [.command])
+                    .disabled(model.isCoursework ? (model.marking.detail?.running ?? true)
+                              : (model.detail == nil || model.detail?.state == "running"))
             }
-            CommandMenu("Examination") {
-                Button(model.isReview ? "Review Paper" : model.detail?.isCorrections == true ? "Check Corrections"
-                       : model.detail?.isSupervision == true ? "Give Feedback" : "Examine Dissertation") { Task { await model.examine() } }
-                    .keyboardShortcut("r")
-                    .disabled(model.detail == nil || model.detail?.state == "running" || model.hasDraft)
-                Button("Revise \(model.documentNoun.capitalized)…") { model.showRevise = true }
-                    .keyboardShortcut("r", modifiers: [.command, .shift])
-                    .disabled(!model.hasDraft || model.detail?.state == "running")
-                if let label = model.nextVersionLabel {
-                    Button(label) { model.addNextVersion() }
-                        .keyboardShortcut("n", modifiers: [.command, .option])
-                        .disabled(model.detail?.state == "running")
+            CommandGroup(before: .sidebar) {
+                ForEach(Library.allCases) { lib in
+                    Button(lib.title) { model.requestLibrary(lib) }
+                        .keyboardShortcut(lib.shortcut)
                 }
                 Divider()
                 Button(model.showPDF ? "Hide PDF" : "Show PDF") { model.showPDF.toggle() }
                     .keyboardShortcut("p", modifiers: [.command, .option])
                     .disabled(model.detail == nil)
-                Button("Show in Finder") { model.revealInFinder() }
-                    .disabled(model.detail == nil)
                 Divider()
-                Button("Examining Standards") { model.requestSelection(.skill) }
-                    .keyboardShortcut("l", modifiers: [.command, .shift])
-                Button("Calibration") { model.requestSelection(.calibration) }
-                    .keyboardShortcut("k", modifiers: [.command, .shift])
-                Button("Open Calibration Notes") { model.openCalibrationNotes() }
+            }
+            CommandMenu("Assessment") {
+                if model.isCoursework {
+                    let c = model.marking.detail
+                    Button((c?.unmarked ?? 0) == (c?.students.count ?? 0) ? "Mark All" : "Mark Remaining") {
+                        Task { await model.marking.mark() }
+                    }
+                    .keyboardShortcut("r")
+                    .disabled(c == nil || c?.running == true || (c?.unmarked ?? 0) == 0 || c?.rubric.confirmed != true)
+                    Button("Add Submissions…") { model.marking.addSubmissions() }
+                        .disabled(c == nil || c?.running == true)
+                } else {
+                    Button(model.isReview ? "Review Paper" : model.detail?.isCorrections == true ? "Check Corrections"
+                           : model.detail?.isSupervision == true ? "Give Feedback" : "Examine Dissertation") { Task { await model.examine() } }
+                        .keyboardShortcut("r")
+                        .disabled(model.detail == nil || model.detail?.state == "running" || model.hasDraft)
+                    Button("Revise \(model.documentNoun.capitalized)…") { model.showRevise = true }
+                        .keyboardShortcut("r", modifiers: [.command, .shift])
+                        .disabled(!model.hasDraft || model.detail?.state == "running")
+                    Button(model.nextVersionLabel ?? "Add Next Version…") { model.addNextVersion() }
+                        .keyboardShortcut("n", modifiers: [.command, .option])
+                        .disabled(model.nextVersionLabel == nil || model.detail?.state == "running")
+                }
                 Divider()
-                Button("Move to Trash…") { if model.isCoursework { model.confirmDeleteCoursework() } else { model.confirmDelete() } }
-                    .keyboardShortcut(.delete, modifiers: [.command])
-                    .disabled(model.isCoursework ? (model.coursework?.running ?? true)
-                              : (model.detail == nil || model.detail?.state == "running"))
+                Button("Open Calibration Notes") { model.calibration.openNotes() }
             }
             SidebarCommands()
             InspectorCommands()

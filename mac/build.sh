@@ -38,6 +38,8 @@ fi
 
 echo "› Resources"
 cp "$ENGINE" "$APP/Contents/Resources/server.py"
+mkdir -p "$APP/Contents/Resources/laurea"
+cp ../engine/laurea/*.py "$APP/Contents/Resources/laurea/"  # the engine's modules (no personal data lives here)
 # The examiner skill: only files tracked in git, so no personal data (name, signature, calibration) is ever bundled.
 ( cd .. && git ls-files -z skill ) | while IFS= read -r -d '' f; do
   mkdir -p "$APP/Contents/Resources/$(dirname "$f")"

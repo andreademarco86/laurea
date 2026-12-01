@@ -30,7 +30,7 @@ struct CourseworkView: View {
         .formStyle(.grouped)
         .navigationTitle(detail.title)
         .navigationSubtitle("\(detail.students.count) students · \(detail.students.count - detail.unmarked) marked")
-        .sheet(isPresented: Binding(get: { model.showBriefEditor }, set: { model.showBriefEditor = $0 })) {
+        .sheet(isPresented: Binding(get: { model.marking.showBriefEditor }, set: { model.marking.showBriefEditor = $0 })) {
             BriefEditorSheet()
         }
     }
@@ -42,28 +42,17 @@ struct CourseworkHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 18) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 18).fill(Color.mint.gradient.opacity(0.18))
-                    Image(systemName: "tablecells").font(.system(size: 32, weight: .medium)).foregroundStyle(.mint)
+            ItemHeader(title: detail.title,
+                       subtitle: "\(detail.students.count) submission\(detail.students.count == 1 ? "" : "s") · \(detail.students.count - detail.unmarked) marked · marked out of \(Fmt.mark(detail.markTotal))") {
+                HeaderTile(icon: "tablecells", tint: .mint)
+            } pills: {
+                if detail.rubric.confirmed == true {
+                    Pill(text: "Rubric confirmed", icon: "checkmark.seal.fill", tint: .green)
+                } else {
+                    Pill(text: "Rubric to confirm", icon: "exclamationmark.circle", tint: .orange)
                 }
-                .frame(width: 84, height: 84)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(detail.title).font(.title3.weight(.semibold)).lineLimit(2)
-                    Text("\(detail.students.count) submission\(detail.students.count == 1 ? "" : "s") · \(detail.students.count - detail.unmarked) marked · marked out of \(Fmt.mark(detail.markTotal))")
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        if detail.rubric.confirmed == true {
-                            Pill(text: "Rubric confirmed", icon: "checkmark.seal.fill", tint: .green)
-                        } else {
-                            Pill(text: "Rubric to confirm", icon: "exclamationmark.circle", tint: .orange)
-                        }
-                        if model.dirty {
-                            Pill(text: "Edited", icon: "pencil", tint: .orange)
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
+                Pill(text: detail.depth == "thorough" ? "Thorough marking" : "Light marking", icon: "gauge.with.dots.needle.33percent", tint: .secondary)
+                    .help("Change it beside Mark All")
             }
             if detail.running, let p = detail.progress {
                 VStack(alignment: .leading, spacing: 4) {
@@ -75,12 +64,11 @@ struct CourseworkHeader: View {
                     HStack {
                         Text(p.phase + "…").font(.callout).foregroundStyle(.secondary)
                         Spacer()
-                        Button("Stop", role: .destructive) { Task { await model.stopCoursework() } }
+                        Button("Stop", role: .destructive) { Task { await model.marking.stop() } }
                     }
                 }
             }
         }
-        .padding(.vertical, 6)
     }
 }
 
@@ -98,9 +86,9 @@ struct BriefSection: View {
                 HStack {
                     Spacer()
                     Button("Edit Brief…") {
-                        model.briefTitleDraft = detail.title
-                        model.briefDraft = detail.task
-                        model.showBriefEditor = true
+                        model.marking.briefTitleDraft = detail.title
+                        model.marking.briefDraft = detail.task
+                        model.marking.showBriefEditor = true
                     }
                     .disabled(detail.running)
                 }
@@ -116,25 +104,25 @@ struct RubricEditorSection: View {
     var body: some View {
         @Bindable var model = model
         Section {
-            if model.rubricDraft.isEmpty {
+            if model.marking.rubricDraft.isEmpty {
                 HStack {
                     Text("One overall mark out of")
-                    TextField("Total", value: Binding(get: { model.rubricTotal }, set: { model.rubricTotal = $0; model.rubricEdited = true }),
+                    TextField("Total", value: Binding(get: { model.marking.rubricTotal }, set: { model.marking.rubricTotal = $0; model.marking.rubricEdited = true }),
                               format: .number)
                         .frame(width: 70).multilineTextAlignment(.trailing)
                     Spacer()
                 }
             } else {
-                ForEach(Array(model.rubricDraft.enumerated()), id: \.offset) { i, section in
+                ForEach(Array(model.marking.rubricDraft.enumerated()), id: \.offset) { i, section in
                     HStack(spacing: 10) {
-                        TextField("Section", text: Binding(get: { model.rubricDraft.indices.contains(i) ? model.rubricDraft[i].name : "" },
-                                                           set: { if model.rubricDraft.indices.contains(i) { model.rubricDraft[i].name = $0; model.rubricEdited = true } }))
+                        TextField("Section", text: Binding(get: { model.marking.rubricDraft.indices.contains(i) ? model.marking.rubricDraft[i].name : "" },
+                                                           set: { if model.marking.rubricDraft.indices.contains(i) { model.marking.rubricDraft[i].name = $0; model.marking.rubricEdited = true } }))
                         Text("out of").foregroundStyle(.secondary)
-                        TextField("Max", value: Binding(get: { model.rubricDraft.indices.contains(i) ? model.rubricDraft[i].max : 0 },
-                                                        set: { if model.rubricDraft.indices.contains(i) { model.rubricDraft[i].max = $0; model.rubricEdited = true } }),
+                        TextField("Max", value: Binding(get: { model.marking.rubricDraft.indices.contains(i) ? model.marking.rubricDraft[i].max : 0 },
+                                                        set: { if model.marking.rubricDraft.indices.contains(i) { model.marking.rubricDraft[i].max = $0; model.marking.rubricEdited = true } }),
                                   format: .number)
                             .frame(width: 60).multilineTextAlignment(.trailing)
-                        Button(role: .destructive) { model.rubricDraft.remove(at: i); model.rubricEdited = true } label: {
+                        Button(role: .destructive) { model.marking.rubricDraft.remove(at: i); model.marking.rubricEdited = true } label: {
                             Image(systemName: "minus.circle")
                         }
                         .buttonStyle(.borderless).foregroundStyle(.secondary).help("Remove this section")
@@ -144,22 +132,22 @@ struct RubricEditorSection: View {
                 HStack {
                     Text("Total").fontWeight(.semibold)
                     Spacer()
-                    Text(Fmt.mark(model.rubricDraft.reduce(0) { $0 + $1.max })).monospacedDigit().fontWeight(.semibold)
+                    Text(Fmt.mark(model.marking.rubricDraft.reduce(0) { $0 + $1.max })).monospacedDigit().fontWeight(.semibold)
                 }
             }
             HStack(spacing: 10) {
-                Button { model.rubricDraft.append(RubricSection(key: "new\(model.rubricDraft.count + 1)", name: "", max: 10)); model.rubricEdited = true } label: {
+                Button { model.marking.rubricDraft.append(RubricSection(key: "new\(model.marking.rubricDraft.count + 1)", name: "", max: 10)); model.marking.rubricEdited = true } label: {
                     Label("Add Section", systemImage: "plus.circle")
                 }
                 .buttonStyle(.borderless)
                 Spacer()
-                Button("Read from Brief") { Task { await model.extractRubric() } }
+                Button("Read from Brief") { Task { await model.marking.extractRubric() } }
                     .disabled(detail.running)
                     .help("Read the marking sections and their maximum marks from the brief")
-                if detail.rubric.confirmed != true || model.rubricEdited {
-                    Button("Confirm Rubric") { Task { await model.saveRubric(confirm: true) } }
+                if detail.rubric.confirmed != true || model.marking.rubricEdited {
+                    Button("Confirm Rubric") { Task { await model.marking.saveRubric(confirm: true) } }
                         .buttonStyle(.borderedProminent)
-                        .disabled(detail.running || model.rubricDraft.contains { $0.name.trimmingCharacters(in: .whitespaces).isEmpty || $0.max <= 0 })
+                        .disabled(detail.running || model.marking.rubricDraft.contains { $0.name.trimmingCharacters(in: .whitespaces).isEmpty || $0.max <= 0 })
                 }
             }
         } header: {
@@ -196,7 +184,7 @@ struct SubmissionsSection: View {
                     StudentNameField(code: s.code, name: s.name)
                     Spacer()
                     if s.truncated == true {
-                        Image(systemName: "text.badge.minus").foregroundStyle(.orange).help("Very long: only the first part is read for marking")
+                        Image(systemName: "text.badge.minus").foregroundStyle(.orange).help("Very long: some files are shortened or left out for marking")
                     }
                     if !(s.unread ?? []).isEmpty {
                         Image(systemName: "doc.badge.ellipsis").foregroundStyle(.orange)
@@ -205,9 +193,9 @@ struct SubmissionsSection: View {
                     Text("\((s.files ?? []).count) file\((s.files ?? []).count == 1 ? "" : "s")")
                         .font(.caption).foregroundStyle(.secondary)
                         .help((s.files ?? []).joined(separator: "\n"))
-                    Button { model.revealCoursework(s.code) } label: { Image(systemName: "folder") }
+                    Button { model.marking.reveal(s.code) } label: { Image(systemName: "folder") }
                         .buttonStyle(.borderless).help("Show this student's files in Finder")
-                    Button(role: .destructive) { Task { await model.removeStudents([s.code]) } } label: { Image(systemName: "minus.circle") }
+                    Button(role: .destructive) { Task { await model.marking.removeStudents([s.code]) } } label: { Image(systemName: "minus.circle") }
                         .buttonStyle(.borderless).foregroundStyle(.secondary).help("Remove this submission")
                         .disabled(detail.running)
                 }
@@ -216,7 +204,7 @@ struct SubmissionsSection: View {
             HStack {
                 Text("Submissions")
                 Spacer()
-                Button { model.addSubmissions() } label: { Label("Add Submissions…", systemImage: "plus") }
+                Button { model.marking.addSubmissions() } label: { Label("Add Submissions…", systemImage: "plus") }
                     .buttonStyle(.borderless).disabled(detail.running)
             }
         } footer: {
@@ -242,7 +230,7 @@ struct StudentNameField: View {
 
     private func commit(_ text: String) {
         let t = text.trimmingCharacters(in: .whitespaces)
-        if !t.isEmpty && t != name { Task { await model.renameStudent(code, to: t) } }
+        if !t.isEmpty && t != name { Task { await model.marking.renameStudent(code, to: t) } }
     }
 }
 
@@ -283,8 +271,19 @@ struct MarksTableSection: View {
                 Spacer()
                 if detail.running && detail.phase == "marking" {
                     ProgressView().controlSize(.small)
-                } else if detail.unmarked > 0 {
-                    Button { Task { await model.markCoursework() } } label: {
+                } else if !detail.students.isEmpty {
+                    Picker("Marking", selection: model.marking.depth) {
+                        Text("Light").tag("light")
+                        Text("Thorough").tag("thorough")
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    .disabled(detail.running)
+                    .help("Light (the default) marks each submission with a faster, lighter engine setting, which suits most coursework. Thorough uses the model and effort chosen in Settings, as for an examination.")
+                }
+                if !detail.running && detail.unmarked > 0 {
+                    Button { Task { await model.marking.mark() } } label: {
                         Label(detail.unmarked == detail.students.count ? "Mark All \(detail.unmarked)" : "Mark Remaining \(detail.unmarked)",
                               systemImage: "checkmark.rectangle.stack")
                     }
@@ -292,11 +291,11 @@ struct MarksTableSection: View {
                     .disabled(detail.running || detail.rubric.confirmed != true)
                     .help(detail.rubric.confirmed == true ? "Mark every unmarked submission against the rubric" : "Confirm the rubric first")
                 }
-                Button { Task { await model.exportCoursework() } } label: { Label("Export Excel…", systemImage: "square.and.arrow.up") }
+                Button { Task { await model.marking.export() } } label: { Label("Export Excel…", systemImage: "square.and.arrow.up") }
                     .disabled(detail.running || detail.students.count == detail.unmarked)
             }
         } footer: {
-            Text("Each submission is marked on its own against the confirmed rubric; then the whole cohort's marks are compared. Edit any mark or feedback; right-click a student to mark them again.")
+            Text("Each submission is marked on its own against the confirmed rubric (Light marking uses a faster engine setting; choose Thorough for demanding work); then the whole cohort's marks are compared. Edit any mark or feedback; right-click a student to mark them again.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -310,7 +309,7 @@ struct MarkRow: View {
     let markWidth: CGFloat
 
     var body: some View {
-        let m = model.cwMarks[student.code]
+        let m = model.marking.marks[student.code]
         let flags = (m?.flags ?? []) + (detail.moderation[student.code].map { ["Moderation: " + $0] } ?? [])
             + similar
         GridRow {
@@ -320,7 +319,7 @@ struct MarkRow: View {
             }
             .frame(width: nameWidth, alignment: .leading)
             ForEach(detail.sections) { s in
-                TextField("–", text: model.cwMark(student.code, s.key))
+                TextField("–", text: model.marking.markBinding(student.code, s.key))
                     .multilineTextAlignment(.trailing).monospacedDigit()
                     .frame(width: markWidth)
                     .help(m?.reasons?[s.key] ?? "")
@@ -330,7 +329,7 @@ struct MarkRow: View {
                     .frame(width: markWidth, alignment: .trailing)
             }
             let words = wordCount(m?.feedback ?? "")
-            TextField("Feedback", text: model.cwFeedback(student.code), axis: .vertical)
+            TextField("Feedback", text: model.marking.feedbackBinding(student.code), axis: .vertical)
                 .lineLimit(1...4)
                 .frame(minWidth: 320)
                 .foregroundStyle(words > 50 ? Color.orange : Color.primary)
@@ -340,9 +339,9 @@ struct MarkRow: View {
                 .help(flags.joined(separator: "\n"))
         }
         .contextMenu {
-            Button("Mark Again") { Task { await model.markCoursework([student.code]) } }
+            Button("Mark Again") { Task { await model.marking.mark([student.code]) } }
                 .disabled(detail.running || detail.rubric.confirmed != true)
-            Button("Show Files in Finder") { model.revealCoursework(student.code) }
+            Button("Show Files in Finder") { model.marking.reveal(student.code) }
         }
     }
 
@@ -365,7 +364,7 @@ struct MarkRow: View {
         }
     }
 
-    private var m: CWMarks? { model.cwMarks[student.code] }
+    private var m: CWMarks? { model.marking.marks[student.code] }
 }
 
 struct FlagsSection: View {
@@ -401,27 +400,27 @@ struct NewCourseworkSheet: View {
 
     var body: some View {
         @Bindable var model = model
-        let briefFile = model.newCourseworkFile
+        let briefFile = model.marking.newFile
         VStack(alignment: .leading, spacing: 12) {
             Text("New Coursework Marking").font(.headline)
             Text("Give the assignment's brief, with its marking rubric if it has one. Laurea reads the rubric for you to confirm, then marks each submission against it.")
                 .font(.callout).foregroundStyle(.secondary)
-            TextField("Title", text: $model.newCourseworkTitle, prompt: Text("e.g. CS2101 Lab 3"))
+            TextField("Title", text: $model.marking.newTitle, prompt: Text("e.g. CS2101 Lab 3"))
             HStack {
                 Text(briefFile.map { "Brief: \($0.lastPathComponent)" } ?? "Paste the brief below, or choose its file.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 if briefFile != nil {
-                    Button("Remove") { model.newCourseworkFile = nil }
+                    Button("Remove") { model.marking.newFile = nil }
                 }
                 Button("Choose File…") {
                     let panel = NSOpenPanel()
                     panel.allowedContentTypes = [.pdf, .plainText, .init(filenameExtension: "md")!, .init(filenameExtension: "docx")!]
                     panel.message = "Choose the assignment brief: a PDF, Word, Markdown or text file"
-                    if panel.runModal() == .OK { model.newCourseworkFile = panel.url }
+                    if panel.runModal() == .OK { model.marking.newFile = panel.url }
                 }
             }
-            TextEditor(text: $model.newCourseworkBrief)
+            TextEditor(text: $model.marking.newBrief)
                 .font(.body).frame(minHeight: 200)
                 .scrollContentBackground(.hidden).padding(6)
                 .background(.background, in: .rect(cornerRadius: 6))
@@ -432,10 +431,10 @@ struct NewCourseworkSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Create") {
-                    Task { await model.createCoursework(title: model.newCourseworkTitle, brief: model.newCourseworkBrief, briefFile: briefFile) }
+                    Task { await model.marking.create(title: model.marking.newTitle, brief: model.marking.newBrief, briefFile: briefFile) }
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(model.isSaving || (briefFile == nil && model.newCourseworkBrief.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
+                .disabled(model.isSaving || (briefFile == nil && model.marking.newBrief.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
             }
         }
         .padding(20)
@@ -451,8 +450,8 @@ struct BriefEditorSheet: View {
         @Bindable var model = model
         VStack(alignment: .leading, spacing: 12) {
             Text("Edit Brief").font(.headline)
-            TextField("Title", text: $model.briefTitleDraft)
-            TextEditor(text: $model.briefDraft)
+            TextField("Title", text: $model.marking.briefTitleDraft)
+            TextEditor(text: $model.marking.briefDraft)
                 .font(.body).frame(minHeight: 260)
                 .scrollContentBackground(.hidden).padding(6)
                 .background(.background, in: .rect(cornerRadius: 6))
@@ -462,9 +461,9 @@ struct BriefEditorSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save") { Task { await model.updateBrief(title: model.briefTitleDraft, brief: model.briefDraft); dismiss() } }
+                Button("Save") { Task { await model.marking.updateBrief(title: model.marking.briefTitleDraft, brief: model.marking.briefDraft); dismiss() } }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(model.briefDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(model.marking.briefDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
         .padding(20)

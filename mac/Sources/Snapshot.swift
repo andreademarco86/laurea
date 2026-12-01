@@ -21,7 +21,31 @@ enum Snapshot {
             if let e = model.exams.first(where: { $0.state == "done" }) {
                 await model.select(.exam(e.id)); await shot("2-report")
             }
+            if let c = model.marking.list.first {
+                await model.select(.coursework(c.id)); await shot("3-coursework")
+            }
+            model.requestLibrary(.papers); await shot("4-papers")
+            model.showNewItem = true
+            try? await Task.sleep(for: .seconds(1.5))
+            if let sheet = NSApp.windows.compactMap({ $0.attachedSheet }).first,
+               let v = sheet.contentView?.superview ?? sheet.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) {
+                v.cacheDisplay(in: v.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("5-new.png"))
+            }
+            model.showNewItem = false
             await model.select(.skill); await shot("8-skill")
+            // The left column on its own (a window capture can't draw the sidebar's translucent background).
+            let side = NSHostingView(rootView: LibrarySidebar().environment(model).frame(width: 230, height: 420)
+                .background(Color(nsColor: .windowBackgroundColor)))
+            let sideWin = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 230, height: 420), styleMask: [.titled], backing: .buffered, defer: false)
+            sideWin.contentView = side
+            sideWin.orderFront(nil)
+            try? await Task.sleep(for: .seconds(1.5))
+            if let rep = side.bitmapImageRepForCachingDisplay(in: side.bounds) {
+                side.cacheDisplay(in: side.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("1-sidebar.png"))
+            }
+            sideWin.orderOut(nil)
             let host = NSHostingView(rootView: SettingsView().environment(model))
             let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 900), styleMask: [.titled], backing: .buffered, defer: false)
             win.contentView = host
@@ -34,7 +58,7 @@ enum Snapshot {
             }
             win.orderOut(nil)
             // Setup Assistant steps (captured from the sheet window)
-            await model.loadEngines()
+            await model.engine.load()
             for step in 0..<5 {
                 model.setupStep = step
                 model.showSetup = true

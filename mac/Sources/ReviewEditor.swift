@@ -303,7 +303,9 @@ struct ReviewHeader: View {
 
     var body: some View {
         let rec = venue.recommendation.option(review.recommendation)
-        HStack(alignment: .center, spacing: 22) {
+        // The big tile shows the number on numeric scales, so name the option below; worded scales already show it.
+        ItemHeader(title: review.paper.isEmpty ? "Untitled paper" : review.paper,
+                   subtitle: (rec?.isNumeric ?? true) ? (rec.map { $0.label } ?? "No recommendation yet") : "") {
             ZStack {
                 RoundedRectangle(cornerRadius: 18).fill(toneColor(rec?.tone).gradient.opacity(0.18))
                 VStack(spacing: 2) {
@@ -318,29 +320,13 @@ struct ReviewHeader: View {
             }
             .frame(width: 104, height: 92)
             .animation(.snappy(duration: 0.18), value: review.recommendation)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(review.paper.isEmpty ? "Untitled paper" : review.paper)
-                    .font(.title3.weight(.semibold)).lineLimit(3)
-                // The big tile shows the number on numeric scales, so name the option here; worded scales already show it.
-                if rec?.isNumeric ?? true {
-                    Text(rec.map { $0.label } ?? "No recommendation yet").foregroundStyle(.secondary)
-                }
-                HStack(spacing: 8) {
-                    if let d = model.detail, d.round > 1 { RoundCapsule(round: d.round) }
-                    ToneCapsule(text: venue.name, tone: nil)
-                    if let p = model.detail?.proposed_review?.recommendation, let o = venue.recommendation.option(p) {
-                        Pill(text: "Proposed \(o.short)", icon: "doc.text", tint: .secondary).help("Proposed: \(o.text)")
-                    }
-                    if model.dirty {
-                        Pill(text: "Edited", icon: "pencil", tint: .orange)
-                    } else {
-                        Pill(text: "Saved", icon: "checkmark.circle.fill", tint: .green)
-                    }
-                }
+        } pills: {
+            if let d = model.detail, d.round > 1 { RoundCapsule(round: d.round) }
+            ToneCapsule(text: venue.name, tone: nil)
+            if let p = model.detail?.proposed_review?.recommendation, let o = venue.recommendation.option(p) {
+                Pill(text: "Proposed \(o.short)", icon: "doc.text", tint: .secondary).help("Proposed: \(o.text)")
             }
-            Spacer(minLength: 0)
         }
-        .padding(.vertical, 8)
         RoundsBar()
     }
 }
