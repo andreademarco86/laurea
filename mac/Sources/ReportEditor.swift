@@ -45,7 +45,7 @@ struct DetailsSection: View, Equatable {
     }
 
     var body: some View {
-        Section("Details") {
+        Section {
             BufferedField("Student name", key: "student", text: model.draftBinding(\.student))
             BufferedField("Title", key: "title", text: model.draftBinding(\.title), axis: .vertical)
             BufferedField("Degree", key: "degree", text: model.draftBinding(\.degree))

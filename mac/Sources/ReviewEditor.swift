@@ -510,7 +510,7 @@ struct ReviewDetailsSection: View, Equatable {
     static func == (a: Self, b: Self) -> Bool { a.paper == b.paper && a.venue == b.venue }
 
     var body: some View {
-        Section("Paper") {
+        Section {
             BufferedField("Title", key: "paper", text: model.reviewBinding(\.paper), axis: .vertical)
             LabeledContent("Target venue", value: venue.full_name)
         }

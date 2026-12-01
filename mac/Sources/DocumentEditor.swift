@@ -165,7 +165,7 @@ struct DocDetailsSection: View, Equatable {
     static func == (a: Self, b: Self) -> Bool { a.fields == b.fields && a.values == b.values }
 
     var body: some View {
-        Section("Details") {
+        Section {
             ForEach(fields, id: \.key) { f in
                 if let choices = f.choices, !choices.isEmpty {
                     let current = values[f.key] ?? ""
