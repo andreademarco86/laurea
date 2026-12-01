@@ -21,7 +21,7 @@ An examiner of international standing does not judge a dissertation only from in
 
 ## B. Reference verification (feeds (a) and (b); integrity if serious)
 
-Start with `scripts/verify_refs.py` (Crossref, OpenAlex, arXiv; titles and identifiers only), then use the steps below for the references it could not settle.
+In a Laurea run this first step is already done: `refcheck.md` in the work folder records every reference checked against Crossref, OpenAlex and arXiv, with retractions flagged. Run standalone, start with `scripts/extract_refs.py` (reads the bibliography locally) and `scripts/verify_refs.py` (only the cited works' bibliographic details are sent). Then use the steps below for the references it could not settle.
 
 1. Spot-check 10-15 references, choosing: those supporting key claims, any that look odd (wrong venue/year, vague details, unfamiliar titles), and a random few.
 2. For each: does it exist with these authors/year/venue? Does it say what the dissertation claims it says (read the abstract at least)?

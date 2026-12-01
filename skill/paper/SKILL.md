@@ -48,7 +48,10 @@ Write `structure.md`: the title exactly as given; the paper type (new method, th
 
 ### 3. Shared facts
 
-Before anyone judges the paper: `python3 $SKILL/scripts/numbers_check.py "<work>" --claims "<abstract and conclusion pages>" --results "<results pages>"` lists claimed numbers that the results text does not contain (`numbers.md`).
+Before anyone judges the paper:
+
+- **Numbers**: `python3 $SKILL/scripts/numbers_check.py "<work>" --claims "<abstract and conclusion pages>" --results "<results pages>"` lists claimed numbers that the results text does not contain (`numbers.md`).
+- **References**: in a Laurea run, `refcheck.md` is already in the work folder: Laurea read the bibliography on the Mac and checked every reference against Crossref, OpenAlex and arXiv. Read it before judging the references. Look at every reference it marks not found, mismatched or retracted: books, theses, reports and web pages are often missing from the databases, so a 'not found' is a reason to look closer, never proof of fabrication on its own. A retracted work must not be relied on. Run standalone, follow `references/external-research.md` (`extract_refs.py`, `verify_refs.py`). The Novelty reviewer uses it when judging how the paper cites prior work; cite problems only where they matter to the claims.
 
 ### 4. Three independent readings
 

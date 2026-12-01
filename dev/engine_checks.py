@@ -465,6 +465,47 @@ check("the feedback prompt points at its workflow and keeps grades out of the fe
 check("the phases follow the kind of document",
       sv.phases_for(corr) == sv.CORRECTIONS_PHASES and sv.phases_for(draft) == sv.SUPERVISION_PHASES)
 
+# ---- reference checks (the extraction only: the database lookups need the network)
+refs_dir = Path(tmp) / "refs"
+refs_dir.mkdir()
+(refs_dir / "pages.txt").write_text(
+    "===== [PDF p.1 | printed p.i] =====\nContents\nReferences .......... 40\n"
+    "===== [PDF p.40 | printed p.40] =====\nReferences\n"
+    "[1] K. He, X. Zhang, S. Ren and J. Sun, \"Deep residual learning for image recognition,\" in Proc. CVPR, 2016,\n"
+    "pp. 770-778, doi: 10.1109/CVPR.2016.90.\n"
+    "[2] A. Vaswani et al., \"Attention is all you need,\" arXiv:1706.03762, 2017.\n"
+    "[3] PyTorch, https://github.com/pytorch/pytorch, accessed 2024.\n"
+    "===== [PDF p.41 | printed p.41] =====\nAppendix A\nThe questionnaire, 2024 edition, 2023 draft, 2022 pilot.\n",
+    encoding="utf-8")
+subprocess.run([sys.executable, str(REPO / "skill" / "scripts" / "extract_refs.py"), str(refs_dir)], check=True, capture_output=True)
+found = json.loads((refs_dir / "references.json").read_text())
+check("the bibliography is found after a contents line, split by number, and stops at the appendix",
+      len(found) == 3 and found[0]["doi"] == "10.1109/CVPR.2016.90" and found[0]["title"] == "Deep residual learning for image recognition"
+      and found[1]["arxiv"] == "1706.03762" and found[2]["type"] == "software" and "Appendix" not in found[2]["raw"], str(found)[:400])
+(refs_dir / "pages.txt").write_text(
+    "===== [PDF p.9 | printed p.9] =====\nBibliography\n"
+    "Bengio, Y., Courville, A. and Vincent, P. (2013). Representation learning: a review and new perspectives.\n"
+    "IEEE Transactions on Pattern Analysis and Machine Intelligence, 35(8), 1798-1828.\n"
+    "LeCun, Y., Bengio, Y. and Hinton, G. (2015). Deep learning. Nature, 521, 436-444.\n"
+    "Lorimer, D.R., Bailes, M.: A bright millisecond radio burst of extragalactic origin. Science 318, 777 (2007)\n",
+    encoding="utf-8")
+subprocess.run([sys.executable, str(REPO / "skill" / "scripts" / "extract_refs.py"), str(refs_dir)], check=True, capture_output=True)
+found = json.loads((refs_dir / "references.json").read_text())
+check("author-year references are split by author and keep their titles",
+      len(found) == 3 and found[0]["title"].startswith("Representation learning") and found[0]["year"] == 2013
+      and found[2]["title"] == "A bright millisecond radio burst of extragalactic origin", str(found)[:400])
+empty = sv.EXAMS / "20261201-120000-NoRefs"
+empty.mkdir(parents=True)
+sv.write_json(empty / "status.json", {"state": "running", "pdf": "NoRefs.pdf"})
+(Path(tmp) / "norefs").mkdir()
+(Path(tmp) / "norefs" / "pages.txt").write_text("===== [PDF p.1 | printed p.1] =====\nNo bibliography here.\n", encoding="utf-8")
+sv.check_references(empty, Path(tmp) / "norefs", lambda p: None)
+check("without a reference list, the check says so and sends nothing",
+      "No reference list" in (Path(tmp) / "norefs" / "refcheck.md").read_text())
+check("dissertation, paper and draft prompts tell the run that the references were checked",
+      all("refcheck.md" in t for t in (sv.build_exam_prompt("x", skill), sv.build_review_prompt("x", skill),
+                                        sv.build_doc_prompt("supervision", "x", skill))))
+
 # ---- the HTTP API the app decodes, for the new kinds of document
 import http.client
 import threading

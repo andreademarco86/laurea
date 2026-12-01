@@ -82,7 +82,7 @@ The report is written in your voice as the examiner. It gives marks only, never 
 
 ## How Laurea examines
 
-Laurea extracts the PDF text and checks for hidden text on your Mac, then the examination engine reads the dissertation, reviews its figures and tables, and drafts the report. Laurea produces the Word file locally.
+Laurea extracts the PDF text and checks for hidden text on your Mac. It then reads the bibliography and checks every reference against **Crossref, OpenAlex and arXiv**: whether the cited work exists, whether its authors and year match, and whether it has been retracted. Only the cited works' bibliographic details are sent, never anything else from the document. The examination engine then reads the dissertation, reviews its figures and tables with the reference check in hand, and drafts the report. Laurea produces the Word file locally.
 
 Three examiners read each dissertation independently. Each reads all of it but looks closely at a different part:
 - **Methods**: the method and results.
@@ -133,7 +133,7 @@ Use **Evidence for learned offsets** to see how many examinations support each a
 
 ## Your data
 
-Laurea sends the material needed for each examination, review or revision to your selected provider. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. Examinations, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
+Laurea sends the material needed for each examination, review or revision to your selected provider. To check references, it sends only the cited works' titles, authors, years, venues, DOIs and arXiv ids to Crossref, OpenAlex and arXiv. Paper reviews are meant for checking a paper before submission. Using one to referee someone else's submission is your responsibility: many venues don't allow sharing submissions under review, or ask you to declare it. Your account’s training and retention settings apply. App runs disable web searches and local provider session history. Examinations, settings, your signature, calibration history and anything you teach are stored on your Mac in `~/Library/Application Support/Laurea`; the examining standards themselves are part of the app. [Claude data usage](https://code.claude.com/docs/en/data-usage) · [ChatGPT and Codex data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) · [Gemini Code Assist for individuals privacy notice](https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals)
 
 ## Troubleshooting
 

@@ -13,6 +13,11 @@
 - **Drafts are versioned.** **Add Next Draft…** (⌥⌘N) gives feedback on the next draft with the earlier feedback as context: what improved, and which priorities are still open. The student's notes on what they changed are optional.
 - Three readers (method, field and argument) read each draft, and the lead supervisor chooses the priorities.
 
+**Citation checks**
+- **Every reference is checked before the panel starts**, for dissertations, papers and drafts. Laurea reads the bibliography on your Mac and checks each reference against Crossref, OpenAlex and arXiv: whether the cited work exists, whether its authors and year match, and whether it has been retracted. Only the cited works' bibliographic details are sent (titles, authors, years, venues, DOIs and arXiv ids), never anything else from the document.
+- The examiners and reviewers judge the references with this check in hand: a reference that isn't found is a reason to look closer, not proof of fabrication, and a retracted work is flagged.
+- It works with numbered (IEEE-style) and author-year bibliographies, and never holds a run up for more than a few minutes.
+
 **Across the app**
 - The sidebar has a **Supervision** section, and examinations show their corrections checks beneath them. Dropped PDFs can also be drafts for feedback.
 - **Examining Standards** cover corrections checks and supervision feedback too.

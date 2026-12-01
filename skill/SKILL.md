@@ -55,7 +55,7 @@ Before anyone judges the work, gather the facts every reader can use. They conta
 
 - **Numbers**: `python3 $SKILL/scripts/numbers_check.py "<work>" --claims "<abstract and conclusion pages>" --results "<results pages>"` lists claimed numbers that the results text does not contain (`numbers.md`).
 - **Code and data**: when external research is enabled and the work links a repository, `python3 $SKILL/scripts/repo_probe.py "<work>"` (`repo.md`).
-- **References**: when external research is enabled, follow `references/external-research.md` (`verify_refs.py`, `refcheck.md`).
+- **References**: in a Laurea run, `refcheck.md` is already in the work folder: Laurea read the bibliography on the Mac and checked every reference against Crossref, OpenAlex and arXiv. Read it before judging the references. Look at every reference it marks not found, mismatched or retracted: books, theses, reports and web pages are often missing from the databases, so a 'not found' is a reason to look closer, never proof of fabrication on its own. A retracted work must not be relied on. Run standalone, follow `references/external-research.md` (`extract_refs.py`, `verify_refs.py`).
 
 ### 4. Three independent readings
 
