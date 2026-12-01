@@ -3561,7 +3561,7 @@ def export_coursework(c):
 
 # ---------------------------------------------------------------- HTTP
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Laurea/1.2"
+    server_version = "Laurea/1.3"
 
     def log_message(self, fmt, *args):
         pass
