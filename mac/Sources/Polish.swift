@@ -17,7 +17,7 @@ struct WelcomeView: View {
                 VStack(spacing: 8) {
                     Text("Welcome to Laurea")
                         .font(.system(size: 34, weight: .bold))
-                    Text("Fair, thorough examiner's reports and paper reviews, ready for your judgement.")
+                    Text("Fair, thorough examiner's reports, paper reviews and feedback, ready for your judgement.")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -26,11 +26,11 @@ struct WelcomeView: View {
                     FeatureRow(icon: "doc.text.magnifyingglass", tint: .blue, title: "Reads every page",
                                text: "Figures, tables and results included, judged by the standards of its field: AI, computing, speech and language, physics or astronomy.")
                     FeatureRow(icon: "books.vertical.fill", tint: .orange, title: "Knows the field",
-                               text: "Searches the current literature, verifies references and screens for originality.")
+                               text: "Checks every reference against Crossref, OpenAlex and arXiv, and judges the contribution against its field.")
                     FeatureRow(icon: "dial.medium.fill", tint: .green, title: "Learns your standard",
                                text: "Adjust the marks or the recommendation, and Laurea calibrates the next draft to you.")
-                    FeatureRow(icon: "signature", tint: .purple, title: "Ready to submit",
-                               text: "Signed examiner's reports in Word, and reviews laid out as the venue's own form.")
+                    FeatureRow(icon: "signature", tint: .purple, title: "Ready to send",
+                               text: "Signed examiner's and corrections reports, reviews and feedback, in Word.")
                 }
                 .frame(maxWidth: 460)
                 HStack(spacing: 16) {
@@ -40,10 +40,14 @@ struct WelcomeView: View {
                     }
                     StartCard(icon: "doc.text.magnifyingglass", tint: .teal, title: "Review a Paper",
                               text: "For a journal or conference: recommendation, scores and changes.", shortcut: "⇧⌘N") {
-                        model.chooseAndImport(review: true)
+                        model.chooseAndImport(.review)
+                    }
+                    StartCard(icon: "text.bubble", tint: .orange, title: "Feedback on a Draft",
+                              text: "As a supervisor: priorities, comments and edits for the next draft.", shortcut: "⇧⌘D") {
+                        model.chooseAndImport(.supervision)
                     }
                 }
-                .frame(maxWidth: 560)
+                .frame(maxWidth: 820)
                 .disabled(!model.engineReady)
                 Text("or drop PDFs anywhere in this window")
                     .font(.callout).foregroundStyle(.tertiary)
@@ -261,11 +265,12 @@ enum SystemIntegration {
 
     static func notifyReady(_ exam: ExamSummary) {
         let c = UNMutableNotificationContent()
-        c.title = exam.state == "done" ? (exam.isReview ? "Review ready" : "Report ready")
-            : (exam.isReview ? "Review needs attention" : "Examination needs attention")
+        let what = exam.isReview ? "Review" : exam.isCorrections ? "Corrections check" : exam.isSupervision ? "Feedback" : "Report"
+        c.title = exam.state == "done" ? "\(what) ready" : "\(exam.isDissertation && !exam.isCorrections ? "Examination" : what) needs attention"
         var body = exam.displayName
         if exam.isReview, let r = exam.recommendation, !r.isEmpty, exam.state == "done" { body += " · \(r)" }
-        if !exam.isReview, let t = exam.total, exam.state == "done" { body += " · \(Fmt.mark(t)) / \(exam.dissertation_max ?? 90)" }
+        if exam.isCorrections, let o = exam.outcome, !o.isEmpty, exam.state == "done" { body += " · \(o)" }
+        if exam.kind == "examination", let t = exam.total, exam.state == "done" { body += " · \(Fmt.mark(t)) / \(exam.dissertation_max ?? 90)" }
         c.body = body
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: exam.id + "-" + exam.state, content: c, trigger: nil))

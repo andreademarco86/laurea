@@ -13,7 +13,10 @@ struct ReportEditor: View {
         // Sections below the marks get plain values and are equatable: while a mark changes, only the
         // header and marks redraw; a text section redraws only when its own text changes.
         Form {
-            Section { ScoreHeader(draft: d) }
+            Section {
+                ScoreHeader(draft: d)
+                RoundsBar()
+            }
             if let b = model.banner { BannerSection(banner: b) }
             MarksSections(draft: draft)
             DetailsSection(student: d.student, title: d.title, degree: d.degree, institution: d.institution,

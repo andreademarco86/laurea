@@ -57,12 +57,30 @@ struct ExamSummary: Codable, Identifiable, Hashable {
     var venue: String?
     var recommendation: String?
     var tone: String?
-    /// Paper reviews: the paper's series (its first round's id) and this version's round.
+    /// Versions of the same work: the series (its first round's id) and this version's round.
     var series: String?
     var round: Int?
+    /// Corrections checks: "Corrections accepted" or "Further corrections required".
+    var outcome: String?
+    /// Supervision: proposal, chapter, full or progress.
+    var draft_type: String?
 
     var isReview: Bool { kind == "review" }
+    var isCorrections: Bool { kind == "corrections" }
+    var isSupervision: Bool { kind == "supervision" }
+    /// A dissertation's examination or a corrections check of it.
+    var isDissertation: Bool { !isReview && !isSupervision }
     var roundNumber: Int { round ?? 1 }
+    /// How a version is named beneath its main row.
+    var versionLabel: String {
+        if isCorrections { return roundNumber > 2 ? "Corrections check \(roundNumber - 1)" : "Corrections check" }
+        if isSupervision { return "Draft \(roundNumber)" }
+        return "Round \(roundNumber)"
+    }
+    /// What the sidebar says while it runs.
+    var runningText: String {
+        isReview ? "Reviewing" : isCorrections ? "Checking" : isSupervision ? "Reading" : "Examining"
+    }
     var fileName: String { (pdf as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ") }
     var displayName: String {
         if isReview { return title.isEmpty ? fileName : title }
@@ -83,6 +101,9 @@ struct ExamStatus: Codable {
     var venue: String?
     var round: Int?
     var previous: String?
+    var series: String?
+    var draft_type: String?
+    var focus: String?
 }
 
 struct APICriterion: Codable {
@@ -182,8 +203,16 @@ struct ExamDetail: Codable {
     var paper_calibration: PaperCalEntry?
     var rounds: [RoundInfo]?
     var response: ResponseInfo?
+    // Corrections checks and supervision feedback
+    var doc_spec: DocSpec?
+    var document: APIDocument?
+    var supervision: SupervisionNotes?
 
     var round: Int { status.round ?? 1 }
+    var isCorrections: Bool { kind == "corrections" }
+    var isSupervision: Bool { kind == "supervision" }
+    /// A plain section document: a corrections check or supervision feedback.
+    var isDocument: Bool { isCorrections || isSupervision }
     /// The newest round of this paper: a revised version always follows it.
     var latestRound: RoundInfo? { rounds?.max { ($0.round ?? 1) < ($1.round ?? 1) } }
 
@@ -481,7 +510,7 @@ struct APIReview: Codable {
     var previous: [String]?
 }
 
-/// One round of a paper's reviews.
+/// One version in a series: a paper's review round, a dissertation's examination or corrections check, or a draft.
 struct RoundInfo: Codable, Hashable, Identifiable {
     let id: String
     var round: Int?
@@ -489,6 +518,101 @@ struct RoundInfo: Codable, Hashable, Identifiable {
     var title: String?
     var recommendation: String?
     var tone: String?
+    var kind: String?
+    var outcome: String?
+}
+
+// MARK: - Documents: corrections checks and supervision feedback
+
+struct DocHeaderField: Codable, Hashable {
+    let key: String
+    let label: String
+    var choices: [String]?
+}
+
+struct DocSectionSpec: Codable, Hashable {
+    let key: String
+    let title: String
+    /// "text" or "list".
+    let kind: String
+    var optional: Bool?
+}
+
+/// The layout of a document, from the engine.
+struct DocSpec: Codable, Hashable {
+    let header: [DocHeaderField]
+    let sections: [DocSectionSpec]
+    let declaration: Bool
+}
+
+struct APIDocSection: Codable {
+    var text: String?
+    var items: [String]?
+}
+
+struct APIDocument: Codable {
+    var doc_title: String
+    var header: [String: String]
+    var sections: [String: APIDocSection]
+    var date: String
+}
+
+/// For the supervisor only: each reader's view and the indicative grade band.
+struct SupervisionNotes: Codable, Equatable {
+    struct Indicative: Codable, Equatable { let grade: String; let reason: String }
+    let notes: [String: String]
+    let indicative: Indicative?
+}
+
+struct DocDraft {
+    var docTitle = ""
+    var header: [String: String] = [:]
+    var texts: [String: String] = [:]
+    var items: [String: [TextItem]] = [:]
+    var date = ""
+
+    init() {}
+
+    init(_ d: APIDocument, spec: DocSpec) {
+        docTitle = d.doc_title
+        header = d.header
+        date = d.date
+        for s in spec.sections {
+            if s.kind == "list" { items[s.key] = (d.sections[s.key]?.items ?? []).map { TextItem(text: $0) } }
+            else { texts[s.key] = d.sections[s.key]?.text ?? "" }
+        }
+    }
+
+    func payload(_ spec: DocSpec) -> APIDocument {
+        var sections: [String: APIDocSection] = [:]
+        for s in spec.sections {
+            sections[s.key] = s.kind == "list" ? APIDocSection(items: (items[s.key] ?? []).map(\.text))
+                                               : APIDocSection(text: texts[s.key] ?? "")
+        }
+        return APIDocument(doc_title: docTitle, header: header, sections: sections, date: date)
+    }
+}
+
+/// What a PDF added to Laurea is for.
+enum ImportKind: String {
+    case examination, review, supervision
+
+    var chooseMessage: String {
+        switch self {
+        case .examination: "Choose dissertation PDFs to examine"
+        case .review: "Choose paper PDFs to review"
+        case .supervision: "Choose your students' draft PDFs to give feedback on"
+        }
+    }
+}
+
+/// What a supervision draft is.
+enum DraftType: String, CaseIterable, Identifiable {
+    case proposal, chapter, full, progress
+    var id: String { rawValue }
+    var label: String {
+        ["proposal": "Proposal", "chapter": "Chapter(s)", "full": "Full draft", "progress": "Progress report"][rawValue]!
+    }
 }
 
 /// The authors' optional response to the previous review.

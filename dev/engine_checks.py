@@ -351,5 +351,172 @@ prompt = sv.build_review_prompt("Review it.", skill)
 check("the review prompt points at the paper workflow and the venue form",
       "paper/SKILL.md" in prompt and "venue.json" in prompt and "identify the authors" in prompt)
 
+
+# ---- corrections checks and supervision feedback
+spec_c, spec_s = sv.DOC_SPECS["corrections"], sv.DOC_SPECS["supervision"]
+exam = sv.EXAMS / "20261201-090000-Thesis"
+exam.mkdir(parents=True)
+sv.write_json(exam / "status.json", {"state": "done", "pdf": "Thesis.pdf", "level": "msc"})
+(exam / "Thesis_examiner_report.md").write_text(fixture, encoding="utf-8")
+corr = sv.EXAMS / "20261201-100000-Thesis_corrected"
+corr.mkdir(parents=True)
+sv.write_json(corr / "status.json", {"state": "new", "pdf": "Thesis_corrected.pdf", "kind": "corrections",
+                                     "series": exam.name, "round": 2, "previous": exam.name, "level": "msc"})
+check("a corrected dissertation joins its examination's series, and finds the examination it is checked against",
+      [p.name for p in sv.series_rounds(corr)] == [exam.name, corr.name] and sv.original_examination(corr) == exam
+      and sv.report_path(corr).name == "Thesis_corrected_corrections_report.md"
+      and sv.work_dir(corr).name == "Thesis_corrected_corrections_work")
+doc = {"doc_title": "MSc Dissertation - Corrections Report",
+       "header": {"student": "Sample Student", "title": "A Title", "degree": "MSc", "institution": "UM",
+                  "examiner": "Dr A", "outcome": "Corrections accepted"},
+       "sections": {"summary": {"text": ("The corrected version reports the spread over five splits and fixes the typos. "
+                                        "Every correction has been made, so I accept the corrections. " * 4).strip()},
+                    "substantial": {"items": ["(S1) Done: report the spread over splits. Table 5.2 now gives the mean and "
+                                              "spread over five splits (§5.3, p. 52)."]},
+                    "minor": {"items": [f"(C{i}) Done: a typo. Corrected (p. {40 + i})." for i in range(1, 6)]},
+                    "new": {"items": []}, "further": {"items": []}},
+       "date": ""}
+md = sv.write_doc(doc, spec_c)
+check("a corrections report survives a write/parse round trip, with empty lists as 'None required.' and a declaration",
+      sv.parse_doc(md, spec_c) == doc and "## 4. New issues\n\nNone required." in md and "Signature:" in md, md[:300])
+sv.report_path(corr).write_text(md, encoding="utf-8")
+out = sv.check_doc(corr)
+check("the checker accepts a corrections report that checks every required correction", out["check_ok"], out["check"][-400:])
+missing = {**doc, "sections": {**doc["sections"], "minor": {"items": doc["sections"]["minor"]["items"][:4]}}}
+sv.report_path(corr).write_text(sv.write_doc(missing, spec_c), encoding="utf-8")
+out = sv.check_doc(corr)
+check("the checker flags a required correction left unchecked", not out["check_ok"] and "C5" in out["check"], out["check"][-300:])
+undone = {**doc, "sections": {**doc["sections"], "substantial": {"items": ["(S1) Partly done: the spread is given for "
+                                                                           "one table only (p. 52)."]}}}
+sv.report_path(corr).write_text(sv.write_doc(undone, spec_c), encoding="utf-8")
+out = sv.check_doc(corr)
+check("the checker refuses to accept corrections while a substantial one is not done",
+      not out["check_ok"] and "not done" in out["check"], out["check"][-300:])
+corr_work = sv.work_dir(corr)
+corr_work.mkdir()
+(sv.work_dir(exam)).mkdir()
+(sv.work_dir(exam) / "pages.txt").write_text("===== [PDF p.1 | printed p.1] =====\nOld text here.\n", encoding="utf-8")
+(corr_work / "pages.txt").write_text("===== [PDF p.1 | printed p.1] =====\nNew text here, with the spread.\n", encoding="utf-8")
+(corr / "response.md").write_text("I added the spread to Table 5.2.", encoding="utf-8")
+instructions = sv.prepare_versions(corr, corr_work)
+check("a corrections run gets the examiner's report, the changes and the candidate's list, and is told not to re-mark",
+      (corr_work / "previous" / "examiner-report.md").is_file() and (corr_work / "previous" / "version-changes.md").is_file()
+      and (corr_work / "previous" / "candidate-corrections.txt").is_file() and "do not re-mark" in instructions, instructions[:200])
+info = sv.doc_summary_info(corr, {"id": corr.name})
+check("a corrections check shows its student and outcome in the sidebar",
+      info["kind"] == "corrections" and info["student"] == "Sample Student" and info["round"] == 2, str(info))
+signature = sv.SIGNATURE.read_bytes() if sv.SIGNATURE.is_file() else None
+sv.SIGNATURE.unlink(missing_ok=True)
+path, problem = sv.export_document(corr)
+check("a corrections report is signed, so export asks for the signature first", path is None and "signature" in problem, str(problem))
+if signature is not None:
+    sv.SIGNATURE.write_bytes(signature)
+    path, problem = sv.export_document(corr)
+    check("with a signature, a corrections report exports to Word and is dated", path is not None
+          and sv.parse_doc(sv.report_path(corr).read_text(encoding="utf-8"), spec_c)["date"] != "", str(problem))
+
+draft = sv.EXAMS / "20261201-110000-Chapter3"
+draft.mkdir(parents=True)
+sv.write_json(draft / "status.json", {"state": "new", "pdf": "Chapter3.pdf", "kind": "supervision", "level": "msc",
+                                      "draft_type": "chapter"})
+feedback = {"doc_title": "Feedback on your draft",
+            "header": {"student": "Sample Student", "draft": "Chapter 3: Method", "degree": "MSc", "version": "Draft 1",
+                       "supervisor": "Dr A"},
+            "sections": {"overview": {"text": ("Your method chapter is clear and well organised, and you explain the "
+                                              "pipeline in a way a reader can follow. " * 6).strip()},
+                         "progress": {"text": ""},
+                         "priorities": {"items": ["Justify the choice of model against two alternatives (§3.2, p. 14).",
+                                                  "Describe how you split the data (§3.3, p. 16).",
+                                                  "Add the training settings to a table (§3.4, p. 18)."]},
+                         "comments": {"items": ["§3.1: the aims are clear."]},
+                         "edits": {"items": ["p. 12: a typo in the first line."]},
+                         "questions": {"items": ["Why this dataset?", "What would you do with more time?"]}},
+            "date": ""}
+md = sv.write_doc(feedback, spec_s)
+check("supervision feedback leaves out 'Since the last draft' on a first draft, and survives a round trip",
+      "Since the last draft" not in md and "## 2. Priorities for the next draft" in md
+      and sv.parse_doc(md, spec_s) == feedback, md[:400])
+sv.report_path(draft).write_text(md, encoding="utf-8")
+out = sv.check_doc(draft)
+check("the checker accepts plain supervision feedback", out["check_ok"] and "WARNING" not in out["check"], out["check"][-400:])
+leaky = {**feedback, "sections": {**feedback["sections"], "overview": {"text": feedback["sections"]["overview"]["text"]
+                                                                       + " As it stands this is a B grade."}}}
+sv.report_path(draft).write_text(sv.write_doc(leaky, spec_s), encoding="utf-8")
+check("the checker warns when feedback gives the student a grade", "mark or grade" in sv.check_doc(draft)["check"])
+nxt = sv.EXAMS / "20261208-110000-Chapter3_v2"
+nxt.mkdir(parents=True)
+sv.write_json(nxt / "status.json", {"state": "new", "pdf": "Chapter3_v2.pdf", "kind": "supervision", "level": "msc",
+                                    "series": draft.name, "round": 2, "previous": draft.name})
+sv.report_path(nxt).write_text(md, encoding="utf-8")
+out = sv.check_doc(nxt)
+check("a later draft's feedback must say what changed since the last draft",
+      not out["check_ok"] and "Since the last draft" in out["check"], out["check"][-300:])
+path, problem = sv.export_document(draft)
+check("supervision feedback exports to Word without a signature", path is not None and path.suffix == ".docx", str(problem))
+skill = Path(tmp) / "doc-skill"
+sv.prepare_exam_skill(skill, draft)
+check("a document run gets its workflow and template, the examiner's name and no calibration offsets",
+      (skill / "workflows" / "supervision.md").is_file() and (skill / "templates" / "supervision-feedback.md").is_file()
+      and (skill / "templates" / "corrections-report.md").is_file()
+      and "Not used" in (skill / "references" / "calibration-notes.md").read_text())
+prompt = sv.build_doc_prompt("supervision", "Give feedback.", skill)
+check("the feedback prompt points at its workflow and keeps grades out of the feedback",
+      "workflows/supervision.md" in prompt and "never give a mark, grade" in prompt and "check_doc.py --kind supervision" in prompt)
+check("the phases follow the kind of document",
+      sv.phases_for(corr) == sv.CORRECTIONS_PHASES and sv.phases_for(draft) == sv.SUPERVISION_PHASES)
+
+# ---- the HTTP API the app decodes, for the new kinds of document
+import http.client
+import threading
+from http.server import ThreadingHTTPServer
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), sv.Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
+def api(method, path, body=None, headers=None):
+    conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=30)
+    data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
+    conn.request(method, path, body=data, headers={"X-DE-App": sv.APP_TOKEN, "Host": "127.0.0.1", **(headers or {})})
+    r = conn.getresponse()
+    payload = r.read()
+    try:
+        return r.status, json.loads(payload)
+    except ValueError:
+        return r.status, payload
+
+
+pdf = b"%PDF-1.4\n% test\n"
+code, up = api("POST", "/api/exams", pdf, {"X-Filename": "Corrected.pdf", "X-Previous": exam.name})
+check("uploading a corrected version of an examined dissertation creates a corrections check in its series",
+      code == 200 and up.get("kind") == "corrections" and up.get("series") == exam.name and up.get("round") == 2, str(up))
+code, detail = api("GET", f"/api/exams/{up['id']}")
+check("a corrections check's detail carries the layout, the versions and no document before the run",
+      code == 200 and detail["doc_spec"]["declaration"] is True and "document" not in detail
+      and [r["kind"] for r in detail["rounds"]] == ["examination", "corrections", "corrections"]
+      and {"proposed", "applied", "page_labels", "status", "pdf", "student", "title"} <= set(detail), str(detail)[:300])
+code, up_s = api("POST", "/api/exams", pdf, {"X-Filename": "Draft.pdf", "X-Kind": "supervision"})
+check("uploading a draft for feedback creates a supervision document", code == 200 and up_s.get("kind") == "supervision", str(up_s))
+d_new = sv.exam_dir(up_s["id"])
+sv.report_path(d_new).write_text(sv.write_doc(feedback, spec_s), encoding="utf-8")
+(sv.work_dir(d_new)).mkdir()
+sv.write_json(sv.work_dir(d_new) / "panel.json", {"notes": {"methods": "Solid start."}, "indicative": {"grade": "B", "reason": "Clear."}})
+code, detail = api("GET", f"/api/exams/{up_s['id']}")
+check("supervision detail carries the document and the supervisor's private notes",
+      code == 200 and detail["document"]["header"]["draft"] == "Chapter 3: Method"
+      and detail["supervision"]["indicative"]["grade"] == "B" and detail["supervision"]["notes"]["methods"] == "Solid start.",
+      str(detail)[:300])
+edited = {**detail["document"], "header": {**detail["document"]["header"], "student": "Renamed"}}
+code, saved = api("PUT", f"/api/exams/{up_s['id']}/report", {"document": edited})
+check("saving supervision feedback writes it and runs the checker",
+      code == 200 and "check_ok" in saved and "render_ok" in saved
+      and sv.parse_doc(sv.report_path(d_new).read_text(encoding="utf-8"), spec_s)["header"]["student"] == "Renamed", str(saved)[:200])
+code, up_n = api("POST", "/api/exams", pdf, {"X-Filename": "Draft2.pdf", "X-Previous": up_s["id"]})
+check("the next draft joins the same supervision series", code == 200 and up_n.get("kind") == "supervision"
+      and up_n.get("round") == 2 and up_n.get("series") == up_s["id"], str(up_n))
+code, listing = api("GET", "/api/exams")
+check("the sidebar list shows every kind", code == 200 and {"examination", "corrections", "supervision", "review"}
+      <= {e.get("kind") for e in listing}, str({e.get("kind") for e in listing}))
+server.shutdown()
 print(f"\nengine checks: {'all passed' if not failures else str(len(failures)) + ' failed'}")
 sys.exit(1 if failures else 0)

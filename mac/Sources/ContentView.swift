@@ -24,13 +24,14 @@ struct ContentView: View {
         }
         .confirmationDialog(model.pendingImports.count == 1 ? "What is this PDF?" : "What are these \(model.pendingImports.count) PDFs?",
                             isPresented: $model.showImportChoice) {
-            Button("Dissertations to Examine") { model.importPending(review: false) }
-            Button("Papers to Review") { model.importPending(review: true) }
+            Button("Dissertations to Examine") { model.importPending(.examination) }
+            Button("Papers to Review") { model.importPending(.review) }
+            Button("Drafts for Feedback") { model.importPending(.supervision) }
             Button("Cancel", role: .cancel) { model.pendingImports = [] }
         } message: {
-            Text("Dissertations get an examiner's report with marks. Papers get a review for a journal or conference.")
+            Text("Dissertations get an examiner's report with marks. Papers get a review for a journal or conference. Drafts get a supervisor's feedback for the next draft.")
         }
-        .alert(model.isReview ? "Save changes to the review?" : "Save changes to the examiner's report?", isPresented: $model.showDiscardAlert) {
+        .alert("Save changes to the \(model.documentNoun)?", isPresented: $model.showDiscardAlert) {
             Button("Save") { Task { await model.confirmDiscard(save: true) } }
             Button("Don't Save", role: .destructive) { Task { await model.confirmDiscard(save: false) } }
             Button("Cancel", role: .cancel) { model.pendingSelection = nil }
@@ -66,11 +67,19 @@ struct SidebarView: View {
                 Label("Calibration", systemImage: "dial.medium")
                     .tag(SidebarItem.calibration)
             }
-            let exams = model.filteredExams.filter { !$0.isReview }
+            let dissertations = model.filteredExams.filter(\.isDissertation)
             let reviews = model.filteredExams.filter(\.isReview)
-            if !exams.isEmpty || reviews.isEmpty {
+            let drafts = model.filteredExams.filter(\.isSupervision)
+            if !dissertations.isEmpty || (reviews.isEmpty && drafts.isEmpty) {
+                // One group per dissertation: its examination, then the corrections checks that followed.
+                let groups = Dictionary(grouping: dissertations) { $0.series ?? $0.id }.values
+                    .map { $0.sorted { $0.roundNumber < $1.roundNumber } }
+                    .sorted { $0[0].created > $1[0].created }
                 Section("Examinations") {
-                    ForEach(exams) { exam in row(exam) }
+                    ForEach(groups, id: \.[0].id) { versions in
+                        row(versions[0])
+                        ForEach(versions.dropFirst()) { later in versionRow(later) }
+                    }
                 }
             }
             if !reviews.isEmpty {
@@ -81,14 +90,19 @@ struct SidebarView: View {
                 Section("Paper Reviews") {
                     ForEach(papers, id: \.[0].id) { rounds in
                         row(rounds[0])
-                        ForEach(rounds.dropFirst()) { earlier in
-                            EarlierRoundRow(exam: earlier)
-                                .tag(SidebarItem.exam(earlier.id))
-                                .contextMenu {
-                                    Button("Move to Trash…", role: .destructive) { model.confirmDelete(earlier.id) }
-                                        .disabled(earlier.state == "running")
-                                }
-                        }
+                        ForEach(rounds.dropFirst()) { earlier in versionRow(earlier) }
+                    }
+                }
+            }
+            if !drafts.isEmpty {
+                // One group per piece of work: the newest draft, then the earlier drafts beneath it.
+                let works = Dictionary(grouping: drafts) { $0.series ?? $0.id }.values
+                    .map { $0.sorted { $0.roundNumber > $1.roundNumber } }
+                    .sorted { $0[0].created > $1[0].created }
+                Section("Supervision") {
+                    ForEach(works, id: \.[0].id) { versions in
+                        row(versions[0])
+                        ForEach(versions.dropFirst()) { earlier in versionRow(earlier) }
                     }
                 }
             }
@@ -112,17 +126,28 @@ struct SidebarView: View {
             ToolbarItem {
                 Menu {
                     Button("New Examination…") { model.chooseAndImport() }
-                    Button("New Paper Review…") { model.chooseAndImport(review: true) }
+                    Button("New Paper Review…") { model.chooseAndImport(.review) }
+                    Button("New Draft Feedback…") { model.chooseAndImport(.supervision) }
                 } label: {
                     Label("New", systemImage: "plus")
                 } primaryAction: {
                     model.chooseAndImport()
                 }
                 .menuIndicator(.hidden)
-                .help("Add a dissertation to examine (⌘N); hold for a paper to review (⇧⌘N)")
+                .help("Add a dissertation to examine (⌘N); hold for a paper to review (⇧⌘N) or a draft for feedback (⇧⌘D)")
                 .disabled(!model.engineReady)
             }
         }
+    }
+
+    /// A later or earlier version beneath its main row: a review round, a corrections check or a draft.
+    private func versionRow(_ exam: ExamSummary) -> some View {
+        EarlierRoundRow(exam: exam)
+            .tag(SidebarItem.exam(exam.id))
+            .contextMenu {
+                Button("Move to Trash…", role: .destructive) { model.confirmDelete(exam.id) }
+                    .disabled(exam.state == "running")
+            }
     }
 
     private func row(_ exam: ExamSummary) -> some View {
@@ -152,6 +177,8 @@ struct ExamRow: View {
                 if let v = exam.venue, exam.state != "new" {
                     Text(v).font(.subheadline).foregroundStyle(secondary).lineLimit(1)
                 }
+            } else if exam.isCorrections {
+                Text("Corrections check").font(.subheadline).foregroundStyle(secondary).lineLimit(1)
             } else if !exam.title.isEmpty {
                 Text(exam.title).font(.subheadline).foregroundStyle(secondary).lineLimit(2)
             }
@@ -159,20 +186,27 @@ struct ExamRow: View {
                 SidebarProgress(exam: exam)
             }
             HStack(spacing: 6) {
-                StatusBadge(state: exam.state, review: exam.isReview)
+                StatusBadge(state: exam.state, running: exam.runningText)
                 if exam.isReview {
                     if exam.roundNumber > 1 { RoundCapsule(round: exam.roundNumber) }
                     Spacer()
                     if let r = exam.recommendation, !r.isEmpty {
                         ToneCapsule(text: r, tone: exam.tone)
                     }
+                } else if exam.isCorrections {
+                    Spacer()
+                    if let o = exam.outcome, !o.isEmpty { OutcomeCapsule(outcome: o) }
+                } else if exam.isSupervision {
+                    RoundCapsule(round: exam.roundNumber, label: "Draft \(exam.roundNumber)")
+                    if let l = exam.level, let lv = Level(rawValue: l), exam.state != "new" { LevelCapsule(level: lv) }
+                    Spacer()
                 } else {
                     if let l = exam.level, let lv = Level(rawValue: l), exam.state != "new" {
                         LevelCapsule(level: lv)
                     }
                     Spacer()
                 }
-                if !exam.isReview, let t = exam.total {
+                if exam.kind == "examination", let t = exam.total {
                     Text(exam.viva.map { "\(Fmt.mark(t + $0))/100" } ?? "\(Fmt.mark(t))/\(exam.dissertation_max ?? 90)")
                         .font(.caption.monospacedDigit()).foregroundStyle(secondary)
                 }
@@ -190,23 +224,30 @@ struct EarlierRoundRow: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(.tertiary)
-            Text("Round \(exam.roundNumber)").font(.caption.weight(.medium))
+            Text(exam.versionLabel).font(.caption.weight(.medium))
             Spacer()
+            if exam.state == "running" {
+                ProgressView().controlSize(.mini).tint(prominence == .increased ? .white : nil)
+            } else if exam.state != "done" {
+                StatusBadge(state: exam.state, running: exam.runningText)
+            }
             if let r = exam.recommendation, !r.isEmpty { ToneCapsule(text: r, tone: exam.tone) }
+            if let o = exam.outcome, !o.isEmpty { OutcomeCapsule(outcome: o) }
         }
         .foregroundStyle(prominence == .increased ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
         .padding(.leading, 10)
-        .accessibilityLabel("Round \(exam.roundNumber) of \(exam.displayName)")
+        .accessibilityLabel("\(exam.versionLabel) of \(exam.displayName)")
     }
 }
 
 struct RoundCapsule: View {
     let round: Int
+    var label: String? = nil
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         let selected = prominence == .increased
-        Text("Round \(round)")
+        Text(label ?? "Round \(round)")
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 7).padding(.vertical, 2)
             .foregroundStyle(selected ? Color.white : Color.purple)
@@ -244,18 +285,30 @@ struct SidebarProgress: View {
         .controlSize(.mini)
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(exam.isReview ? "Review" : "Examination") progress \(Int((exam.progress ?? 0) * 100)) percent")
+        .accessibilityLabel("\(exam.runningText) progress \(Int((exam.progress ?? 0) * 100)) percent")
+    }
+}
+
+/// A corrections check's outcome: accepted (green) or further corrections required (orange).
+struct OutcomeCapsule: View {
+    let outcome: String
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        let accepted = outcome.lowercased().contains("accepted")
+        ToneCapsule(text: accepted ? "Accepted" : "Further corrections", tone: accepted ? "accept" : "borderline")
+            .help(outcome)
     }
 }
 
 struct StatusBadge: View {
     let state: String
-    var review = false
+    var running = "Examining"
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         let (text, tint, icon): (String, Color, String) = switch state {
-        case "running": (review ? "Reviewing" : "Examining", .accentColor, "hourglass")
+        case "running": (running, .accentColor, "hourglass")
         case "done": ("Ready", .green, "checkmark.circle.fill")
         case "error", "interrupted", "cancelled": ("Needs attention", .orange, "exclamationmark.triangle.fill")
         default: ("Not started", .secondary, "circle.dashed")
@@ -319,6 +372,8 @@ struct ExamView: View {
                 RunningView(detail: detail)
             } else if detail.isReview {
                 if model.reviewDraft == nil { ReviewStartView(detail: detail) } else { ReviewEditor() }
+            } else if detail.isDocument {
+                if model.docDraft == nil { DocStartView(detail: detail) } else { DocumentEditor() }
             } else if model.draft == nil {
                 StartView(detail: detail)
             } else {
@@ -326,13 +381,20 @@ struct ExamView: View {
             }
         }
         .navigationTitle(title)
-        .navigationSubtitle(detail.isReview ? (detail.venue_form?.name ?? "") : (model.draft?.title ?? ""))
+        .navigationSubtitle(detail.isReview ? (detail.venue_form?.name ?? "")
+                            : detail.isCorrections ? "Corrections check"
+                            : detail.isSupervision ? (model.docDraft?.header["draft"] ?? "Feedback on a draft")
+                            : (model.draft?.title ?? ""))
         .toolbar { ExamToolbar(detail: detail) }
     }
 
     private var title: String {
         let file = detail.status.original_name ?? detail.pdf
         if detail.isReview { return model.reviewDraft?.paper.isEmpty == false ? model.reviewDraft!.paper : file }
+        if detail.isDocument {
+            let student = model.docDraft?.header["student"] ?? detail.student
+            return student.isEmpty ? file : student
+        }
         return model.draft?.student.isEmpty == false ? model.draft!.student : file
     }
 }
@@ -344,18 +406,20 @@ struct ExamToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             if model.hasDraft && detail.state != "running" {
-                let review = detail.isReview
-                Button { model.showRevise = true } label: { Label(review ? "Revise Review" : "Revise Report", systemImage: "pencil.line") }
-                    .help(review ? "Describe a change to the review (⇧⌘R)" : "Describe a change to the report (⇧⌘R)")
+                let noun = model.documentNoun
+                let report = detail.kind == "examination" || detail.kind == nil
+                Button { model.showRevise = true } label: { Label("Revise \(noun.capitalized)", systemImage: "pencil.line") }
+                    .help("Describe a change to the \(noun) (⇧⌘R)")
                 Button { Task { await model.exportWord() } } label: {
-                    Label(review ? "Export Review" : "Export Report", systemImage: "square.and.arrow.up")
+                    Label("Export \(noun.capitalized)", systemImage: "square.and.arrow.up")
                 }
-                .help(review ? "Export the review as a Word document (⇧⌘E)"
-                             : model.exportBlocker ?? "Export the signed Word report with the viva and final marks (⇧⌘E)")
+                .help(report ? model.exportBlocker ?? "Export the signed Word report with the viva and final marks (⇧⌘E)"
+                             : detail.isCorrections ? "Export the signed corrections report as a Word document (⇧⌘E)"
+                             : "Export the \(noun) as a Word document (⇧⌘E)")
                 Button { Task { await model.save() } } label: {
                     if model.isSaving { ProgressView().controlSize(.small) } else { Label("Save", systemImage: "checkmark") }
                 }
-                .help(review ? "Save the review (⌘S)" : "Save the report (⌘S)")
+                .help("Save the \(noun) (⌘S)")
                 .disabled(!model.canSave)
             }
             if detail.state != "running" {
@@ -444,8 +508,11 @@ struct RunningView: View {
                     .frame(width: 52, height: 52)
                     .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(detail.status.run_kind == "revise" ? (detail.isReview ? "Revising the Review" : "Revising the Report")
-                         : detail.isReview ? (detail.round > 1 ? "Reviewing the Revised Version" : "Reviewing the Paper") : "Examining the \(Level(rawValue: detail.status.level ?? "msc")?.noun ?? "Dissertation")")
+                    Text(detail.status.run_kind == "revise" ? "Revising the \(model.documentNoun.capitalized)"
+                         : detail.isReview ? (detail.round > 1 ? "Reviewing the Revised Version" : "Reviewing the Paper")
+                         : detail.isCorrections ? "Checking the Corrections"
+                         : detail.isSupervision ? "Reading the Draft"
+                         : "Examining the \(Level(rawValue: detail.status.level ?? "msc")?.noun ?? "Dissertation")")
                         .font(.title2.weight(.semibold))
                     Text(detail.status.original_name ?? detail.pdf).foregroundStyle(.secondary)
                 }
@@ -487,8 +554,7 @@ struct RunningView: View {
                 }
                 .padding(.top, 4)
             }
-            Text(detail.isReview ? "You can keep working in Laurea while this runs. You'll be notified when the review is ready."
-                 : "You can keep working in other examinations while this runs. You'll be notified when the report is ready.")
+            Text("You can keep working in Laurea while this runs. You'll be notified when the \(model.documentNoun) is ready.")
                 .font(.caption).foregroundStyle(.tertiary)
         }
         .padding(28)
@@ -534,9 +600,8 @@ struct ReviseSheet: View {
     var body: some View {
         @Bindable var model = model
         VStack(alignment: .leading, spacing: 12) {
-            Text(model.isReview ? "Revise the Review" : "Revise the Report").font(.headline)
-            Text(model.isReview ? "Describe the change. The review is revised and its references are re-checked."
-                 : "Describe the change. The report is revised and its page references are re-checked.")
+            Text("Revise the \(model.documentNoun.capitalized)").font(.headline)
+            Text("Describe the change. The \(model.documentNoun) is revised and its references are re-checked.")
                 .font(.callout).foregroundStyle(.secondary)
             TextEditor(text: $model.reviseText)
                 .font(.body)

@@ -106,13 +106,27 @@ struct ResponseAttachment: View {
     @Environment(AppModel.self) private var model
     let response: ResponseInfo?
 
+    /// Title, caption when nothing is attached, and the paste sheet's explanation, for the selected kind of work.
+    private var wording: (title: String, empty: String, paste: String) {
+        if model.detail?.isCorrections == true {
+            return ("Candidate's list of corrections", "Optional. Without one, each required correction is found in the corrected dissertation.",
+                    "Paste the candidate's list of corrections. Each claim in it is checked against the corrected dissertation.")
+        }
+        if model.detail?.isSupervision == true {
+            return ("Student's notes on this draft", "Optional: what the student says they changed since your last feedback.",
+                    "Paste the student's notes on what they changed. They are checked against the draft.")
+        }
+        return ("Response to the previous review", "Optional. Without one, each earlier point is checked against the revised paper.",
+                "Paste the authors' response. Each claim in it is checked against the revised paper.")
+    }
+
     var body: some View {
         @Bindable var model = model
         HStack(spacing: 10) {
             Image(systemName: "envelope.open").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Response to the previous review").font(.callout.weight(.semibold))
-                Text(response.map { "Attached: \($0.name)" } ?? "Optional. Without one, each earlier point is checked against the revised paper.")
+                Text(wording.title).font(.callout.weight(.semibold))
+                Text(response.map { "Attached: \($0.name)" } ?? wording.empty)
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -127,8 +141,8 @@ struct ResponseAttachment: View {
         .background(.quaternary.opacity(0.35), in: .rect(cornerRadius: 10))
         .sheet(isPresented: $model.showResponsePaste) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Response to the Previous Review").font(.headline)
-                Text("Paste the authors' response. Each claim in it is checked against the revised paper.")
+                Text(wording.title).font(.headline)
+                Text(wording.paste)
                     .font(.callout).foregroundStyle(.secondary)
                 TextEditor(text: $model.responseDraft)
                     .font(.body).frame(minHeight: 220)
@@ -331,9 +345,32 @@ struct ReviewHeader: View {
     }
 }
 
-/// The paper's rounds, oldest first, and a button to add a revised version as the next round.
+/// The versions in a series, oldest first (a paper's rounds, a dissertation's examination and corrections checks,
+/// or a student's drafts), and a button to add the next version.
 struct RoundsBar: View {
     @Environment(AppModel.self) private var model
+
+    static func label(_ r: RoundInfo) -> String {
+        switch r.kind {
+        case "examination": "Examination"
+        case "corrections": (r.round ?? 2) > 2 ? "Corrections \((r.round ?? 2) - 1)" : "Corrections"
+        case "supervision": "Draft \(r.round ?? 1)"
+        default: "Round \(r.round ?? 1)"
+        }
+    }
+
+    static func dot(_ r: RoundInfo) -> Color? {
+        if let rec = r.recommendation, !rec.isEmpty { return toneColor(r.tone) }
+        if let o = r.outcome, !o.isEmpty { return o.lowercased().contains("accepted") ? .green : .orange }
+        return nil
+    }
+
+    private var addHelp: String {
+        guard let d = model.detail else { return "" }
+        if d.isReview { return "Review a new version of this paper as the next round, with the earlier reviews as context (⌥⌘N)" }
+        if d.isSupervision { return "Give feedback on the student's next draft, with this feedback as context (⌥⌘N)" }
+        return "Check the corrections in a corrected version of this dissertation against your report (⌥⌘N)"
+    }
 
     var body: some View {
         let rounds = (model.detail?.rounds ?? []).sorted { ($0.round ?? 1) < ($1.round ?? 1) }
@@ -343,9 +380,9 @@ struct RoundsBar: View {
                     let current = r.id == model.detail?.id
                     Button { model.requestSelection(.exam(r.id)) } label: {
                         HStack(spacing: 5) {
-                            Text("Round \(r.round ?? 1)").fontWeight(current ? .semibold : .regular)
-                            if let rec = r.recommendation, !rec.isEmpty {
-                                Circle().fill(toneColor(r.tone)).frame(width: 6, height: 6)
+                            Text(Self.label(r)).fontWeight(current ? .semibold : .regular)
+                            if let dot = Self.dot(r) {
+                                Circle().fill(dot).frame(width: 6, height: 6)
                             }
                         }
                         .font(.caption)
@@ -354,14 +391,16 @@ struct RoundsBar: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(current)
-                    .help(r.recommendation.map { $0.isEmpty ? "Round \(r.round ?? 1)" : "Round \(r.round ?? 1): \($0)" } ?? "")
+                    .help([Self.label(r), r.recommendation ?? r.outcome ?? ""].filter { !$0.isEmpty }.joined(separator: ": "))
                 }
             }
             Spacer()
-            Button { model.addRevisedVersion() } label: { Label("Add Revised Version…", systemImage: "plus.square.on.square") }
-                .buttonStyle(.borderless)
-                .font(.callout)
-                .help("Review a new version of this paper as the next round, with the earlier reviews as context (⌥⌘N)")
+            if let label = model.nextVersionLabel {
+                Button { model.addNextVersion() } label: { Label(label, systemImage: "plus.square.on.square") }
+                    .buttonStyle(.borderless)
+                    .font(.callout)
+                    .help(addHelp)
+            }
         }
     }
 }

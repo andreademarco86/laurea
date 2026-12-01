@@ -53,8 +53,19 @@ final class AppModel {
     var draft: ReportDraft? { didSet { draftRevision &+= 1 } }
     /// The selected paper review's editable draft (nil for examinations).
     var reviewDraft: ReviewDraft? { didSet { draftRevision &+= 1 } }
+    /// The selected corrections check's or supervision feedback's editable draft.
+    var docDraft: DocDraft? { didSet { draftRevision &+= 1 } }
     var isReview: Bool { detail?.isReview ?? false }
-    var hasDraft: Bool { draft != nil || reviewDraft != nil }
+    var isDocument: Bool { detail?.isDocument ?? false }
+    var hasDraft: Bool { draft != nil || reviewDraft != nil || docDraft != nil }
+    /// What the selected work's text is called, for menus and messages.
+    var documentNoun: String {
+        guard let d = detail else { return "report" }
+        if d.isReview { return "review" }
+        if d.isCorrections { return "corrections report" }
+        if d.isSupervision { return "feedback" }
+        return "report"
+    }
     /// Bumped on every change to the draft, so a finishing save can tell whether newer edits exist.
     @ObservationIgnored private(set) var draftRevision = 0
 
@@ -87,6 +98,45 @@ final class AppModel {
                 set: { [unowned self] value in
                     guard self.reviewDraft != nil else { return }
                     self.reviewDraft![keyPath: path] = value
+                    self.dirty = true
+                })
+    }
+
+    /// A header row of the document draft.
+    func docHeader(_ key: String) -> Binding<String> {
+        Binding(get: { [unowned self] in self.docDraft?.header[key] ?? "" },
+                set: { [unowned self] value in
+                    guard self.docDraft != nil else { return }
+                    self.docDraft!.header[key] = value
+                    self.dirty = true
+                })
+    }
+
+    /// A free-text section of the document draft.
+    func docText(_ key: String) -> Binding<String> {
+        Binding(get: { [unowned self] in self.docDraft?.texts[key] ?? "" },
+                set: { [unowned self] value in
+                    guard self.docDraft != nil else { return }
+                    self.docDraft!.texts[key] = value
+                    self.dirty = true
+                })
+    }
+
+    /// A list section of the document draft.
+    func docItems(_ key: String) -> Binding<[TextItem]> {
+        Binding(get: { [unowned self] in self.docDraft?.items[key] ?? [] },
+                set: { [unowned self] value in
+                    guard self.docDraft != nil else { return }
+                    self.docDraft!.items[key] = value
+                    self.dirty = true
+                })
+    }
+
+    var docDate: Binding<String> {
+        Binding(get: { [unowned self] in self.docDraft?.date ?? "" },
+                set: { [unowned self] value in
+                    guard self.docDraft != nil else { return }
+                    self.docDraft!.date = value
                     self.dirty = true
                 })
     }
@@ -137,6 +187,9 @@ final class AppModel {
     var progress: ProgressInfo?
     var isSaving = false
     var newLevel: Level = .msc
+    /// Supervision: what the draft is, and what the supervisor wants the feedback to focus on.
+    var newDraftType: DraftType = .chapter
+    var newFocus = ""
     /// Paper reviews: the venue list and the venue chosen for a new review.
     var venues: [Venue] = []
     var newVenueID = ""
@@ -251,7 +304,7 @@ final class AppModel {
         resetBuffers()
         selection = item
         pollTask?.cancel()
-        detail = nil; draft = nil; reviewDraft = nil; dirty = false; banner = nil; progress = nil
+        detail = nil; draft = nil; reviewDraft = nil; docDraft = nil; dirty = false; banner = nil; progress = nil
         showPDF = false
         pdfTarget = nil
         pdfCurrentLabel = ""
@@ -272,12 +325,18 @@ final class AppModel {
             detail = d
             resetBuffers()
             if d.isReview {
-                draft = nil
+                draft = nil; docDraft = nil
                 reviewDraft = d.review.map(ReviewDraft.init)
                 note = d.paper_calibration?.note ?? ""
                 if let v = d.status.venue ?? settings.venue, venues.contains(where: { $0.id == v }) { newVenueID = v }
+            } else if d.isDocument {
+                draft = nil; reviewDraft = nil
+                if let doc = d.document, let spec = d.doc_spec { docDraft = DocDraft(doc, spec: spec) } else { docDraft = nil }
+                note = ""
+                newDraftType = DraftType(rawValue: d.status.draft_type ?? "") ?? .chapter
+                newFocus = d.status.focus ?? ""
             } else {
-                reviewDraft = nil
+                reviewDraft = nil; docDraft = nil
                 draft = d.report.map { ReportDraft($0, scheme: d.markingScheme) }
                 note = d.calibration?.note ?? ""
             }
@@ -293,14 +352,14 @@ final class AppModel {
 
     // MARK: Import
 
-    func chooseAndImport(review: Bool = false) {
+    func chooseAndImport(_ kind: ImportKind = .examination) {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf]
         panel.allowsMultipleSelection = true
-        panel.message = review ? "Choose paper PDFs to review" : "Choose dissertation PDFs to examine"
+        panel.message = kind.chooseMessage
         panel.prompt = "Add"
         if panel.runModal() == .OK {
-            Task { for url in panel.urls { await importPDF(url, review: review) } }
+            Task { for url in panel.urls { await importPDF(url, kind: kind) } }
         }
     }
 
@@ -310,10 +369,10 @@ final class AppModel {
         showImportChoice = true
     }
 
-    func importPending(review: Bool) {
+    func importPending(_ kind: ImportKind) {
         let urls = pendingImports
         pendingImports = []
-        Task { for url in urls { await importPDF(url, review: review) } }
+        Task { for url in urls { await importPDF(url, kind: kind) } }
     }
 
     func loadVenues() async {
@@ -323,15 +382,28 @@ final class AppModel {
         }
     }
 
-    /// Adds a revised version of the selected paper as its next round, then opens it.
-    func addRevisedVersion() {
-        guard isReview, let latest = detail?.latestRound?.id ?? selectedExamID else { return }
+    /// What adding the next version of the selected work is called: a paper's revised version, a dissertation's
+    /// corrected version, or a student's next draft.
+    var nextVersionLabel: String? {
+        guard let d = detail else { return nil }
+        if d.isReview { return "Add Revised Version…" }
+        if d.isSupervision { return "Add Next Draft…" }
+        if d.isCorrections || d.report != nil { return "Add Corrected Version…" }
+        return nil
+    }
+
+    /// Adds the next version of the selected work (a revised paper, a corrected dissertation or a student's next
+    /// draft) as the next round of the same series, then opens it.
+    func addNextVersion() {
+        guard let d = detail, nextVersionLabel != nil, let latest = d.latestRound?.id ?? selectedExamID else { return }
+        let kind: ImportKind = d.isReview ? .review : d.isSupervision ? .supervision : .examination
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf]
-        panel.message = "Choose the revised version of the paper"
-        panel.prompt = "Add Revised Version"
+        panel.message = d.isReview ? "Choose the revised version of the paper"
+            : d.isSupervision ? "Choose the student's next draft" : "Choose the corrected version of the dissertation"
+        panel.prompt = (nextVersionLabel ?? "Add").replacingOccurrences(of: "…", with: "")
         if panel.runModal() == .OK, let url = panel.url {
-            Task { await importPDF(url, review: true, previous: latest) }
+            Task { await importPDF(url, kind: kind, previous: latest) }
         }
     }
 
@@ -343,7 +415,9 @@ final class AppModel {
         guard let id = selectedExamID else { return }
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf]
-        panel.message = "Choose the authors' response to the previous review"
+        panel.message = isReview ? "Choose the authors' response to the previous review"
+            : detail?.isSupervision == true ? "Choose the student's notes on what they changed"
+            : "Choose the candidate's list of corrections"
         panel.prompt = "Attach"
         guard panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) else { return }
         Task {
@@ -364,7 +438,7 @@ final class AppModel {
         } catch { errorMessage = error.localizedDescription }
     }
 
-    func importPDF(_ url: URL, review: Bool = false, previous: String? = nil) async {
+    func importPDF(_ url: URL, kind: ImportKind = .examination, previous: String? = nil) async {
         guard url.pathExtension.lowercased() == "pdf", let data = try? Data(contentsOf: url) else {
             errorMessage = "\(url.lastPathComponent) is not a readable PDF."
             return
@@ -372,7 +446,7 @@ final class AppModel {
         do {
             let name = url.lastPathComponent.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "dissertation.pdf"
             var headers = ["X-Filename": name]
-            if review { headers["X-Kind"] = "review" }
+            if kind != .examination { headers["X-Kind"] = kind.rawValue }
             if let previous { headers["X-Previous"] = previous }
             let d = try await backend.data("POST", "/api/exams", body: data, headers: headers, timeout: 300)
             let e = try JSONDecoder().decode(ExamSummary.self, from: d)
@@ -392,6 +466,11 @@ final class AppModel {
             if isReview {
                 guard !newVenueID.isEmpty else { errorMessage = "Choose the venue the paper is for."; return }
                 body = ["provider": activeEngine.rawValue, "venue": newVenueID]
+            } else if detail?.isSupervision == true {
+                body["draft_type"] = newDraftType.rawValue
+                body["focus"] = newFocus
+            } else if detail?.isCorrections == true {
+                body = ["provider": activeEngine.rawValue]
             }
             let _: OK = try await backend.send("POST", "/api/exams/\(id)/examine", body)
             await refreshList()
@@ -471,7 +550,8 @@ final class AppModel {
     var reportDocxURL: URL? {
         guard let d = detail else { return nil }
         let stem = (d.pdf as NSString).deletingPathExtension
-        let u = backend.examsDir.appendingPathComponent(d.id).appendingPathComponent("\(stem)\(d.isReview ? "_paper_review" : "_examiner_report").docx")
+        let suffix = d.isReview ? "_paper_review" : d.isCorrections ? "_corrections_report" : d.isSupervision ? "_feedback" : "_examiner_report"
+        let u = backend.examsDir.appendingPathComponent(d.id).appendingPathComponent("\(stem)\(suffix).docx")
         return FileManager.default.fileExists(atPath: u.path) ? u : nil
     }
 
@@ -484,6 +564,7 @@ final class AppModel {
     func save() async -> Bool {
         commitEdits()
         if isReview { return await saveReview() }
+        if isDocument { return await saveDocument() }
         guard let id = selectedExamID, var d = draft else { return false }
         let revision = draftRevision
         if d.vivaInvalid { errorMessage = "The viva mark must be a number from 0 to \(d.vivaMax)."; return false }
@@ -537,6 +618,7 @@ final class AppModel {
     func exportWord() async {
         commitEdits()
         if isReview { await exportReview(); return }
+        if isDocument { await exportDocument(); return }
         guard let id = selectedExamID, let exam = detail, exam.id == id, var d = draft else { return }
         if let blocker = exportBlocker { errorMessage = blocker; return }
         if d.date.trimmingCharacters(in: .whitespaces).isEmpty && !dateOptOut {
@@ -675,6 +757,62 @@ final class AppModel {
         } catch {
             errorMessage = error.localizedDescription
             return false
+        }
+    }
+
+    /// Saves a corrections report or supervision feedback; returns true when it was stored.
+    @discardableResult
+    func saveDocument() async -> Bool {
+        guard let id = selectedExamID, let d = docDraft, let spec = detail?.doc_spec else { return false }
+        let revision = draftRevision
+        struct Body: Encodable { let document: APIDocument }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let r: SaveResult = try await backend.send("PUT", "/api/exams/\(id)/report", Body(document: d.payload(spec)))
+            let issues = r.check.split(separator: "\n").filter { $0.hasPrefix("ERROR") || $0.hasPrefix("WARNING") }
+                .map { $0.replacingOccurrences(of: "ERROR: ", with: "").replacingOccurrences(of: "WARNING: ", with: "") }
+            if !r.check_ok {
+                banner = Banner(kind: .failure, text: "Saved, but the checker found problems:\n• " + issues.joined(separator: "\n• "))
+            } else {
+                banner = Banner(kind: issues.isEmpty ? .success : .warning, text: issues.isEmpty ? "Saved." : "Saved.\n• " + issues.joined(separator: "\n• "))
+            }
+            guard selectedExamID == id else { await refreshList(); return true }
+            if draftRevision != revision {
+                banner = Banner(kind: .warning, text: "Saved, but you made changes while saving. Save again to include them.")
+                await refreshList()
+                return false
+            }
+            dirty = false
+            saveCount += 1
+            await load(id, keepBanner: true, ifRevision: draftRevision)
+            await refreshList()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Saves any edits first, so the Word document matches the one on screen. A corrections report is signed and dated.
+    func exportDocument() async {
+        commitEdits()
+        guard let id = selectedExamID, docDraft != nil else { return }
+        if detail?.doc_spec?.declaration == true && !hasSignature {
+            errorMessage = "Add your signature in Settings → General, then export. The corrections report is signed."
+            return
+        }
+        if dirty { guard await saveDocument() else { return } }
+        struct Exported: Decodable { let path: String }
+        do {
+            let exported: Exported = try await backend.send("POST", "/api/exams/\(id)/export", [String: String]())
+            guard selectedExamID == id else { return }
+            let url = URL(fileURLWithPath: exported.path)
+            banner = Banner(kind: .success, text: "Word document exported: \(url.lastPathComponent)")
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            await load(id, keepBanner: true)
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

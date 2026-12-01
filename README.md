@@ -3,6 +3,7 @@
 Laurea is a macOS app for dissertation examiners and paper reviewers.
 - It drafts examiner's reports for **BSc, MSc and PhD** dissertations, with suggested marks on your institution’s grading scale, page-referenced feedback, viva questions and corrections. You review the draft, decide the marks and export a signed Word report.
 - It reviews **journal and conference papers** before submission, as a referee at the target venue would, on that venue's own form and scale: a recommendation, scores, strengths and weaknesses, questions for the authors and required changes.
+- It checks the **corrections** in a corrected dissertation against your report, and drafts a supervisor's **feedback on a student's draft**.
 
 **[Download the latest Laurea for macOS (.dmg)](https://github.com/andreademarco86/laurea/releases/latest/download/Laurea.dmg)** · [Release notes](https://github.com/andreademarco86/laurea/releases/latest) · [Changelog](CHANGELOG.md)
 
@@ -47,6 +48,21 @@ The review contains:
 - the recommendation, scores and confidence on the venue's own scale.
 
 It is written in your voice as an anonymous reviewer. Three reviewers read each paper independently, looking closely at **soundness**, **novelty** and **clarity**; an area chair settles disagreements, and their ratings are under **Internal notes**. The recommendation follows the most serious problem that survives scrutiny, not the number of weaknesses, and the required changes match it: a minor revision asks for no new experiments. Novelty is judged without web access, so the review never claims for certain that related work is missing.
+
+## Check corrections
+
+1. Open the examination and click **Add Corrected Version…** (**⌥⌘N**) above the marks, then choose the corrected PDF. The check joins the examination in the sidebar.
+2. Optionally attach the candidate's list of corrections (a PDF or pasted text), then click **Check Corrections**.
+3. Laurea checks every substantial and minor correction from your report against the corrected version: **Done**, **Partly done** or **Not done**, with where the change is. It notes any new problems the corrections introduced and proposes an outcome: **Corrections accepted** or **Further corrections required**, listing what remains. The mark agreed at the viva is not changed.
+4. Edit as you would a report, then click **Export Corrections Report** (**⇧⌘E**) for the signed, dated Word copy. A further corrected version can be checked the same way.
+
+## Give feedback on a draft
+
+1. Click **New Draft Feedback…** (**⇧⌘D**), or drop a draft PDF into Laurea and choose **Drafts for Feedback**.
+2. Choose the level (**BSc**, **MSc** or **PhD**), what the draft is (a proposal, one or more chapters, a full draft or a progress report) and, if you like, what the feedback should focus on. Click **Give Feedback**.
+3. The feedback is written to the student, as their supervisor: where the draft stands against what the level expects, three to five priorities for the next draft, comments by section, line edits and questions for your next meeting. It never gives a mark or grade. An indicative grade, for you only, is under **Internal notes**.
+4. When the next draft arrives, click **Add Next Draft…** (**⌥⌘N**). The new feedback says what improved and which earlier priorities are still open. You can attach the student's notes on what they changed.
+5. Click **Export Feedback** (**⇧⌘E**) for a Word copy to send.
 
 ## What the report contains
 

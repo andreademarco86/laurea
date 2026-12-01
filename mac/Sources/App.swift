@@ -25,29 +25,33 @@ struct LaureaApp: App {
                 Button("New Examination…") { model.chooseAndImport() }
                     .keyboardShortcut("n")
                     .disabled(!model.engineReady)
-                Button("New Paper Review…") { model.chooseAndImport(review: true) }
+                Button("New Paper Review…") { model.chooseAndImport(.review) }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
+                    .disabled(!model.engineReady)
+                Button("New Draft Feedback…") { model.chooseAndImport(.supervision) }
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(!model.engineReady)
             }
             CommandGroup(replacing: .saveItem) {
                 Button("Save") { Task { await model.save() } }
                     .keyboardShortcut("s")
                     .disabled(!model.canSave)
-                Button(model.isReview ? "Export Review…" : "Export Report…") { Task { await model.exportWord() } }
+                Button("Export \(model.documentNoun.capitalized)…") { Task { await model.exportWord() } }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
                     .disabled(!model.hasDraft || model.detail?.state == "running")  // export explains what's missing
             }
             CommandMenu("Examination") {
-                Button(model.isReview ? "Review Paper" : "Examine Dissertation") { Task { await model.examine() } }
+                Button(model.isReview ? "Review Paper" : model.detail?.isCorrections == true ? "Check Corrections"
+                       : model.detail?.isSupervision == true ? "Give Feedback" : "Examine Dissertation") { Task { await model.examine() } }
                     .keyboardShortcut("r")
                     .disabled(model.detail == nil || model.detail?.state == "running" || model.hasDraft)
-                Button(model.isReview ? "Revise Review…" : "Revise Report…") { model.showRevise = true }
+                Button("Revise \(model.documentNoun.capitalized)…") { model.showRevise = true }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                     .disabled(!model.hasDraft || model.detail?.state == "running")
-                if model.isReview {
-                    Button("Add Revised Version…") { model.addRevisedVersion() }
+                if let label = model.nextVersionLabel {
+                    Button(label) { model.addNextVersion() }
                         .keyboardShortcut("n", modifiers: [.command, .option])
-                        .disabled(model.detail == nil)
+                        .disabled(model.detail?.state == "running")
                 }
                 Divider()
                 Button(model.showPDF ? "Hide PDF" : "Show PDF") { model.showPDF.toggle() }
@@ -94,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard let model = AppModel.current else { return .terminateNow }
         if model.dirty {
             let a = NSAlert()
-            a.messageText = model.isReview ? "Save changes to the review?" : "Save changes to the examiner's report?"
+            a.messageText = "Save changes to the \(model.documentNoun)?"
             a.informativeText = "Your changes will be lost if you don't save them."
             a.addButton(withTitle: "Save")
             a.addButton(withTitle: "Cancel")

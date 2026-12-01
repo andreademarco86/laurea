@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3 (in development)
+
+**Corrections checks**
+- **Check the corrections in a corrected dissertation** against your report. Click **Add Corrected Version…** (⌥⌘N) on an examination and choose the corrected PDF; the check joins the examination in the sidebar. Laurea maps what changed between the versions on your Mac and checks each required correction: Done, Partly done or Not done, with where. It notes new problems the corrections introduced and proposes an outcome (Corrections accepted, or Further corrections required with what remains). The mark agreed at the viva is not changed.
+- The candidate's own list of corrections is optional: attach a PDF or paste it, and each claim in it is checked.
+- The corrections report is signed and dated when you export it, like the examiner's report.
+
+**Feedback on drafts (supervision)**
+- **Give a supervisor's feedback on a student's draft** (**New Draft Feedback…**, ⇧⌘D): a proposal, chapters, a full draft or a progress report, at BSc, MSc or PhD level, with an optional note on what to focus on.
+- The feedback is written to the student: where the draft stands against what the level expects, three to five priorities for the next draft, comments by section, line edits and questions for your next meeting. It never gives a mark or grade; an indicative grade on your scale is in **Internal notes**, for you only.
+- **Drafts are versioned.** **Add Next Draft…** (⌥⌘N) gives feedback on the next draft with the earlier feedback as context: what improved, and which priorities are still open. The student's notes on what they changed are optional.
+- Three readers (method, field and argument) read each draft, and the lead supervisor chooses the priorities.
+
+**Across the app**
+- The sidebar has a **Supervision** section, and examinations show their corrections checks beneath them. Dropped PDFs can also be drafts for feedback.
+- **Examining Standards** cover corrections checks and supervision feedback too.
+
+**Development**
+- `dev/check.sh` also compiles the engine and scripts with macOS's own Python 3.9, which the app falls back on.
+
 ## 1.2
 
 **Paper reviews**

@@ -22,6 +22,16 @@ result $r
 step "Python: compile the engine and skill scripts"
 python3 -m py_compile engine/server.py skill/scripts/*.py dev/engine_checks.py; result $?
 
+step "Python: the engine and scripts also compile with macOS's own Python 3.9 (the app's fallback)"
+if [ -x /usr/bin/python3 ]; then
+  out=$(/usr/bin/python3 -c 'import sys
+for f in sys.argv[1:]:
+    compile(open(f, encoding="utf-8").read(), f, "exec")' engine/server.py skill/scripts/*.py 2>&1); r=$?
+  [ $r -ne 0 ] && echo "$out" | tail -4; result $r
+else
+  echo "  skipped (no /usr/bin/python3)"
+fi
+
 step "Shell: syntax of build and skill scripts"
 r=0; for f in mac/build.sh skill/scripts/*.sh dev/check.sh; do bash -n "$f" || r=1; done; result $r
 

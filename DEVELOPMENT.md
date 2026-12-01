@@ -32,6 +32,7 @@ The build produces a universal app at `mac/build/Laurea.app` and a DMG in `dist/
 | `skill/SKILL.md` | Examiner workflow: three independent readings, the chair, report content and writing style |
 | `skill/references/` | Marking rubric and default grading scale, field checklists and house preferences |
 | `skill/templates/` | Report template (owned by the app: the editor, checker and Word export depend on its sections) |
+| `skill/workflows/` | Workflows for corrections checks and supervision feedback (their layouts are in `skill/templates/`) |
 | `skill/paper/` | Paper review workflow (`SKILL.md`), its rubric, the review template, and `venues.json`, the venue database |
 | `skill/scripts/` | PDF extraction and rendering, integrity, report and review checks, Word generation and benchmarking |
 | `dev/` | Offline checks (`check.sh`, `engine_checks.py`) and the sample report fixture |
