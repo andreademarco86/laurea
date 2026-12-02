@@ -36,7 +36,19 @@ enum Snapshot {
             await model.select(.skill); await shot("8-skill")
             model.calibration.mode = "agreement"
             await model.select(.calibration); await shot("10-agreement")
+            model.calibration.agreementKind = "dissertations"; await model.calibration.load(); await shot("10-agreement-dissertations")
+            model.calibration.agreementKind = "papers"
             model.calibration.mode = "learned"
+            await model.calibration.load(); await shot("11-calibration")
+            // The charts again in a narrow window, where long labels and values are most likely to collide.
+            if let w = NSApp.windows.first(where: { $0.isVisible && $0.title != "" }) {
+                let frame = w.frame
+                w.setFrame(NSRect(x: frame.minX, y: frame.minY, width: 900, height: frame.height), display: true)
+                await shot("11-calibration-narrow")
+                model.calibration.mode = "agreement"; await model.calibration.load(); await shot("10-agreement-narrow")
+                model.calibration.mode = "learned"
+                w.setFrame(frame, display: true)
+            }
             // The left column on its own (a window capture can't draw the sidebar's translucent background).
             let side = NSHostingView(rootView: LibrarySidebar().environment(model).frame(width: 230, height: 420)
                 .background(Color(nsColor: .windowBackgroundColor)))

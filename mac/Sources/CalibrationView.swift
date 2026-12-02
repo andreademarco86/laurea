@@ -47,21 +47,7 @@ struct CalibrationView: View {
 
             Section {
                 if let cal, cal.n > 0 {
-                    Chart {
-                        ForEach(CRITERIA, id: \.key) { s in
-                            let v = cal.offsets[s.key] ?? 0
-                            BarMark(x: .value("Offset", v), y: .value("Criterion", "(\(s.key)) \(s.name)"))
-                                .foregroundStyle(v >= 0 ? Color.green.gradient : Color.red.gradient)
-                                .annotation(position: v >= 0 ? .trailing : .leading) {
-                                    Text(Fmt.signed(v, digits: 1)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                                }
-                        }
-                        RuleMark(x: .value("Zero", 0)).foregroundStyle(.secondary)
-                    }
-                    .chartXScale(domain: -max(3, maxAbs(cal)) ... max(3, maxAbs(cal)))
-                    .chartXAxisLabel("Marks added to the evidence-based mark")
-                    .frame(height: 220)
-                    .padding(.vertical, 6)
+                    OffsetRows(offsets: cal.offsets, scale: max(3, maxAbs(cal)).rounded(.up))
                     LabeledContent("Total offset", value: "\(Fmt.signed(cal.total, digits: 1)) / \(cal.dissertation_max ?? 90)")
                     if let support = cal.support {
                         DisclosureGroup("Evidence for learned offsets") {
@@ -81,6 +67,7 @@ struct CalibrationView: View {
                     } description: {
                         Text("Save your marked reports to build a calibration history. An offset needs consistent adjustments across at least three examinations.")
                     }
+                    .frame(maxWidth: .infinity)
                 }
             } header: {
                 Text("Learned Offsets")
@@ -93,15 +80,26 @@ struct CalibrationView: View {
 
             if let cal, !cal.entries.isEmpty {
                 Section("Your Adjustments") {
-                    Chart(cal.entries) { e in
-                        BarMark(x: .value("Examination", e.label ?? e.exam_id), y: .value("Adjustment", e.delta))
-                            .foregroundStyle(e.delta >= 0 ? Color.green.gradient : Color.red.gradient)
-                            .opacity(e.include == false ? 0.3 : 1)
+                    // One bar per examination, keyed by id so two with the same title never merge; thin bars
+                    // when there are many, and never wider than a bar should be when there are few.
+                    let barWidth = min(22, max(3, 360 / Double(cal.entries.count)))
+                    let top = max(1, cal.entries.map { abs($0.delta) }.max() ?? 1)
+                    let hasNegative = cal.entries.contains { $0.delta < 0 }
+                    Chart {
+                        ForEach(cal.entries) { e in
+                            BarMark(x: .value("Examination", e.exam_id), y: .value("Adjustment", e.delta), width: .fixed(barWidth))
+                                .foregroundStyle(e.delta >= 0 ? Color.green.gradient : Color.red.gradient)
+                                .opacity(e.include == false ? 0.3 : 1)
+                        }
+                        RuleMark(y: .value("Zero", 0)).foregroundStyle(.secondary).lineStyle(StrokeStyle(lineWidth: 1))
                     }
                     .chartXAxis(.hidden)
-                    .chartYAxisLabel("Your total − proposed")
-                    .frame(height: 140)
-                    .padding(.vertical, 6)
+                    .chartYScale(domain: (hasNegative ? -top * 1.15 : 0) ... top * 1.15)
+                    .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: hasNegative ? 5 : 3)) }
+                    .frame(height: 150)
+                    .padding(.top, 8)
+                    Text("Your total minus the proposed total, oldest first. Faded bars are not used for learning.")
+                        .font(.caption).foregroundStyle(.secondary)
 
                     ForEach(cal.entries) { e in
                         HStack(alignment: .firstTextBaseline) {
@@ -146,6 +144,67 @@ struct CalibrationView: View {
     func maxAbs(_ c: CalibrationInfo) -> Double { c.offsets.values.map(abs).max() ?? 0 }
 }
 
+/// The learned offset for each criterion, one row each: the name in its own column, a bar either side of zero, and
+/// the value in its own column, so names, bars and numbers never overlap however narrow the window.
+struct OffsetRows: View {
+    let offsets: [String: Double]
+    /// Marks at either end of the bar track.
+    let scale: Double
+    private static let nameWidth: CGFloat = 230
+    private static let valueWidth: CGFloat = 44
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(CRITERIA, id: \.key) { c in
+                let v = offsets[c.key] ?? 0
+                HStack(spacing: 12) {
+                    Text("(\(c.key)) \(c.name)")
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: Self.nameWidth, alignment: .leading)
+                    GeometryReader { geo in
+                        let half = geo.size.width / 2
+                        let length = half * CGFloat(min(abs(v), scale) / scale)
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.secondary.opacity(0.12)).frame(height: 4)
+                            if v != 0 {
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(v > 0 ? Color.green.gradient : Color.red.gradient)
+                                    .frame(width: max(2, length), height: 12)
+                                    .offset(x: v > 0 ? half : half - length)
+                            }
+                            Rectangle().fill(Color.secondary).frame(width: 1, height: 18).offset(x: half)
+                        }
+                        .frame(height: geo.size.height)
+                    }
+                    .frame(height: 18)
+                    Text(v == 0 ? "0" : Fmt.signed(v, digits: 1))
+                        .font(.callout).monospacedDigit()
+                        .foregroundStyle(v > 0 ? Color.green : v < 0 ? Color.red : Color.secondary)
+                        .frame(width: Self.valueWidth, alignment: .trailing)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("(\(c.key)) \(c.name): \(v == 0 ? "no offset" : Fmt.signed(v, digits: 1) + " marks")")
+            }
+            // The scale under the bars, lined up with the bar column.
+            HStack(spacing: 12) {
+                Text("Marks added to the evidence-based mark").frame(width: Self.nameWidth, alignment: .leading)
+                HStack {
+                    Text("−\(Fmt.mark(scale))")
+                    Spacer()
+                    Text("0")
+                    Spacer()
+                    Text("+\(Fmt.mark(scale))")
+                }
+                .monospacedDigit()
+                Color.clear.frame(width: Self.valueWidth, height: 1)
+            }
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 6)
+    }
+}
+
 /// One learned tendency for all paper reviews: the share of a venue's scale by which the reviewer moves the proposed
 /// recommendation.
 struct PaperCalibrationSections: View {
@@ -170,6 +229,7 @@ struct PaperCalibrationSections: View {
                 } description: {
                     Text("Save your paper reviews to build a calibration history. A tendency needs at least three reviews in which you moved the recommendation the same way.")
                 }
+                .frame(maxWidth: .infinity)
             }
         } header: {
             Text("Learned Tendency")
@@ -258,6 +318,7 @@ struct AgreementView: View {
                 } description: {
                     Text("Finish a few (edit or export them) and this page shows how your final versions compare with Laurea's drafts. About ten make a pattern.")
                 }
+                .frame(maxWidth: .infinity)
             }
         }
         .formStyle(.grouped)
@@ -314,7 +375,8 @@ private struct PointsSection: View {
             ForEach(sections) { s in
                 let values = [s.kept, s.reworded, s.moved ?? 0, s.deleted]
                 HStack(spacing: 12) {
-                    Text(s.name).frame(width: 150, alignment: .leading)
+                    Text(s.name).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        .frame(width: 170, alignment: .leading)
                     GeometryReader { geo in
                         HStack(spacing: 1) {
                             ForEach(Array(values.enumerated()), id: \.offset) { i, v in
@@ -329,8 +391,8 @@ private struct PointsSection: View {
                     }
                     .frame(height: 12)
                     Text(s.added > 0 ? "\(s.original) · +\(s.added) added" : "\(s.original)")
-                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                        .frame(width: 96, alignment: .trailing)
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
+                        .frame(width: 120, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(s.name): \(s.kept) kept, \(s.reworded) reworded, \(s.moved ?? 0) moved, \(s.deleted) deleted, \(s.added) added")
