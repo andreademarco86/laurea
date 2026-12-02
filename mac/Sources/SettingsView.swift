@@ -288,6 +288,13 @@ struct EngineSection: View {
                 }
                 Link("\(active.label) data controls", destination: active.dataControlsURL)
             }
+            let others = Engine.allCases.filter { $0 != active && model.engine.status?.providers[$0.rawValue]?.signed_in == true }
+            Toggle(isOn: model.secondOpinion) {
+                Text("Second opinion from another engine")
+                Text(others.isEmpty
+                     ? "When you are also signed in to another engine, it independently checks the points the panel disagreed on."
+                     : "\(others.map(\.label).joined(separator: " or ")) independently checks the points the panel disagreed on, using that subscription.")
+            }
         } header: {
             Text("Examination Engine")
         } footer: {

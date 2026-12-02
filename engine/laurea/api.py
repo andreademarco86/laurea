@@ -249,6 +249,8 @@ class Handler(BaseHTTPRequestHandler):
             for k in ("provider", "model", "effort", "claude_path", "codex_path"):
                 if k in b:
                     s[k] = b[k]
+            if "second_opinion" in b:
+                s["second_opinion"] = bool(b["second_opinion"])
             if s.get("provider") not in PROVIDERS:
                 s["provider"] = "claude"
             write_json(SETTINGS_FILE, s)

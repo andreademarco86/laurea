@@ -25,6 +25,10 @@ Every review answers the same questions, in this order, so that two reviews of t
 
 **Coverage.** A referee reads the whole paper and the review shows it. Before writing, check that the review as a whole (summary, strengths, weaknesses, questions and minor changes together) says something about each main part of the paper (the motivation and introduction, the method or design, the experiments and results, the discussion and conclusions, and the appendix or supplement where the claims rely on it) and about each stated contribution, including what is new about it. A part with nothing to fault earns a strength or a sentence in the summary; a part with small problems earns minor changes.
 
+## Ethics, human participants and data
+
+When the paper involves people or data about people (user studies, annotation by crowd workers, recordings, medical, educational or social data, scraped data, personal data sent to third-party services), check that it reports ethics approval or exemption (the committee and reference), informed consent, how the data were anonymised and protected, fair treatment and pay of annotators, and the licences of the datasets it uses. Many venues require an ethics or broader-impact statement (see `venue.json` and the desk check). A missing approval or consent where one is clearly required, or a real risk of harm or misuse, goes under **Ethical concerns**, stated factually; it is for the editor or area chair to act on, and it moves the recommendation only when the work could not be published without it. Missing ethics reporting that can be added (the approval exists but is not stated) is a moderate or minor change.
+
 ## Deciding the recommendation
 
 Decide the recommendation **before** the scores, from the evidence as a whole, then give the scores that explain it. The recommendation follows from **the most serious problem that survives scrutiny**, not from how many weaknesses were found: a careful reader can list weaknesses in any paper, including excellent published ones.

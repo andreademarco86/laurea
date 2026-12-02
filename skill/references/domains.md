@@ -7,6 +7,7 @@ The common thread is AI/ML and computational work in numerate sciences. In step 
 | Field | Typical degrees | Checklists |
 |---|---|---|
 | AI, machine learning and data science | BSc/MSc/PhD in AI, Machine Learning, Data Science, Intelligent Systems | `ml-cv-checklist.md` |
+| LLM and generative-AI systems | as above, plus any project built on or about large language or generative models: RAG, agents, prompting, fine-tuning, LLM-based tools, LLM-as-judge studies | `llm-genai-checklist.md` + `ml-cv-checklist.md` (+ `computing-checklist.md` for systems built around a model) |
 | Computer vision and imaging | as above, plus Imaging, Visual Computing | `ml-cv-checklist.md` |
 | Computing and ICT | ICT, Computer Science, Software Engineering, Information Systems, Computer Engineering, Cybersecurity | `computing-checklist.md` (+ `ml-cv-checklist.md` when ML is a main component) |
 | Physics and computational physics | Physics, Computational Physics, Applied Physics, Physics with a computational project | `physics-checklist.md` (+ ML checklist when ML is used) |

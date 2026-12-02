@@ -281,6 +281,8 @@ struct GradingScale: Codable, Equatable {
 
 struct SettingsInfo: Codable {
     var examiner_name: String?
+    /// Ask another signed-in engine for a second opinion on disputed points (on unless turned off).
+    var second_opinion: Bool?
     var institution: String?
     var effort: String?
     var model_label: String?
@@ -508,6 +510,8 @@ struct APIReview: Codable {
     var confidential: String
     /// A revised version's answers to the previous review, one per earlier point.
     var previous: [String]?
+    /// The desk check: what to fix before submitting (length, anonymity, required statements).
+    var submission: [String]?
 }
 
 /// One version in a series: a paper's review round, a dissertation's examination or corrections check, or a draft.
@@ -672,6 +676,7 @@ struct ReviewDraft {
     var minor: [TextItem] = []
     var limitations = "", ethics = "", confidential = ""
     var previous: [TextItem] = []
+    var submission: [TextItem] = []
 
     init() {}
 
@@ -687,6 +692,7 @@ struct ReviewDraft {
         minor = (r.changes["minor"] ?? []).map { TextItem(text: $0) }
         limitations = r.limitations; ethics = r.ethics; confidential = r.confidential
         previous = (r.previous ?? []).map { TextItem(text: $0) }
+        submission = (r.submission ?? []).map { TextItem(text: $0) }
     }
 
     var payload: APIReview {
@@ -694,7 +700,8 @@ struct ReviewDraft {
                   scores: scores, strengths: strengths.map(\.text), weaknesses: weaknesses.map(\.text),
                   questions: questions.map(\.text),
                   changes: ["major": major.map(\.text), "moderate": moderate.map(\.text), "minor": minor.map(\.text)],
-                  limitations: limitations, ethics: ethics, confidential: confidential, previous: previous.map(\.text))
+                  limitations: limitations, ethics: ethics, confidential: confidential, previous: previous.map(\.text),
+                  submission: submission.map(\.text))
     }
 }
 

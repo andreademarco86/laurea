@@ -284,6 +284,7 @@ struct ReviewEditor: View {
                 ReviewQuestionsSection(questions: r.questions).equatable()
                 ReviewChangesSection(major: r.major, moderate: r.moderate, minor: r.minor, journal: venue.isJournal).equatable()
                 ReviewNotesSection(limitations: r.limitations, ethics: r.ethics, confidential: r.confidential).equatable()
+                SubmissionCheckSection(items: r.submission).equatable()
                 if let panel = detail?.panel_review {
                     ReviewInternalNotes(panel: panel, venue: venue).equatable()
                 }
@@ -579,6 +580,34 @@ struct ReviewPointsSection: View, Equatable {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+}
+
+/// The desk check: what would get the paper sent back before review (length, anonymity, required statements).
+struct SubmissionCheckSection: View, Equatable {
+    @Environment(AppModel.self) private var model
+    let items: [TextItem]
+
+    static func == (a: Self, b: Self) -> Bool { a.items == b.items }
+
+    var body: some View {
+        Section {
+            BulletList(items: model.reviewBinding(\.submission), prompt: "What to fix before submitting, and where",
+                       addLabel: "Add Item", numbered: true)
+        } header: {
+            HStack {
+                Label("Before You Submit", systemImage: "checklist")
+                Spacer()
+                if items.isEmpty {
+                    Text("Nothing to fix").font(.caption).foregroundStyle(.green)
+                } else {
+                    Text("\(items.count) to fix").font(.caption).foregroundStyle(.orange)
+                }
+            }
+        } footer: {
+            Text("A desk check against the venue's page limit, anonymity rules and required statements, so the paper isn't sent back before review.")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 }

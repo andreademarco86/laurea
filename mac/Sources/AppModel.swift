@@ -499,6 +499,18 @@ final class AppModel {
 
     // MARK: Settings
 
+    /// A second opinion from another signed-in engine on disputed marks and points.
+    var secondOpinion: Binding<Bool> {
+        Binding(get: { [unowned self] in self.settings.second_opinion ?? true },
+                set: { [unowned self] on in
+                    self.settings.second_opinion = on
+                    Task {
+                        do { self.settings = try await self.backend.send("PUT", "/api/settings", ["second_opinion": on]) }
+                        catch { self.errorMessage = error.localizedDescription }
+                    }
+                })
+    }
+
     func loadSettings() async {
         if let s: SettingsInfo = try? await backend.get("/api/settings") { settings = s }
     }

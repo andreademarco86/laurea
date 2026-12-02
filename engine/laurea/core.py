@@ -185,7 +185,8 @@ PROVIDERS = {"claude": "Claude", "openai": "ChatGPT", "gemini": "Gemini"}
 CLAUDE_DEFAULT_MODEL = "opus"
 DEFAULT_EFFORT = "medium"
 ADAPTIVE_EFFORT = "adaptive"
-DEFAULT_SETTINGS = {"provider": "claude", "model": "", "effort": ADAPTIVE_EFFORT, "claude_path": "", "codex_path": "",
+DEFAULT_SETTINGS = {"provider": "claude", "model": "", "effort": ADAPTIVE_EFFORT, "second_opinion": True,
+                    "claude_path": "", "codex_path": "",
                     "gemini_path": ""}
 HISTORY = SKILL / "references" / "calibration-history.json"
 LEVELS = [("bsc", "BSc"), ("msc", "MSc"), ("phd", "PhD")]

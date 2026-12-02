@@ -56,3 +56,7 @@ None.
 ## 9. Confidential comments to the area chair or editor
 
 None.
+
+## 10. Before you submit
+
+1. {{A problem a desk check would catch, from desk.md and the venue's requirements: what it is, where, and what to do, e.g. "The main text runs to about 9.4 pages against a limit of 9: move the ablation details in §5.3 to the appendix." Most serious first: anything that gets a paper rejected without review (length, anonymity, a missing required statement) leads. Write "Nothing found to fix before submission." if there is nothing.}}

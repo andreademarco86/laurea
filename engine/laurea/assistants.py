@@ -317,6 +317,21 @@ def sign_in_to_provider(provider, path):
                                       f"{PROVIDERS[provider]} sign-in did not complete. Try again and finish in your browser."}
 
 
+def second_engine(provider):
+    """(provider, path, model) of another engine the examiner is signed in to, for an independent second opinion on
+    disputed points, or None. Readers with the same model share the same habits, so a different model is the most
+    independent view available. Off when the examiner turns second opinions off in Settings."""
+    if not settings().get("second_opinion", True):
+        return None
+    for other in ("claude", "openai", "gemini"):
+        if other == provider:
+            continue
+        path, _ = provider_binary(other)
+        if path and signed_in_to_plan(other, path):
+            return other, path, (CLAUDE_DEFAULT_MODEL if other == "claude" else None)
+    return None
+
+
 def selected_engine(body):
     provider = settings().get("provider", "claude")
     if body.get("provider") != provider:

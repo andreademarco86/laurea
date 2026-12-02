@@ -26,7 +26,7 @@ CHANGE_TIERS = (("major", "Major"), ("moderate", "Moderate"), ("minor", "Minor")
 PREVIOUS_SECTION = "Response to the previous review"
 REVIEW_SECTIONS = ["Summary", "Scores", "Strengths", "Weaknesses", "Questions for the authors", "Required changes",
                    "Limitations and broader impact", "Ethical concerns",
-                   "Confidential comments to the area chair or editor"]
+                   "Confidential comments to the area chair or editor", "Before you submit"]
 
 
 def load_venues():
@@ -91,6 +91,14 @@ def venue_problems(v):
             problems.append(f"{name}: form fields may only use {', '.join(REVIEW_PARTS)}")
         if "summary" not in used or "weaknesses" not in used:
             problems.append(f"{name}: the form fields must include the summary and the weaknesses")
+    sub = v.get("submission")
+    if sub is not None:  # the desk check's length limit and required statements
+        if not isinstance(sub, dict) or not str(sub.get("limit") or "").strip():
+            problems.append(f"{name}: submission needs a limit description")
+        elif sub.get("pages") is not None and not (type(sub["pages"]) is int and 0 < sub["pages"] < 100):
+            problems.append(f"{name}: submission pages must be a whole number of pages")
+        elif any(not isinstance(r, dict) or not r.get("name") for r in sub.get("required") or []):
+            problems.append(f"{name}: each required statement needs a name")
     policy = v.get("policy")
     if not isinstance(policy, dict) or policy.get("level") not in POLICY_LEVELS or not str(policy.get("text") or "").strip():
         problems.append(f"{name}: policy needs a level ({', '.join(POLICY_LEVELS)}) and text")
@@ -185,6 +193,7 @@ def parse_review(md, venue):
     r["limitations"] = _free_text(_review_section(md, "Limitations and broader impact"))
     r["ethics"] = _free_text(_review_section(md, "Ethical concerns"))
     r["confidential"] = _free_text(_review_section(md, "Confidential comments to the area chair or editor"))
+    r["submission"] = _items(_review_section(md, "Before you submit"), numbered=True)
     return r
 
 
@@ -226,7 +235,8 @@ def write_review(r, venue):
         L += [f"### {title}", "", *items((r.get("changes") or {}).get(key), "None required."), ""]
     L += [f"## {next(numbers)}. Limitations and broader impact", "", para(r.get("limitations")), "",
           f"## {next(numbers)}. Ethical concerns", "", para(r.get("ethics")), "",
-          f"## {next(numbers)}. Confidential comments to the area chair or editor", "", para(r.get("confidential")), ""]
+          f"## {next(numbers)}. Confidential comments to the area chair or editor", "", para(r.get("confidential")), "",
+          f"## {next(numbers)}. Before you submit", "", *items(r.get("submission"), "Nothing found to fix before submission."), ""]
     return "\n".join(L)
 
 

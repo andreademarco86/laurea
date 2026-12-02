@@ -239,7 +239,8 @@ review = {"paper": "Robust Widgets", "venue": "NeurIPS", "recommendation": "4", 
           "questions": ["Does the gain hold across seeds? (W1)"],
           "changes": {"major": ["§5.1: single seed → Report mean and standard deviation over five seeds. (W1)"], "moderate": [],
                       "minor": ["p. 3: typo in Eq. 2 → Fix it."]},
-          "limitations": "", "ethics": "", "confidential": "The PDF contains hidden text on p. 2."}
+          "limitations": "", "ethics": "", "confidential": "The PDF contains hidden text on p. 2.",
+          "submission": ["The main text runs to about 9.4 pages against a limit of 9: move the proof in §4.2 to the appendix."]}
 md = sv.write_review(review, neurips)
 check("a review survives a write/parse round trip", sv.parse_review(md, neurips) == {**review, "previous": []})
 check("an empty tier is written as 'None required.'", "### Moderate\n\nNone required." in md)
@@ -250,7 +251,11 @@ revised = {**review, "previous": ["(R1 W1) Addressed: seeds are now reported (§
 rmd = sv.write_review(revised, neurips)
 check("a revised version's review answers the previous review after the summary, with sections renumbered",
       "## 2. Response to the previous review" in rmd and "## 3. Scores" in rmd and "## 10. Confidential" in rmd
-      and sv.parse_review(rmd, neurips) == revised)
+      and "## 11. Before you submit" in rmd and sv.parse_review(rmd, neurips) == revised)
+empty_desk = sv.write_review({**review, "submission": []}, neurips)
+check("a review with nothing to fix before submission says so, and reads back as an empty list",
+      "## 10. Before you submit\n\nNothing found to fix before submission." in empty_desk
+      and sv.parse_review(empty_desk, neurips)["submission"] == [])
 base = sv.EXAMS / "20261128-090000-Widgets"
 base.mkdir(parents=True)
 sv.write_json(base / "status.json", {"state": "done", "pdf": "Widgets.pdf", "kind": "review", "venue": "neurips"})
@@ -640,6 +645,107 @@ check("two rounds of light searches: chosen, checked, then followed up from what
       searched == [["spiking neural network dedispersion"], ["Heimdall GPU transient search"]]
       and all(sel[1] == "low" for sel, _ in plans) and "found" in plans[1][1] and not (rw / "related.json").exists(),
       str(searched))
+
+# ---- desk check: length against the venue's limit, anonymity signals, required statements
+import desk_check  # noqa: E402
+dk = Path(tmp) / "desk"
+dk.mkdir()
+body = "".join(f"===== [PDF p.{i} | printed p.{i}] =====\nText of page {i}.\n" for i in range(1, 10))
+(dk / "pages.txt").write_text(
+    "===== [PDF p.1 | printed p.1] =====\nRobust Widgets\nJane Doe\nUniversity of Somewhere\njane@uni.edu\n"
+    "In our previous work we showed this.\n" + body.split("\n", 2)[2]
+    + "===== [PDF p.10 | printed p.10] =====\nmore text\nmore text\nmore text\nReferences\n[1] A. B. 2020.\n"
+    "Acknowledgements\nCode: https://github.com/janedoe/widgets\n", encoding="utf-8")
+venue_file = dk / "venue.json"
+venue_file.write_text(json.dumps(sv.venue_by_id("neurips")))
+sys.argv = ["desk_check.py", str(dk), "--venue", str(venue_file)]
+desk_check.main()
+desk = (dk / "desk.md").read_text()
+check("the desk check counts the pages before the references against the venue's limit",
+      "start on PDF page 10" in desk and "over the limit" in desk and "Limit: 9 content pages" in desk, desk[:600])
+check("the desk check finds signs of the authors' identity at a double-anonymous venue",
+      "Email addresses on the first page: 1" in desk and "University" in desk and "our previous work" in desk
+      and "Acknowledgements" in desk and "github.com/janedoe" in desk, desk)
+check("the desk check reports a missing required statement", "NeurIPS Paper Checklist: NOT FOUND" in desk, desk)
+venue_file.write_text(json.dumps(sv.venue_by_id("mnras")))
+desk_check.main()
+journal_desk = (dk / "desk.md").read_text()
+check("at a single-anonymous journal the desk check skips anonymity and asks for a data availability statement",
+      "may be named" in journal_desk and "Data availability statement: not found" in journal_desk
+      and "no page limit" in journal_desk, journal_desk)
+check("conference venues carry their verified page limits and required statements",
+      sv.venue_by_id("neurips")["submission"]["pages"] == 9 and sv.venue_by_id("arr")["submission"]["required"][0]["name"]
+      == "Limitations section" and not any(sv.venue_problems(v) for v in sv.load_venues()))
+
+# ---- the abstracts of the cited works, for checking citation support
+import cited_abstracts as ca  # noqa: E402
+ab = Path(tmp) / "abstracts"
+ab.mkdir()
+(ab / "refcheck.json").write_text(json.dumps([
+    {"id": "3", "status": "verified", "record": {"title": "Real-time dedispersion on FPGAs", "year": 2021,
+                                                  "url": "https://doi.org/10.1/fpga"}},
+    {"id": "4", "status": "not found", "record": {"title": "Missing"}},
+    {"id": "5", "status": "retracted", "record": {"title": "A retracted study", "year": 2019, "url": "https://openalex.org/W1"}}]))
+asked = []
+real_ca = ca.fetch
+ca.fetch = lambda url, timeout=20: asked.append(url) or json.dumps(
+    {"display_name": "x", "abstract_inverted_index": {"We": [0], "dedisperse": [1], "offline.": [2]}})
+sys.argv = ["cited_abstracts.py", str(ab)]
+ca.main()
+ca.fetch = real_ca
+abstracts = (ab / "cited-abstracts.md").read_text()
+check("cited works' abstracts are fetched by DOI or OpenAlex id, only for references the check verified",
+      len(asked) == 2 and "doi:10.1/fpga" in asked[0] and "W1" in asked[1]
+      and "[3] Real-time dedispersion on FPGAs (2021)\n    Abstract: We dedisperse offline." in abstracts
+      and "[5] A retracted study (2019) - RETRACTED" in abstracts and "Missing" not in abstracts, abstracts[:500])
+
+# ---- linked code and data: looked at on this Mac only when the document links a repository
+probed = []
+class FakeProbe:
+    def __init__(self, cmd, **kw):
+        probed.append(cmd)
+    def __enter__(self):
+        return self
+    def __exit__(self, *a):
+        return False
+    def wait(self, timeout=None):
+        return 0
+real_popen = sv.references.subprocess.Popen
+sv.references.subprocess.Popen = FakeProbe
+rp_work = Path(tmp) / "repos"
+rp_work.mkdir()
+(rp_work / "pages.txt").write_text("No links here.", encoding="utf-8")
+sv.check_repositories(rd_exam, rp_work, lambda p: None)
+(rp_work / "pages.txt").write_text("Code at https://github.com/someone/widgets.", encoding="utf-8")
+sv.check_repositories(rd_exam, rp_work, lambda p: None)
+sv.references.subprocess.Popen = real_popen
+check("the repository check runs only when the document links one, and runs the probe on this Mac",
+      len(probed) == 1 and probed[0][1].endswith("repo_probe.py") and "--max" in probed[0], str(probed))
+
+# ---- a second opinion from another engine, when one is signed in and second opinions are on
+real_bin, real_signed = sv.assistants.provider_binary, sv.assistants.signed_in_to_plan
+sv.assistants.provider_binary = lambda p: ("/bin/" + p, "1")
+sv.assistants.signed_in_to_plan = lambda p, path: p == "openai"
+picked = sv.second_engine("claude")
+none_other = sv.second_engine("openai")
+sv.write_json(sv.SETTINGS_FILE, {**sv.read_json(sv.SETTINGS_FILE, {}), "second_opinion": False})
+switched_off = sv.second_engine("claude")
+sv.write_json(sv.SETTINGS_FILE, {**sv.read_json(sv.SETTINGS_FILE, {}), "second_opinion": True})
+sv.assistants.provider_binary, sv.assistants.signed_in_to_plan = real_bin, real_signed
+check("a second opinion comes from another signed-in engine, never the same one, and can be switched off",
+      picked == ("openai", "/bin/openai", None) and none_other is None and switched_off is None, str((picked, none_other)))
+
+# ---- the skills: LLM checklist, ethics, MSc novelty and coverage
+domains = (Path(sv.BUNDLED) / "references" / "domains.md").read_text()
+diss = (Path(sv.BUNDLED) / "SKILL.md").read_text()
+check("the LLM and generative-AI checklist is a primary field", "llm-genai-checklist.md" in domains
+      and (Path(sv.BUNDLED) / "references" / "llm-genai-checklist.md").is_file())
+check("ethics for human participants is checked in examinations, paper reviews and supervision",
+      "## Human participants, personal data and ethics" in (Path(sv.BUNDLED) / "references" / "marking-rubric.md").read_text()
+      and "## Ethics, human participants and data" in (Path(sv.BUNDLED) / "paper" / "references" / "review-rubric.md").read_text()
+      and "ethics approval" in (Path(sv.BUNDLED) / "workflows" / "supervision.md").read_text())
+check("the dissertation workflow expects some novelty at MSc and checks coverage",
+      "Not novelty." not in diss and "new to its context" in diss and "**coverage** list" in diss)
 
 # ---- coursework: grouping, reading and coding submissions, marks and the Excel export (no engine runs)
 cohort = Path(tmp) / "cohort"

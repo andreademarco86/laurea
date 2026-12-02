@@ -43,6 +43,56 @@ def check_references(d, work, register):
     line = (out or "").strip().splitlines()[-1:] or [""]
     append_progress(d, {"kind": "info", "text": line[0].replace(" - see refcheck.md", "").capitalize()
                         or "The reference check did not finish; the references are judged from the document"})
+    if (work / "refcheck.json").is_file() and status(d).get("state") != "cancelled":
+        cited_abstracts(d, work, register)
+
+
+ABSTRACT_BUDGET = 120  # seconds
+
+
+def cited_abstracts(d, work, register):
+    """The abstracts of the verified cited works, from OpenAlex, so readers can check that each key citation supports
+    what the document cites it for. Writes cited-abstracts.md. Only the cited works' identifiers and titles are sent."""
+    append_progress(d, {"kind": "info", "text": "Reading the abstracts of the cited works"})
+    try:
+        with subprocess.Popen([PYTHON, str(BUNDLED / "scripts" / "cited_abstracts.py"), str(work),
+                               "--budget", str(ABSTRACT_BUDGET)], env=ENV, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as proc:
+            register(proc)
+            out, _ = proc.communicate(timeout=ABSTRACT_BUDGET + 60)
+    except (subprocess.SubprocessError, OSError):
+        return
+    line = ((out or "").strip().splitlines() or [""])[-1]
+    if line:
+        append_progress(d, {"kind": "info", "text": line.replace(" - see cited-abstracts.md", "")})
+
+
+# ---------------------------------------------------------------- linked code and data
+REPO_LINK = re.compile(r"https?://(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|huggingface\.co|zenodo\.org|osf\.io)/", re.I)
+
+
+def check_repositories(d, work, register):
+    """If the document links its code or data, look at them on this Mac before the panel starts: each git repository
+    is cloned shallowly (one commit, no file over 2 MB) into the work folder and described in repo.md (README, how to
+    reproduce, licence, dependencies, tests, seeds, data, size and last commit). Nothing is ever run. Only the public
+    links printed in the document are used."""
+    work = Path(work)
+    try:
+        text = (work / "pages.txt").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    if not REPO_LINK.search(re.sub(r"-\n", "", text)):
+        return
+    append_progress(d, {"kind": "info", "text": "Looking at the code and data the document links to"})
+    try:
+        with subprocess.Popen([PYTHON, str(BUNDLED / "scripts" / "repo_probe.py"), str(work), "--max", "3"], env=ENV,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+            register(proc)
+            proc.wait(timeout=600)
+    except (subprocess.SubprocessError, OSError):
+        return
+    if not (work / "repo.md").is_file():
+        append_progress(d, {"kind": "info", "text": "The linked repositories could not be read"})
 
 
 # ---------------------------------------------------------------- related work, for judging novelty

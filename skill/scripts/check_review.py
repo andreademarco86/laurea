@@ -22,7 +22,8 @@ LOCATION = re.compile(r"§\s?\d|(?<![A-Za-z])pp?\.\s?\d|\b(?:Table|Tab\.|Fig(?:u
 PREVIOUS = "Response to the previous review"
 STATUS = re.compile(r"^(?:\(R\d+ ?[WQ]?\d*[^)]*\)\s*)?\**(Addressed|Partly addressed|Not addressed)\b", re.I)
 SECTIONS = ["Summary", "Scores", "Strengths", "Weaknesses", "Questions for the authors", "Required changes",
-            "Limitations and broader impact", "Ethical concerns", "Confidential comments to the area chair or editor"]
+            "Limitations and broader impact", "Ethical concerns", "Confidential comments to the area chair or editor",
+            "Before you submit"]
 
 
 def section(text, title):

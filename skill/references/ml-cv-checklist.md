@@ -18,7 +18,7 @@ Use against the method and results chapters. Not every item applies; skip what i
 - Augmentation described and appropriate (no label-breaking augmentations, e.g. horizontal flips for left/right-sensitive tasks or text).
 - Training details: epochs, batch size, optimiser, LR schedule, hardware, training time; convergence shown (curves) and over/under-fitting discussed.
 - Input resolution and its effect on small objects (detection/segmentation).
-- For LLM/VLM/foundation-model projects: prompt design documented, contamination risk of benchmarks, API/model versions pinned, evaluation not done by the same model without validation.
+- For LLM/VLM/foundation-model projects: prompt design documented, contamination risk of benchmarks, API/model versions pinned, evaluation not done by the same model without validation. Apply `llm-genai-checklist.md` in full to any project built on or about such models.
 
 ## Evaluation
 - Metric suits task: classification (accuracy is misleading under imbalance -> per-class P/R/F1, balanced accuracy, AUROC/AUPRC); detection (mAP@0.5 and @0.5:0.95, per-class AP, IoU thresholds stated); segmentation (mIoU, Dice, boundary metrics); tracking (MOTA, IDF1, HOTA); generation (FID/KID with sample counts, plus human or task-based evaluation); regression (MAE/RMSE with units); retrieval (Recall@K, mAP).

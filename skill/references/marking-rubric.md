@@ -89,6 +89,18 @@ Judge the signal processing, the linguistics and the ML together. Typical weakne
 
 For a related field listed in `domains.md`, read the criteria the same way: (c) is the field's method or design, (d) its validation and evaluation. Apply the field-specific checks there, and do not penalise the absence of methods the field does not use.
 
+## Human participants, personal data and ethics
+
+Check this whenever the work involves people or data about people: user studies, questionnaires, interviews, usability or listening tests, recordings of speech or video, medical, educational or social data, scraped or crowd-sourced data, or personal data sent to third-party services (including LLM APIs).
+
+- **Approval**: ethics approval, or a documented exemption, from the institution's research ethics committee, obtained before the data were collected. Look for the approval reference, the committee, or the forms in an appendix.
+- **Consent**: participants informed and consenting (information sheet and consent form), with extra care for minors, patients, students of the researcher and other vulnerable groups.
+- **Data protection**: what personal data were collected, how they were anonymised or pseudonymised, stored, kept and deleted, under the applicable law (in the EU, the GDPR), and whether personal data went to third-party services without the agreements and consent they need.
+- **Third-party data**: licences and terms of use of datasets, and of any scraping.
+- **Reporting**: participants and recruitment described, so the reader can judge who the results apply to.
+
+Weigh it in (c), where the study is designed and run, and note in (e) any limitation it causes. A missing approval where one was clearly required, or personal data handled carelessly, is serious: state it factually as a weakness, mark the work on its merits, and lead the final message to the examiner with it, since it may be a matter for the institution's procedures. Never accuse in the report.
+
 ## Calibration rules (apply every time)
 
 1. **Start, then move.** Start each criterion at the scale's usual starting grade and move only for evidence in the log. Write down which evidence moved it.

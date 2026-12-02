@@ -1,7 +1,7 @@
 {
   "version": 1,
   "checked": "2026-12-01",
-  "about": "Laurea's venue database. Each venue's reviewer form, recommendation scale and reviewer policy, taken from the venue's own guidelines where they are public. 'form' is 'published' when the scale and fields come from the venue's own pages, 'partial' when the venue does not publish its form and the scale follows its recent practice, and 'generic' for the general-purpose entries. Recommendation, score and confidence options are listed best first. Each option's tone (accept, borderline, revise or reject) drives the editor's colours. Form fields map the review's sections (summary, strengths, weaknesses, questions, changes_major, changes_moderate, changes_minor, limitations, ethics) onto the venue's own form, for copying into the submission system. Add venues here in future releases; ids never change.",
+  "about": "Laurea's venue database. Each venue's reviewer form, recommendation scale and reviewer policy, taken from the venue's own guidelines where they are public. 'form' is 'published' when the scale and fields come from the venue's own pages, 'partial' when the venue does not publish its form and the scale follows its recent practice, and 'generic' for the general-purpose entries. Recommendation, score and confidence options are listed best first. Each option's tone (accept, borderline, revise or reject) drives the editor's colours. 'submission' (where given) holds the venue's page limit and required statements for the desk check, checked against the venue's current call. Form fields map the review's sections (summary, strengths, weaknesses, questions, changes_major, changes_moderate, changes_minor, limitations, ethics) onto the venue's own form, for copying into the submission system. Add venues here in future releases; ids never change.",
   "venues": [
     {
       "id": "neurips",
@@ -12,6 +12,7 @@
       "form": "published",
       "form_year": 2026,
       "anonymity": "double",
+      "submission": {"pages": 9, "limit": "9 content pages, including figures; acknowledgements, references, the paper checklist and appendices do not count. Papers over the limit are not reviewed.", "required": [{"name": "NeurIPS Paper Checklist", "match": "Paper Checklist", "why": "Required, after the references; it does not count toward the limit."}], "source": "https://neurips.cc/Conferences/2026/CallForPapers", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall",
         "options": [
@@ -61,6 +62,7 @@
       "form": "published",
       "form_year": 2026,
       "anonymity": "double",
+      "submission": {"pages": 8, "limit": "8 pages for the main paper; references, the impact statement and appendices do not count. Exceeding the limit is grounds for desk rejection.", "required": [{"name": "Impact Statement", "match": "Impact Statement", "why": "Expected at the end of the paper; it does not count toward the limit."}], "source": "https://icml.cc/Conferences/2026/CallForPapers", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall Recommendation",
         "options": [
@@ -110,6 +112,7 @@
       "form": "partial",
       "form_year": 2027,
       "anonymity": "double",
+      "submission": {"pages": 9, "limit": "9 pages of main text at submission (10 during discussion and for the camera-ready); references, the ethics and reproducibility statements and the appendix do not count. Over-length papers are desk rejected.", "source": "https://iclr.cc/Conferences/2026/AuthorGuide", "checked": "2026-12"},
       "recommendation": {
         "name": "Rating",
         "options": [
@@ -158,6 +161,7 @@
       "form": "published",
       "form_year": 2026,
       "anonymity": "double",
+      "submission": {"pages": 8, "limit": "Long papers: 8 pages of content; short papers: 4. A Limitations section after the conclusion is required and does not count, nor do references or an optional ethics section. Over-length papers, or papers without a Limitations section, are desk rejected.", "required": [{"name": "Limitations section", "match": "^\\s*(?:\\d+\\.?\\s*)?Limitations\\s*$", "why": "Required; papers without one are desk rejected."}], "source": "https://aclrollingreview.org/cfp", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall Assessment",
         "options": [
@@ -233,6 +237,7 @@
       "form": "partial",
       "form_year": 2027,
       "anonymity": "double",
+      "submission": {"pages": 8, "limit": "8 pages including figures and tables, in the CVPR template; extra pages may contain only references. Over-length or non-anonymous papers are not reviewed.", "source": "https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines", "checked": "2026-12"},
       "recommendation": {
         "name": "Final Rating",
         "options": [
@@ -267,6 +272,7 @@
       "form": "partial",
       "form_year": 2026,
       "anonymity": "double",
+      "submission": {"limit": "ECCV: 14 pages including figures and tables, in Springer LNCS style, plus pages of references only. ICCV: check the current call (8 pages excluding references in recent years).", "source": "https://eccv.ecva.net/Conferences/2026/SubmissionPolicies", "checked": "2026-12"},
       "recommendation": {
         "name": "Final Rating",
         "options": [
@@ -301,6 +307,7 @@
       "form": "partial",
       "form_year": 2027,
       "anonymity": "double",
+      "submission": {"pages": 7, "limit": "7 pages of technical content; extra pages only for references and the reproducibility checklist, which does not count toward the limit.", "required": [{"name": "Reproducibility checklist", "match": "Reproducibility Checklist", "why": "Required at the end of the main submission."}], "source": "https://aaai.org/conference/aaai/aaai-26/submission-instructions/", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall evaluation",
         "options": [
@@ -386,6 +393,7 @@
       "form": "partial",
       "form_year": 2026,
       "anonymity": "double",
+      "submission": {"pages": 4, "limit": "4 pages of content including figures; the following pages may hold only acknowledgements, any disclosure of generative-AI use, and references (see the current paper kit).", "source": "https://www.overleaf.com/latex/templates/interspeech-paper-kit/svqkgcpdbxfg", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall recommendation",
         "options": [
@@ -427,6 +435,7 @@
       "form": "partial",
       "form_year": 2026,
       "anonymity": "single",
+      "submission": {"pages": 4, "limit": "4 pages of technical content including figures, with an optional fifth page of references only.", "source": "https://2026.ieeeicassp.org/?p=4445", "checked": "2026-12"},
       "recommendation": {
         "name": "Overall evaluation",
         "options": [
