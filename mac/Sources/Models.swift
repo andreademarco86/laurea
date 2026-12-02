@@ -930,3 +930,68 @@ struct CourseworkDetail: Codable {
     var markTotal: Double { sections.reduce(0) { $0 + $1.max } }
     var unmarked: Int { students.filter { $0.state != "done" }.count }
 }
+
+// MARK: - Agreement: the examiner's finished work against Laurea's drafts
+
+struct AgreementInfo: Codable {
+    let kind: String
+    let items: Int
+    let exported: Int
+    let verdict: AgreementVerdict
+    let sections: [AgreementSection]
+    let topics: [AgreementTopic]
+    let moves: [AgreementMove]
+    let versions: [AgreementVersion]
+    let recent: [AgreementItem]
+}
+
+struct AgreementVerdict: Codable {
+    let n: Int
+    let mean_shift: Double?
+    let mean_abs: Double?
+    let changed: Int
+    let by_criterion: [String: Double?]?
+}
+
+struct AgreementSection: Codable, Identifiable {
+    var id: String { name }
+    let name: String
+    let original: Int
+    let kept: Int
+    let reworded: Int
+    let deleted: Int
+    /// Required changes moved to another tier (paper reviews).
+    let moved: Int?
+    let added: Int
+}
+
+struct AgreementTopic: Codable, Identifiable {
+    var id: String { topic }
+    let topic: String
+    let original: Int
+    let deleted: Int
+}
+
+struct AgreementMove: Codable, Identifiable {
+    var id: String { move }
+    let move: String
+    let count: Int
+}
+
+struct AgreementVersion: Codable, Identifiable {
+    var id: String { version }
+    let version: String
+    let items: Int
+    let first: String
+    let mean_shift: Double?
+    let deleted_share: Double?
+}
+
+struct AgreementItem: Codable, Identifiable {
+    let id: String
+    let title: String
+    let date: String
+    let verdict: String
+    let deleted: Int
+    let added: Int
+}

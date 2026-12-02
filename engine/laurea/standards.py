@@ -38,7 +38,8 @@ When they ask for a change, make the smallest careful edit that achieves it, in 
   scores, confidence and required changes are decided for papers;
   references/ml-cv-checklist.md and references/astro-ml-checklist.md: technical checks;
   references/computing-checklist.md, references/speech-language-checklist.md, references/instrumentation-checklist.md and
-  references/llm-genai-checklist.md: further technical checks;
+  references/llm-genai-checklist.md: further technical checks; references/statistics-checklist.md: statistics and
+  uncertainty, for every field;
   references/domains.md: which fields are covered and which checklists apply (add new fields here, following its template);
   references/external-research.md: literature search, reference checks and originality screening;
   references/house-preferences.md: the examiner's own standing rules (most "always/never" requests belong here). It has a
@@ -307,6 +308,13 @@ def house_rules(text, scope):
             out.append(line)
     rules = [l for l in out if l.lstrip().startswith(("-", "*")) or re.match(r"^\s*\d+\.", l)]
     return "\n".join(rules)
+
+
+def standards_fingerprint():
+    """A short fingerprint of the standards in use (the app's own, or as taught), recorded with each run, so that
+    agreement can be compared from one version of the standards to the next."""
+    files = standard_files(current_standards())
+    return hashlib.sha1(json.dumps(files, sort_keys=True).encode("utf-8")).hexdigest()[:8]
 
 
 def bundle_stamp(source):

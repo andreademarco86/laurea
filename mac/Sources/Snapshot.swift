@@ -34,6 +34,9 @@ enum Snapshot {
             }
             model.showNewItem = false
             await model.select(.skill); await shot("8-skill")
+            model.calibration.mode = "agreement"
+            await model.select(.calibration); await shot("10-agreement")
+            model.calibration.mode = "learned"
             // The left column on its own (a window capture can't draw the sidebar's translucent background).
             let side = NSHostingView(rootView: LibrarySidebar().environment(model).frame(width: 230, height: 420)
                 .background(Color(nsColor: .windowBackgroundColor)))

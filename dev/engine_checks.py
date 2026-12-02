@@ -747,6 +747,72 @@ check("ethics for human participants is checked in examinations, paper reviews a
 check("the dissertation workflow expects some novelty at MSc and checks coverage",
       "Not novelty." not in diss and "new to its context" in diss and "**coverage** list" in diss)
 
+# ---- arithmetic in the text, statistics, key equations and the reading plan
+import arith_check  # noqa: E402
+def kinds(sentence):
+    return [k for k, _ in arith_check.check_sentence(sentence)]
+check("stated changes and shares are recomputed, allowing for rounding",
+      kinds("accuracy rises from 0.80 to 0.92, a 15% improvement") == ["ok"]
+      and kinds("accuracy rises from 0.80 to 0.92, a 12% improvement") == ["mismatch"]
+      and kinds("latency falls from 120 ms to 40 ms, a 4x speed-up") == ["mismatch"]
+      and kinds("42 of 50 participants (84%) preferred it") == ["ok"]
+      and kinds("42 of 50 participants (80%) preferred it") == ["mismatch"])
+check("percentage points called percentages are told apart, and bounds are not taken for changes",
+      kinds("accuracy improves from 61.2% to 64.0%, a 2.8% gain") == ["points"]
+      and kinds("fell by a median of 29 percentage points, from about 90% to 61%, and never below 44%.") == ["ok"]
+      and kinds("From 2019 to 2023 we ran 5 experiments") == [])
+ar = Path(tmp) / "arith"
+ar.mkdir()
+(ar / "pages.txt").write_text("===== [PDF p.3 | printed p.3] =====\nOur method improves accuracy from 0.80 to 0.92, "
+                              "a 12% improvement.\n", encoding="utf-8")
+sys.argv = ["arith_check.py", str(ar)]
+arith_check.main()
+arith = (ar / "arith.md").read_text()
+check("arith.md lists each mismatch with its page and sentence",
+      "PDF p. 3 (p. 3): from 0.80 to 0.92 is a change of" in arith and "a 12% improvement" in arith, arith)
+check("statistics apply in every field, and the panels check key equations and read long theses with a plan",
+      "statistics-checklist.md" in domains and (Path(sv.BUNDLED) / "references" / "statistics-checklist.md").is_file()
+      and "**Key equations, within reason.**" in diss and "at most three equations" in diss
+      and "**Long dissertations: read with a plan.**" in diss and "reading log" in diss
+      and "**Key equations, within reason.**" in (Path(sv.BUNDLED) / "paper" / "SKILL.md").read_text())
+
+# ---- agreement: finished work against Laurea's drafts
+ag = sv.EXAMS / "20261202-100000-agreement-paper"
+ag.mkdir()
+sv.write_json(ag / "status.json", {"state": "done", "pdf": "Agree.pdf", "kind": "review", "venue": "neurips",
+                                   "standards": "abc12345", "finished": "2026-12-02T10:00:00"})
+drafted = {**review, "recommendation": "3",
+           "weaknesses": ["No variance over seeds, so the gain may be noise (§5.1, Table 4).",
+                          "The related work misses the closest prior method (§2)."],
+           "changes": {"major": ["Report mean and standard deviation over five seeds. (W1)"], "moderate": [],
+                       "minor": ["p. 3: typo in Eq. 2 → Fix it."]}}
+finished = {**drafted, "recommendation": "4",
+            "weaknesses": ["The related work misses the closest prior method, which the authors should discuss (§2)."],
+            "changes": {"major": [], "moderate": ["Report mean and standard deviation over five seeds. (W1)"],
+                        "minor": ["p. 3: typo in Eq. 2 → Fix it.", "p. 7: undefined acronym → Define it."]}}
+(ag / "review.original.md").write_text(sv.write_review(drafted, neurips), encoding="utf-8")
+(ag / "Agree_paper_review.md").write_text(sv.write_review(finished, neurips), encoding="utf-8")
+untouched = sv.EXAMS / "20261202-110000-agreement-untouched"
+untouched.mkdir()
+sv.write_json(untouched / "status.json", {"state": "done", "pdf": "Same.pdf", "kind": "review", "venue": "neurips"})
+(untouched / "review.original.md").write_text(sv.write_review(drafted, neurips), encoding="utf-8")
+(untouched / "Same_paper_review.md").write_text(sv.write_review(drafted, neurips), encoding="utf-8")
+papers = sv.agreement("papers")
+weak = next(s for s in papers["sections"] if s["name"] == "Weaknesses")
+minor = next(s for s in papers["sections"] if s["name"] == "Minor changes")
+stats = next((t for t in papers["topics"] if t["topic"] == "Statistics and uncertainty"), {})
+check("agreement compares finished reviews with their drafts, and leaves untouched ones out",
+      papers["items"] == 1 and papers["verdict"]["changed"] == 1 and papers["verdict"]["mean_shift"] == 1
+      and weak == {"name": "Weaknesses", "original": 2, "kept": 0, "reworded": 1, "deleted": 1, "moved": 0, "added": 0}
+      and next(s for s in papers["sections"] if s["name"] == "Major changes")["moved"] == 1
+      and next(s for s in papers["sections"] if s["name"] == "Moderate changes")["added"] == 0
+      and minor["kept"] == 1 and minor["added"] == 1, json.dumps(papers)[:600])
+check("agreement shows the changes moved between tiers, the topics deleted and the version of the standards",
+      {"move": "Major → moderate", "count": 1} in papers["moves"] and stats.get("deleted") == 1
+      and papers["versions"][0]["version"] == "abc12345" and papers["recent"][0]["verdict"].endswith("→ Borderline accept"),
+      json.dumps(papers)[:800])
+check("each run records the version of the standards it used", len(sv.standards_fingerprint()) == 8)
+
 # ---- coursework: grouping, reading and coding submissions, marks and the Excel export (no engine runs)
 cohort = Path(tmp) / "cohort"
 for folder in ("Jane Doe_123456_assignsubmission_file_", "Tom Smith_654321_assignsubmission_file_",
@@ -996,6 +1062,8 @@ code, edited = api("PUT", f"/api/coursework/{cw.name}/marks", {"marks": {jane["c
 check("a tutor's mark edit is kept, and the total follows it",
       code == 200 and edited["marks"][jane["code"]]["total"] == 30 + marked[jane["code"]]["sections"]["s2"]
       and edited["marks"][jane["code"]]["edited"], str(edited["marks"])[:200])
+code, via_api = api("GET", "/api/agreement?kind=papers")
+check("the agreement summary is served to the app", code == 200 and via_api["items"] == 1)
 server.shutdown()
 print(f"\nengine checks: {'all passed' if not failures else str(len(failures)) + ' failed'}")
 sys.exit(1 if failures else 0)

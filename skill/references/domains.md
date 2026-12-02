@@ -2,6 +2,8 @@
 
 The common thread is AI/ML and computational work in numerate sciences. In step 2, identify the dissertation's field(s) here; in step 4, the Methods reader applies every checklist listed for those fields. Work that spans fields (e.g. ML for astronomy) gets all relevant checklists, and each part is judged by the standard of its own field.
 
+**Every field**: apply `statistics-checklist.md` to any work that reports measurements, experiments, simulations, user studies or comparisons, alongside the field's own checklists.
+
 ## Primary fields (full checklists)
 
 | Field | Typical degrees | Checklists |

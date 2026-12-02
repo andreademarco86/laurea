@@ -13,6 +13,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from .agreement import agreement
 from .core import (
     APP_TOKEN, BUNDLED, CALIBRATION, CURRENT_STANDARDS, DEFAULT_SCHEME, EXAMS, GRADING_PRESETS, HISTORY, HOST,
     LEVEL_WHAT, LOCK, PORT, PROVIDERS, RUNNING, SETTINGS_FILE, SKILL, SKILL_CONFIG, _norm_grading_scale,
@@ -120,6 +121,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_settings(method)
             if parts == ["venues"] and method == "GET":
                 return self.send(200, {"venues": [v for v in load_venues() if not venue_problems(v)]})
+            if parts == ["agreement"] and method == "GET":
+                return self.send(200, agreement((q.get("kind") or ["dissertations"])[0]))
             if parts == ["calibration"] and method == "GET" and (q.get("level") or [""])[0] == "paper":
                 entries = read_json(PAPER_HISTORY, [])
                 return self.send(200, {"entries": sorted(entries, key=lambda e: e.get("date", "")),

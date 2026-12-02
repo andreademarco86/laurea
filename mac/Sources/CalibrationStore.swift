@@ -15,8 +15,17 @@ final class CalibrationStore {
     /// "bsc", "msc", "phd" or "paper".
     var scope = "msc"
     var paper: PaperCalibrationInfo?
+    /// "learned" (the offsets Laurea applies) or "agreement" (how finished work compares with the drafts).
+    var mode = "learned"
+    /// dissertations, papers, corrections or supervision.
+    var agreementKind = "papers"
+    var agreement: AgreementInfo?
 
     func load() async {
+        if mode == "agreement" {
+            agreement = try? await app.backend.get("/api/agreement?kind=\(agreementKind)")
+            return
+        }
         if scope == "paper" {
             paper = try? await app.backend.get("/api/calibration?level=paper")
         } else {

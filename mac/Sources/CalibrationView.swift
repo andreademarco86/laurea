@@ -6,6 +6,26 @@ struct CalibrationView: View {
 
     var body: some View {
         @Bindable var model = model
+        Group {
+            if model.calibration.mode == "agreement" { AgreementView() } else { learned }
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("View", selection: $model.calibration.mode) {
+                    Text("Learned Calibration").tag("learned")
+                    Text("Agreement").tag("agreement")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .onChange(of: model.calibration.mode) { Task { await model.calibration.load() } }
+                .help("What Laurea has learned from your marks, or how your finished work compares with its drafts")
+            }
+        }
+    }
+
+    private var learned: some View {
+        @Bindable var model = model
+        return Group {
         let cal = model.calibration.info
         Form {
             Section {
@@ -120,6 +140,7 @@ struct CalibrationView: View {
         .navigationTitle("Calibration")
         .navigationSubtitle("How your marks differ from the proposals")
         .task { await model.calibration.load() }
+        }
     }
 
     func maxAbs(_ c: CalibrationInfo) -> Double { c.offsets.values.map(abs).max() ?? 0 }
@@ -178,6 +199,202 @@ struct PaperCalibrationSections: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// How the examiner's finished reports, reviews and documents compare with Laurea's original drafts.
+struct AgreementView: View {
+    @Environment(AppModel.self) private var model
+
+    private static let kinds = [("papers", "Paper Reviews"), ("dissertations", "Dissertations"),
+                                ("corrections", "Corrections"), ("supervision", "Supervision")]
+
+    var body: some View {
+        @Bindable var model = model
+        let info = model.calibration.agreement
+        Form {
+            Section {
+                Picker("Kind of work", selection: $model.calibration.agreementKind) {
+                    ForEach(Self.kinds, id: \.0) { Text($0.1).tag($0.0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .onChange(of: model.calibration.agreementKind) { Task { await model.calibration.load() } }
+            } footer: {
+                Text("Each finished item (one you edited or exported) compared with Laurea's original draft: how you moved the verdict, and what happened to each point. Use it to see which parts of the standards you keep correcting, and whether a change to them helped.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if let info, info.items > 0 {
+                VerdictSection(info: info)
+                PointsSection(sections: info.sections.filter { $0.original > 0 || $0.added > 0 })
+                if info.topics.contains(where: { $0.original > 0 }) { TopicsSection(topics: info.topics) }
+                if !info.moves.isEmpty {
+                    Section("Required changes you moved") {
+                        ForEach(info.moves) { m in LabeledContent(m.move, value: "\(m.count)") }
+                    }
+                }
+                if info.versions.count > 1 || info.versions.first?.version != "earlier" {
+                    VersionsSection(versions: info.versions, kind: info.kind)
+                }
+                Section("Recent") {
+                    ForEach(info.recent) { r in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.title).lineLimit(1)
+                                Text(r.verdict).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(r.deleted == 0 && r.added == 0 ? "Kept as drafted" : "\(r.deleted) deleted · \(r.added) added")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        .contentShape(.rect)
+                        .onTapGesture { model.requestSelection(.exam(r.id)) }
+                    }
+                }
+            } else {
+                ContentUnavailableView {
+                    Label("Nothing to Compare Yet", systemImage: "checkmark.circle.badge.questionmark")
+                } description: {
+                    Text("Finish a few (edit or export them) and this page shows how your final versions compare with Laurea's drafts. About ten make a pattern.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Calibration")
+        .navigationSubtitle("How your finished work compares with Laurea's drafts")
+        .task { if model.calibration.agreement == nil { await model.calibration.load() } }
+    }
+}
+
+private struct VerdictSection: View {
+    let info: AgreementInfo
+
+    var body: some View {
+        let v = info.verdict
+        Section {
+            LabeledContent("Finished", value: "\(info.items) (\(info.exported) exported)")
+            switch info.kind {
+            case "papers":
+                LabeledContent("Recommendation changed", value: "\(v.changed) of \(v.n)")
+                if let m = v.mean_shift, v.changed > 0 {
+                    LabeledContent("On average", value: m == 0 ? "No overall direction"
+                                   : "\(Fmt.mark(abs(m))) step\(abs(m) == 1 ? "" : "s") \(m > 0 ? "more" : "less") favourable than Laurea")
+                }
+            case "dissertations":
+                LabeledContent("Total mark changed", value: "\(v.changed) of \(v.n)")
+                if let m = v.mean_shift, v.changed > 0 {
+                    LabeledContent("On average", value: "\(Fmt.signed(m, digits: 1)) marks (by \(Fmt.mark(v.mean_abs ?? 0)) either way)")
+                }
+                if let by = v.by_criterion, v.changed > 0 {
+                    ForEach(CRITERIA, id: \.key) { c in
+                        if let value = by[c.key] ?? nil, value != 0 {
+                            LabeledContent("(\(c.key)) \(c.name)", value: Fmt.signed(value, digits: 1)).font(.caption)
+                        }
+                    }
+                }
+            case "corrections":
+                LabeledContent("Outcome changed", value: "\(v.changed) of \(v.n)")
+            default:
+                EmptyView()
+            }
+        } header: {
+            Text("Your verdicts")
+        }
+    }
+}
+
+private struct PointsSection: View {
+    let sections: [AgreementSection]
+    private static let parts: [(String, Color)] = [("Kept", .green), ("Reworded", .blue), ("Moved", .purple), ("Deleted", .orange)]
+
+    var body: some View {
+        let widest = max(1, sections.map(\.original).max() ?? 1)
+        Section {
+            ForEach(sections) { s in
+                let values = [s.kept, s.reworded, s.moved ?? 0, s.deleted]
+                HStack(spacing: 12) {
+                    Text(s.name).frame(width: 150, alignment: .leading)
+                    GeometryReader { geo in
+                        HStack(spacing: 1) {
+                            ForEach(Array(values.enumerated()), id: \.offset) { i, v in
+                                if v > 0 {
+                                    Rectangle().fill(Self.parts[i].1.gradient)
+                                        .frame(width: geo.size.width * CGFloat(v) / CGFloat(widest))
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .clipShape(.rect(cornerRadius: 3))
+                    }
+                    .frame(height: 12)
+                    Text(s.added > 0 ? "\(s.original) · +\(s.added) added" : "\(s.original)")
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .frame(width: 96, alignment: .trailing)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(s.name): \(s.kept) kept, \(s.reworded) reworded, \(s.moved ?? 0) moved, \(s.deleted) deleted, \(s.added) added")
+            }
+        } header: {
+            Text("What happened to Laurea's points")
+        } footer: {
+            HStack(spacing: 14) {
+                ForEach(Self.parts, id: \.0) { name, color in
+                    Label { Text(name) } icon: { Circle().fill(color).frame(width: 8, height: 8) }
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct TopicsSection: View {
+    let topics: [AgreementTopic]
+
+    var body: some View {
+        Section {
+            ForEach(topics.filter { $0.original > 0 }) { t in
+                let share = Double(t.deleted) / Double(max(t.original, 1))
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(t.topic)
+                        Spacer()
+                        Text("\(t.deleted) of \(t.original) deleted").font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    ProgressView(value: share).tint(share >= 0.4 ? .orange : .accentColor)
+                }
+            }
+        } header: {
+            Text("Weaknesses and changes you delete most, by topic")
+        } footer: {
+            Text("Topics are recognised from each point's wording. A topic you often delete is one the standards may be too strict about.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct VersionsSection: View {
+    let versions: [AgreementVersion]
+    let kind: String
+
+    var body: some View {
+        Section {
+            ForEach(versions) { v in
+                LabeledContent {
+                    Text([v.deleted_share.map { "\(Int(($0 * 100).rounded()))% of critical points deleted" },
+                          v.mean_shift.map { kind == "dissertations" ? "\(Fmt.signed($0, digits: 1)) marks" : "\(Fmt.signed($0, digits: 1)) steps" }]
+                        .compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption).monospacedDigit()
+                } label: {
+                    Text(v.version == "earlier" ? "Before versions were recorded" : "Standards \(v.version), from \(v.first)")
+                    Text("\(v.items) finished").font(.caption)
+                }
+            }
+        } header: {
+            Text("By version of the standards")
+        } footer: {
+            Text("A new version starts whenever the app's standards change or you teach them. Fewer deletions and smaller moves after a change mean it helped.")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 }

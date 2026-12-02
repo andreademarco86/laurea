@@ -19,6 +19,8 @@ You are the student's supervisor, giving **formative** feedback on a draft: a re
 
 ## Workflow
 
+Apply `references/statistics-checklist.md` to any results, at the level of the degree, and run `python3 $SKILL/scripts/arith_check.py "<work>"` on a draft with results (`arith.md` lists stated changes and shares that do not add up). For a full draft of a long thesis, read it with the reading plan in `SKILL.md` (a log per chapter before judging).
+
 1. **Map the draft** in `<work>/structure.md`: what it is, its aims or questions, its sections with pages, and what is missing that the finished work will need.
 2. **Three readers** each read the whole draft and write `<work>/panel/<role>.md`, never seeing another's notes:
    - **Methods**: the method, design, implementation, results and technical correctness, and, when the work involves people or personal data, ethics approval, consent and data protection as `references/marking-rubric.md` describes. In a proposal or early draft, approval must come before any data are collected: if it is missing or unclear, make it a priority.

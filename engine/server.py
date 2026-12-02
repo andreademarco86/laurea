@@ -14,6 +14,7 @@ The engine lives in the laurea package, one module per area, each importing only
     standards   the examining standards: install, edit, history, and a run's private copy
     references  the reference check against Crossref, OpenAlex and arXiv
     runs        examination, review and document runs: prompts, phases, the panel, listing
+    agreement   how the examiner's finished work compares with Laurea's drafts
     coursework  marking a cohort's coursework
     api         the HTTP API and main()
 """
@@ -22,12 +23,12 @@ import sys
 sys.dont_write_bytecode = True  # the app bundle is signed: never write .pyc files into it
 
 from laurea import (  # noqa: E402
-    api, assistants, core, coursework, documents, references, reports, reviews, runs, standards,
+    agreement, api, assistants, core, coursework, documents, references, reports, reviews, runs, standards,
 )
 
 # Every engine name is also reachable here, for dev/engine_checks.py and the bundled start check ("import server").
 # To replace a function in a check, replace it in the module that calls it (for example coursework.run_stream).
-for _module in (core, assistants, reports, reviews, documents, standards, references, runs, coursework, api):
+for _module in (core, assistants, reports, reviews, documents, standards, references, runs, agreement, coursework, api):
     globals().update({k: v for k, v in vars(_module).items() if not k.startswith("__")})
 
 if __name__ == "__main__":

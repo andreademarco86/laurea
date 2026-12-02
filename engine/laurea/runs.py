@@ -21,7 +21,7 @@ from .reviews import (
 from .documents import (
     DOC_SPECS, check_doc, doc_spec, doc_summary_info, is_document, parse_doc, prepare_versions, write_doc,
 )
-from .standards import fill_identity, prepare_exam_skill
+from .standards import fill_identity, prepare_exam_skill, standards_fingerprint
 from .references import check_references, check_repositories, search_related
 
 
@@ -528,6 +528,8 @@ def run_exam(eid, prompt, kind, provider, path):
         with tempfile.TemporaryDirectory(prefix="laurea-report-") as work:
             skill = Path(work) / "skill"
             prepare_exam_skill(skill, d)
+            if kind == "examine":  # which version of the standards wrote this draft, for agreement over time
+                set_status(d, standards=standards_fingerprint())
             model, effort = chosen_model(provider)
             adaptive = effort == ADAPTIVE_EFFORT
             document_map = ""

@@ -910,6 +910,52 @@
       "sources": ["https://ras.ac.uk/sites/default/files/2026-01/Advice%20for%20Reviewers%20%28Jan%202026%29_RASTI.pdf", "https://academic.oup.com/rasti/pages/general-instructions"]
     },
     {
+      "id": "ml4astro",
+      "name": "ML4ASTRO",
+      "full_name": "International Conference on Machine Learning for Astrophysics (ML4ASTRO, INAF), proceedings in Springer ASSSP",
+      "kind": "conference",
+      "fields": ["astro", "ml", "computing", "instrumentation"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "recommendation": {"$ref": "journal"},
+      "scores": [],
+      "confidence": null,
+      "form_fields": [{"title": "Comments to the authors", "from": ["summary", "strengths", "weaknesses", "questions", "changes_major", "changes_moderate", "changes_minor", "limitations"], "guidance": "A proceedings paper of the talk or poster given at the conference: judge it as a short, correct and clear account of the work for the conference's mixed astronomy and machine-learning audience."}],
+      "policy": {
+        "level": "restricted",
+        "text": "Springer Nature says manuscript text, figures or identifiable content should not be uploaded into public or open AI tools, including those that retain or train on inputs, and AI must not write the review or the recommendation. Secure, institutionally approved tools may support parts of a review; the reviewer stays fully responsible and should declare their use."
+      },
+      "notes": "Talks and posters are chosen from abstracts; afterwards, speakers submit full papers to the proceedings, published by Springer in Astrophysics and Space Science Proceedings (vol. 60 for 2022, vol. 62 for 2024). The proceedings form is not public, so the recommendation options follow the usual accept / revise / reject decisions; check the call for proceeding papers for its length and template.",
+      "sources": ["https://indico.ict.inaf.it/event/2690/page/1113-call-for-proceeding-papers-new", "https://indico.ict.inaf.it/event/2690/page/1201-conference-proceedings", "https://link.springer.com/978-3-031-34166-3", "https://www.springernature.com/gp/policies/editorial-policies/using-ai-in-peer-review"]
+    },
+    {
+      "id": "ml4astro-icml",
+      "name": "ML4Astro (ICML workshop)",
+      "full_name": "Machine Learning for Astrophysics workshop at ICML",
+      "kind": "conference",
+      "fields": ["astro", "ml"],
+      "form": "partial",
+      "form_year": 2026,
+      "anonymity": "single",
+      "submission": {"pages": 4, "limit": "Extended abstracts of 2-4 pages in the ICML format (2025 edition); check the current year's call for the length and whether submissions must be anonymised.", "source": "https://ml4astro.github.io/icml2025", "checked": "2026-12"},
+      "recommendation": {
+        "name": "Recommendation",
+        "options": [
+          {"value": "accept", "label": "Accept", "tone": "accept", "meaning": "Technically sound, clear and relevant to the workshop; preliminary work is welcome."},
+          {"value": "borderline", "label": "Borderline", "tone": "borderline", "meaning": "Relevant, but the technical quality or clarity is in doubt."},
+          {"value": "reject", "label": "Reject", "tone": "reject", "meaning": "Not sound, not clear enough to assess, or out of scope."}
+        ]
+      },
+      "scores": [],
+      "confidence": null,
+      "criteria": ["Technical quality", "Clarity", "Relevance to machine learning for astrophysics"],
+      "form_fields": [{"title": "Review", "from": ["summary", "strengths", "weaknesses", "questions", "changes_major", "changes_moderate", "changes_minor", "limitations"], "guidance": "The programme committee judges technical quality, clarity and relevance to the workshop. Preliminary work, and recent work published or submitted elsewhere (if said so), are welcome."}],
+      "policy": {"level": "unknown", "text": "The workshop's pages did not state a rule on reviewers' use of AI tools when this list was checked. Treat the submission as confidential and check with the organisers before sharing it."},
+      "notes": "A one-day workshop co-located with ICML; reviewing is light and aims at feedback and fit, not journal-level scrutiny. The recommendation options are general, as the review form is not public.",
+      "sources": ["https://ml4astro.github.io/icml2025"]
+    },
+    {
       "id": "generic-conference",
       "name": "Other conference",
       "full_name": "A conference not in this list",
