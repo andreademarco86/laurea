@@ -12,7 +12,7 @@ Checks each reference by DOI (Crossref), arXiv id (arXiv API), title (OpenAlex, 
 whole reference (Crossref's bibliographic search), and writes refcheck.json and refcheck.md: retracted / verified /
 mismatch (exists, but year or authors differ) / not found / not checkable (web pages, software, datasets). Only the
 cited works' bibliographic details (titles, authors, years, venues, DOIs and ids) are sent - never anything else from
-the document. --budget stops checking after that many seconds and marks the rest unchecked. Standard library only;
+the document. Requests are paced and cached by scholarly.py. --budget stops checking after that many seconds and marks the rest unchecked. Standard library only;
 uses the system curl.
 """
 import difflib
@@ -26,27 +26,8 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-UA = "Laurea-examiner-reference-check/1.0"
-
-
-def fetch(url, timeout=20):
-    """The response body, or None for a missing record (404). Busy or failing services are retried."""
-    for attempt in range(4):
-        try:
-            r = subprocess.run(["/usr/bin/curl", "-sSL", "--max-time", str(timeout), "-A", UA, "-w", "\n%{http_code}", url],
-                               capture_output=True, timeout=timeout + 5)
-        except subprocess.TimeoutExpired:
-            raise ConnectionError("network timeout")
-        if r.returncode in (6, 7, 28, 35):  # cannot resolve / connect / timeout / TLS
-            raise ConnectionError("network unavailable")
-        body, _, code = r.stdout.decode("utf-8", errors="replace").rpartition("\n")
-        if r.returncode == 0 and code.startswith("2"):
-            return body
-        if code in ("429", "500", "502", "503", "504") or r.returncode != 0:
-            time.sleep(1.5 * (attempt + 1))  # busy: wait and try again
-            continue
-        return None  # HTTP error such as 404
-    return None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scholarly import fetch  # noqa: E402  (polite, paced and cached requests)
 
 
 def norm(s):

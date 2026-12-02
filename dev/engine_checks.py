@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -530,6 +531,115 @@ check("without a reference list, the check says so and sends nothing",
 check("dissertation, paper and draft prompts tell the run that the references were checked",
       all("refcheck.md" in t for t in (sv.build_exam_prompt("x", skill), sv.build_review_prompt("x", skill),
                                         sv.build_doc_prompt("supervision", "x", skill))))
+
+# ---- related work: only checked topic searches leave the Mac; the results are merged, marked and listed
+opening = ("Neuromorphic Dedispersion for Fast Radio Burst Detection. We present a spiking neural network that "
+           "dedisperses filterbank data on the Northern Cross telescope at 16 MHz bandwidth.")
+cleaned = sv.clean_queries(["spiking neural network dedispersion", "\"fast radio burst\" real-time search",
+                            "Neuromorphic Dedispersion for Fast Radio Burst Detection",  # the title
+                            "a spiking neural network that dedisperses filterbank data on the",  # copied wording
+                            "pulsar search 2026123", "x", "FPGA dedispersion pipeline", "spiking neural network dedispersion"],
+                           opening, "Neuromorphic Dedispersion for Fast Radio Burst Detection", 8)
+check("only short topic searches pass: no title, copied wording, long numbers, quotes or repeats",
+      cleaned == ["spiking neural network dedispersion", "fast radio burst real-time search", "FPGA dedispersion pipeline"],
+      str(cleaned))
+check("every run prompt tells the reviewers about related.md",
+      all("related.md" in t for t in (sv.build_exam_prompt("x", skill), sv.build_review_prompt("x", skill),
+                                       sv.build_doc_prompt("supervision", "x", skill))))
+sys.path.insert(0, str(Path(sv.BUNDLED) / "scripts"))
+import search_literature as sl  # noqa: E402
+OPENALEX = json.dumps({"results": [
+    {"display_name": "Neuromorphic Dedispersion for Fast Radio Burst Detection", "publication_year": 2026, "doi": None,
+     "authorships": [], "cited_by_count": 0, "type": "preprint"},  # the document itself, as a preprint
+    {"display_name": "Real-time dedispersion on FPGAs", "publication_year": 2021, "doi": "https://doi.org/10.1/fpga",
+     "authorships": [{"author": {"display_name": "Ana Vella"}}, {"author": {"display_name": "Ben Borg"}}],
+     "primary_location": {"source": {"display_name": "JATIS"}}, "cited_by_count": 40,
+     "abstract_inverted_index": {"We": [0], "dedisperse": [1], "on": [2], "FPGAs.": [3]}, "type": "article"},
+    {"display_name": "Heimdall: GPU transient search", "publication_year": 2012, "doi": "https://doi.org/10.1/heimdall",
+     "authorships": [], "cited_by_count": 300, "type": "article"}]})
+ARXIV = ('<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom"><entry>'
+         '<id>http://arxiv.org/abs/2401.00001v2</id><title>Spiking networks for radio transients</title>'
+         '<published>2024-01-02T00:00:00Z</published><summary>A spiking  approach.</summary>'
+         '<author><name>Cara Grech</name></author></entry></feed>')
+sent = []
+real_fetch = sl.fetch
+sl.fetch = lambda url, timeout=20: sent.append(url) or (ARXIV if "arxiv.org" in url else OPENALEX)
+lit = Path(tmp) / "lit"
+lit.mkdir()
+(lit / "references.json").write_text(json.dumps([{"id": "7", "title": "Heimdall: GPU transient search", "raw": "",
+                                                   "doi": "10.1/heimdall"}]))
+(lit / "q.json").write_text(json.dumps(["spiking neural network dedispersion"]))
+sys.argv = ["search_literature.py", str(lit), str(lit / "q.json"), "--title",
+            "Neuromorphic Dedispersion for Fast Radio Burst Detection", "--budget", "20"]
+sl.main()
+sl.fetch = real_fetch
+related = (lit / "related.md").read_text()
+check("the search sends only the search terms, to OpenAlex and arXiv",
+      sent and all("spiking" in u and ("api.openalex.org" in u or "export.arxiv.org" in u) for u in sent)
+      and not any("Northern" in u or "Neuromorphic" in u for u in sent), str(sent)[:300])
+check("related work lists uncited works with abstracts, marks the cited ones, and leaves out the document itself",
+      "R1. Vella and Borg (2021). Real-time dedispersion on FPGAs. JATIS. doi:10.1/fpga" in related
+      and "Abstract: We dedisperse on FPGAs." in related and "Spiking networks for radio transients" in related
+      and "arXiv:2401.00001" in related and "(reference [7])" in related
+      and "Neuromorphic Dedispersion for Fast" not in related, related[:900])
+# Requests to the databases are paced per service, cached, retried when asked, and stop when refused.
+import scholarly  # noqa: E402
+calls = []
+class FakeRun:
+    def __init__(self, code, body="ok", retry=""):
+        self.returncode, self.stdout = 0, f"{body}\n{code} {retry}".encode()
+replies = {}
+def fake_curl(cmd, capture_output=True, timeout=None):
+    url = cmd[-1]
+    calls.append((url, time.time()))
+    return replies[url].pop(0) if isinstance(replies[url], list) else replies[url]
+real_run = scholarly.subprocess.run
+scholarly.subprocess.run = fake_curl
+scholarly.GAP["slow.example"] = 0.4
+replies["https://slow.example/a"] = FakeRun("200", "first")
+replies["https://slow.example/b"] = FakeRun("200", "second")
+t0 = time.time()
+got = [scholarly.fetch("https://slow.example/a"), scholarly.fetch("https://slow.example/b"),
+       scholarly.fetch("https://slow.example/a")]
+check("requests to one service are spaced by its gap, and a repeated request comes from the cache",
+      got == ["first", "second", "first"] and len(calls) == 2 and calls[1][1] - calls[0][1] >= 0.35, str(calls))
+replies["https://slow.example/busy"] = [FakeRun("429", "", "1"), FakeRun("200", "after waiting")]
+calls.clear()
+check("a busy service is asked again after the wait it asks for", scholarly.fetch("https://slow.example/busy") == "after waiting"
+      and len(calls) == 2 and calls[1][1] - calls[0][1] >= 0.95, str(calls))
+replies["https://refusing.example/x"] = FakeRun("403", "")
+replies["https://refusing.example/y"] = FakeRun("403", "")
+replies["https://refusing.example/z"] = FakeRun("200", "never asked")
+calls.clear()
+results = [scholarly.fetch(u) for u in ("https://refusing.example/x", "https://refusing.example/y", "https://refusing.example/z")]
+check("a service that refuses twice is left alone for a while", results == [None, None, None] and len(calls) == 2
+      and (Path(tmp) / "cache" / "scholarly" / "rest-refusing.example").exists(), str(calls))
+scholarly.subprocess.run = real_run
+check("arXiv is asked at most once every three seconds", scholarly.GAP["export.arxiv.org"] >= 3)
+
+plans = []
+def fake_plan(provider, path, workspace, selection, instruction, data, register, images=()):
+    plans.append((selection, data))
+    return '{"queries": ["spiking neural network dedispersion", "Neuromorphic Dedispersion for Fast Radio Burst Detection"]}' \
+        if len(plans) == 1 else '{"queries": ["Heimdall GPU transient search"]}'
+searched = []
+real_plan, real_run = sv.references.adaptive_pass, sv.references.run_search
+sv.references.adaptive_pass = fake_plan
+sv.references.run_search = lambda d, work, queries, title, register: searched.append(queries) or "Found 1"
+rw = Path(tmp) / "rw"
+rw.mkdir()
+(rw / "pages.txt").write_text("===== [PDF p.1 | printed p.1] =====\n" + opening, encoding="utf-8")
+(rw / "meta.json").write_text(json.dumps({"title": "Neuromorphic Dedispersion for Fast Radio Burst Detection"}))
+(rw / "related.json").write_text("{}")
+rd_exam = sv.EXAMS / "related-run"
+rd_exam.mkdir()
+sv.write_json(rd_exam / "status.json", {"state": "running", "pdf": "x.pdf"})
+sv.search_related(rd_exam, rw, "claude", "/bin/true", "sonnet", lambda p: None, "paper")
+sv.references.adaptive_pass, sv.references.run_search = real_plan, real_run
+check("two rounds of light searches: chosen, checked, then followed up from what was found, starting afresh",
+      searched == [["spiking neural network dedispersion"], ["Heimdall GPU transient search"]]
+      and all(sel[1] == "low" for sel, _ in plans) and "found" in plans[1][1] and not (rw / "related.json").exists(),
+      str(searched))
 
 # ---- coursework: grouping, reading and coding submissions, marks and the Excel export (no engine runs)
 cohort = Path(tmp) / "cohort"

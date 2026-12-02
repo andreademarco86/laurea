@@ -52,15 +52,16 @@ Before anyone judges the paper:
 
 - **Numbers**: `python3 $SKILL/scripts/numbers_check.py "<work>" --claims "<abstract and conclusion pages>" --results "<results pages>"` lists claimed numbers that the results text does not contain (`numbers.md`).
 - **References**: in a Laurea run, `refcheck.md` is already in the work folder: Laurea read the bibliography on the Mac and checked every reference against Crossref, OpenAlex and arXiv. Read it before judging the references. Look at every reference it marks not found, mismatched or retracted: books, theses, reports and web pages are often missing from the databases, so a 'not found' is a reason to look closer, never proof of fabrication on its own. A retracted work must not be relied on. Run standalone, follow `references/external-research.md` (`extract_refs.py`, `verify_refs.py`). The Novelty reviewer uses it when judging how the paper cites prior work; cite problems only where they matter to the claims.
+- **Related work**: in a Laurea run, `related.md` is in the work folder too: Laurea searched OpenAlex and arXiv for the works closest to the paper (only search terms were sent, never the paper) and lists them, most relevant first, with abstracts, marking those the paper does not cite. It is the Novelty reviewer's view of the literature beyond the paper's own references. Its works are candidates: judge each from its abstract, never from its title alone.
 
 ### 4. Three independent readings
 
-Three reviewers each **read the whole paper** (including the appendix where the main text relies on it), then spend their close attention on a different part. Each keeps **their own evidence**; there is no shared log yet. Use separate subagents when you can, giving each only `structure.md`, `integrity.md`, `numbers.md`, `pages.txt`, `venue.json`, the rubric and their checklists, never another reviewer's notes. Otherwise write them in turn and never revise an earlier one.
+Three reviewers each **read the whole paper** (including the appendix where the main text relies on it), then spend their close attention on a different part. Each keeps **their own evidence**; there is no shared log yet. Use separate subagents when you can, giving each only `structure.md`, `integrity.md`, `numbers.md`, `pages.txt`, `venue.json`, the rubric and their checklists (and `refcheck.md` and `related.md` to the Novelty reviewer), never another reviewer's notes. Otherwise write them in turn and never revise an earlier one.
 
 | Reviewer | Close attention on | Leads on |
 |---|---|---|
 | **Soundness** | The method or design itself (its derivations and main choices), then the experiments, with every results table, figure and algorithm viewed as an image; the domain checklists; whether the numbers support the claims; baselines, ablations, statistics and reproducibility. | soundness, quality, correctness and technical scores |
-| **Novelty** | What the paper contributes: the prior work it builds on and differs from, what exactly is new, and why it matters to the field and the venue's readers (from the paper's own positioning and knowledge of the field). Writes the contribution map below. | originality, contribution, significance and excitement scores |
+| **Novelty** | What the paper contributes: the prior work it builds on and differs from, what exactly is new, and why it matters to the field and the venue's readers (from the paper's own positioning, `related.md` and knowledge of the field). Writes the contribution map below. | originality, contribution, significance and excitement scores |
 | **Clarity** | The argument end to end: whether the conclusions follow, whether the abstract and title claim more than the results show (`claims.md`), presentation, limitations and ethics. | clarity and presentation scores |
 
 View pages as images when tables, figures or algorithms carry the evidence:
@@ -84,12 +85,17 @@ Each reviewer answers the rubric's core questions (`references/review-rubric.md`
 
 **The Novelty reviewer's contribution map.** Before their evidence, the Novelty reviewer writes, in `novelty.md`:
 
-1. **The prior work**, in three to six strands: the established ways of solving the same problem (for example, the standard algorithms and software in the field), earlier uses of the same kind of technique in this field or nearby ones, and earlier work on the same platform, data or application. For each strand: what it does, the closest examples (from the paper's references, and from your own knowledge marked "from knowledge"), and how this paper differs.
-2. **What is new**, element by element: each part of the contribution (a first in the domain, a new algorithm or method, a new combination, a new design or implementation, a new evaluation or dataset, a new analysis), rated *new*, *new combination*, *incremental* or *already known*, with one line of reasoning. A first that the paper claims and that fits what you know of the field counts as new; say "to my knowledge".
+1. **The prior work**, in three to six strands: the established ways of solving the same problem (for example, the standard algorithms and software in the field), earlier uses of the same kind of technique in this field or nearby ones, and earlier work on the same platform, data or application. For each strand: what it does, the closest examples (from the paper's references, from `related.md` by its number, R1, R2, …, and from your own knowledge marked "from knowledge"), and how this paper differs. Read the abstracts in `related.md` first: the closest work is often one the paper does not cite, or the most recent.
+2. **What is new**, element by element: each part of the contribution (a first in the domain, a new algorithm or method, a new combination, a new design or implementation, a new evaluation or dataset, a new analysis), with one verdict and one line of reasoning naming the work compared against:
+   - *already done*: a named earlier work did the same thing; say which, and what it did.
+   - *variant*: a known approach with a change (a different model, setting, scale or implementation); say what changed and whether the change matters to the result.
+   - *new setting*: a known method applied to a new field, instrument, platform or data, which is a real contribution when the transfer is not trivial.
+   - *new combination*: known parts put together in a way the field has not had.
+   - *new*: nothing close found; say what it goes beyond.
 3. **Why it matters**: who in the field gains, and what it makes possible that was not possible before (in cost, scale, accuracy or understanding).
-4. **Missing prior work**: work the paper should cite or compare with, from knowledge and labelled as such, or "none that I know of".
+4. **Missing prior work**: the close works the paper should cite or compare with (from `related.md`, and from knowledge labelled as such), each with what it shares with the paper, or "none found".
 
-This map is the basis for the review's first strength and for what the summary says the paper adds. A reviewer who finds the contribution weak says so here, with the prior work that shows it.
+**Be critical only on evidence, and generous otherwise.** Rate an element *already done* or *variant*, or ask for a missing comparison, only when a named work in the paper's references or `related.md` shows it in its abstract. Knowledge alone is not enough to say it has been done: turn that into a question to the authors ("How does this differ from …?"). When neither the searches nor your knowledge show anything close, credit the element as new, plainly. This map is the basis for the review's first strength and for what the summary says the paper adds. A reviewer who finds the contribution weak says so here, with the prior work that shows it.
 
 ### 5. The area chair
 

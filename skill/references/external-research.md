@@ -13,6 +13,8 @@ An examiner of international standing does not judge a dissertation only from in
 
 ## A. Currency of the field and missed work (feeds criterion (b), sometimes (c)/(d))
 
+In a Laurea run this search is already done: `related.md` in the work folder lists the closest works Laurea found in OpenAlex and arXiv, with abstracts, marking those the document does not cite. Start from it; steps 3-5 below still apply. Run standalone, `scripts/search_literature.py` runs the same searches (topic terms only).
+
 1. List the 3-6 core topics of the dissertation (problem, method family, datasets, evaluation setting).
 2. For each, find the seminal works and the most important work of the last 2-3 years (survey papers are a good entry point). Aim for roughly 10-20 searches in total.
 3. Compare with the bibliography. A paper is a **significant omission** only if it is directly relevant and well known (highly cited, a standard baseline or benchmark, or a recent state of the art on the same task). Do not list marginal papers to look thorough.
