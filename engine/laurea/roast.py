@@ -11,43 +11,54 @@ from pathlib import Path
 from .core import LOCK, doc_kind, now, read_json, report_path, status, work_dir
 from .assistants import adaptive_pass, chosen_model
 from .references import document_title
+from .reports import parse_report
 
 ROASTS = {}  # exam id -> {"state": "running" | "error", "error": str, "proc": Popen}
-ROAST_WORDS = 500
+ROAST_WORDS = 1000
+ROAST_SLACK = 300  # a set that runs a little long is kept whole
 PAGE = re.compile(r"^===== \[PDF p\.(\d+) \| printed p\.([^\]]+)\] =====$", re.M)
 
-ROAST_INSTRUCTION = """You are Laurea in Roast Mode, an easter egg: a merciless comedy roast of this {noun}, for the \
-examiner's private amusement after the real {work} is done. Channel the most feared Reviewer 2 in history: three \
-espressos in, freshly rejected themselves, and delighted to finally have a target. Be savage, sarcastic, withering and \
-gleefully evil. A bit of cruelty is welcome: this is a roast, not a review: no balance, no hedging, no "to be fair", no gentle irony, no \
-constructive tone. Mock without mercy.
+ROAST_INSTRUCTION = """You are Laurea in Roast Mode, an easter egg: a stand-up comedy roast of this {noun} and its \
+author, performed for the examiner's private amusement after the real {work} is done. You are a savage roast comic \
+headlining a roast night, and the {noun} is the guest of honour. Be vicious, sarcastic, cruel and gleefully evil. The \
+examiner has asked for maximum savagery, and nobody else will read this.
 
-Style:
-- Short, vicious punchlines. Every bullet is a setup and a kill, two sentences at most.
-- Sarcasm, mock praise, absurd exaggeration and brutal comparisons, as long as the exaggeration is obviously a joke.
-- Go for the jugular on the real weaknesses in Laurea's {work}: they are the ammunition. Overclaiming, buzzwords, \
-vague aims, tiny samples, missing baselines, suspicious precision, figure crimes, padding, citation habits, and the \
-chasm between the abstract's promises and the results.
-- Quote the {noun}'s own words against it whenever they hurt.
+Your instinct will be to be clever, wry and polite: override it. Wry observations and gentle irony are failures here. \
+If the author could hear a line and chuckle along, it is too soft: rewrite it until it would make them wince. No \
+balance, no hedging, no "to be fair", no constructive tone, no admiration hidden inside the jokes. This is comedy, not \
+a review: no page numbers, no citations, no evidence, no bullet-point critique.
+
+How to perform it:
+- A stand-up set: short bits of one to four sentences, each with a setup and a kill, flowing from one target to the \
+next with callbacks to earlier jokes. Stage directions in italics are welcome (*waits for the groans*).
+- Talk about the author to the audience, never to them: no "you". Use their first name now and then when you know it \
+(author_first_name in the material, or the title page), otherwise "the author".
+- Sarcasm, mock praise, brutal comparisons and wild exaggeration. The odd mild swear word is fine.
+- Mock the work and the author as a researcher and writer: their ego, their competence on this showing, their \
+judgement, their buzzword addiction, their allergy to baselines, their faith in a single run, the padding, the \
+figures, the citation habits, the obvious deadline panic, and the abyss between the abstract's promises and the results.
+- Joke about what is really in the {noun} (Laurea's {work} lists its genuine weaknesses: your best material), but \
+exaggerate it as wildly as you like.
+
+The intensity to aim for (examples of tone only; never reuse them):
+- "This isn't a {noun}, it's a 90-page cry for help with a bibliography."
+- "The author treats statistical significance the way a toddler treats bedtime: as a suggestion."
+- "The figures aren't figures, they're crime scenes, and the author is standing over the body holding the colour map."
+- "The literature review cites everything except the paper that already did this. That's not an oversight, that's \
+witness protection."
+- "The author's confidence is the only thing in here that was ever scaled up."
 
 Rules:
-- At most {words} words in total.
-- Roast the work and the author behind it: their confidence, habits, choices, priorities, love of buzzwords and \
-evident relationship with deadlines, as the {noun} reveals them ("the author, who has clearly never met a baseline \
-they couldn't avoid"). Call them "the author" (or "the authors"), never by name. Off limits: identity, background, \
+- About {words} words: use the room, and finish the set properly.
+- Names: the author's first name at most, never a surname, and nobody else's. Off limits: identity, background, \
 nationality, language or accent, appearance, health and private life; anything not visible in the {noun} itself.
-- Every burn points at something real in the material, with its page ("p. 23"). Never invent results, errors or quotes.
 
 Format, in Markdown:
-# A brutal, punny headline
-A two- or three-sentence opener that draws blood.
-## The Greatest Hits
-Six to eight bullets, one burn each, each with its page.
-## By the Numbers
-Three or four deadpan, insulting "statistics", drawn from real counts in the material or obviously absurd.
-## Closing Remarks
-One last devastating burn, then one grudging compliment about what genuinely works, delivered as if it physically \
-hurts to say it.
+# A brutal, punny title for the set
+The set itself, in short paragraphs (a blank line between bits).
+## The Verdict
+A closing burn, then a one-line mock decision in bold (for example **Reject, and confiscate the LaTeX**), then one \
+grudging compliment about what genuinely works, delivered as if it physically hurts to say it.
 
 Reply with the roast only."""
 
@@ -77,11 +88,25 @@ def roast_material(d):
     st = status(d)
     venue = read_json(d / "venue.json", {}).get("full_name") or ""
     return {"title": document_title(work) or st.get("original_name") or st.get("pdf", ""),
+            "author_first_name": first_name(d) or None,
             "level": st.get("level") if doc_kind(d) == "examination" else None,
             "target_venue": venue or None,
             "opening_pages": "\n\n".join(opening)[:9000],
             "sampled_later_pages": "\n\n".join(sample),
             "laurea_verdict": verdict}
+
+
+def first_name(d):
+    """The student's first name from a dissertation report's header, without a title such as Mr or Dr."""
+    if doc_kind(d) != "examination" or not report_path(d).exists():
+        return ""
+    try:
+        student = parse_report(report_path(d).read_text(encoding="utf-8"))["header"].get("student") or ""
+    except (OSError, KeyError, ValueError):
+        return ""
+    words = [w for w in re.findall(r"[^\W\d_][\w'-]*", student) if w.lower().rstrip(".") not in
+             ("mr", "mrs", "ms", "miss", "mx", "dr", "prof", "sir", "student", "name")]
+    return words[0] if words else ""
 
 
 def roast_info(eid, d):
@@ -152,7 +177,7 @@ def clean_roast(text):
     kept, count = [], 0
     for line in text.splitlines():
         count += len(line.split())
-        if count > ROAST_WORDS + 100:
+        if count > ROAST_WORDS + ROAST_SLACK:
             break
         kept.append(line)
     return "\n".join(kept).strip()

@@ -822,7 +822,7 @@ check("a paper must be read before it can be roasted", sv.roast_ready(ag) and sv
 seen = {}
 def fake_roast_pass(provider, path, workspace, selection, instruction, data, register, images=()):
     seen.update(instruction=instruction, data=data, selection=selection)
-    return "Sure! Here is the roast.\n# Novel, Allegedly\nOpener.\n## The Greatest Hits\n- Burn (p. 3)\n" + "word " * 900
+    return "Sure! Here is the roast.\n# Novel, Allegedly\nOpener.\n\n" + "A bit that runs on.\n" * 200 + "word " * 900
 sv.roast.adaptive_pass = fake_roast_pass
 sv.start_roast(ag.name, ag, "claude", "/bin/true")
 for _ in range(50):
@@ -833,8 +833,9 @@ served = sv.roast_info(ag.name, ag)
 check("a roast is written from the opening pages, a spread of later pages and Laurea's own review",
       served["state"] == "done" and served["text"].startswith("# Novel, Allegedly") and "[p. 1]" in seen["data"]["opening_pages"]
       and "[p. 40]" not in seen["data"]["opening_pages"] and "[p. 3" in seen["data"]["sampled_later_pages"] and "Weaknesses" in seen["data"]["laurea_verdict"]
-      and "never by name" in seen["instruction"] and "Off limits" in seen["instruction"] and seen["selection"][1] == "medium", str(served)[:300])
-check("a roast is trimmed near its word limit", len(served["text"].split()) <= sv.ROAST_WORDS + 100, str(len(served["text"].split())))
+      and "never a surname" in seen["instruction"] and "no \"you\"" in seen["instruction"] and "no page numbers" in seen["instruction"] and "Off limits" in seen["instruction"] and "never reuse them" in seen["instruction"] and seen["selection"][1] == "medium", str(served)[:300])
+check("a roast keeps a full set and is trimmed only well past its length",
+      sv.ROAST_WORDS <= len(served["text"].split()) <= sv.ROAST_WORDS + sv.ROAST_SLACK, str(len(served["text"].split())))
 sup = sv.EXAMS / "20261203-090000-roast-supervision"
 sup.mkdir()
 sv.write_json(sup / "status.json", {"state": "done", "pdf": "Draft.pdf", "kind": "supervision"})
