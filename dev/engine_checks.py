@@ -833,7 +833,7 @@ served = sv.roast_info(ag.name, ag)
 check("a roast is written from the opening pages, a spread of later pages and Laurea's own review",
       served["state"] == "done" and served["text"].startswith("# Novel, Allegedly") and "[p. 1]" in seen["data"]["opening_pages"]
       and "[p. 40]" not in seen["data"]["opening_pages"] and "[p. 3" in seen["data"]["sampled_later_pages"] and "Weaknesses" in seen["data"]["laurea_verdict"]
-      and "never by name" in seen["instruction"] and seen["selection"][1] == "medium", str(served)[:300])
+      and "never by name" in seen["instruction"] and "Off limits" in seen["instruction"] and seen["selection"][1] == "medium", str(served)[:300])
 check("a roast is trimmed near its word limit", len(served["text"].split()) <= sv.ROAST_WORDS + 100, str(len(served["text"].split())))
 sup = sv.EXAMS / "20261203-090000-roast-supervision"
 sup.mkdir()

@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 /// Roast mode, an easter egg. Typing r-o-a-s-t (outside a text field) on a finished dissertation or paper review
-/// opens a short, savage roast of it, written by the chosen engine, in a dialog with embers rising behind it.
+/// cooks a fresh, short, savage roast of it, written by the chosen engine, in a dialog with embers rising behind it.
 @Observable
 @MainActor
 final class RoastStore {
@@ -18,17 +18,57 @@ final class RoastStore {
     var state = "running"
     var text = ""
     var error: String?
-    /// Which of the waiting lines is showing.
+    /// Which of the waiting lines is showing, from this roast's shuffled order.
     var quip = 0
+    var lines = RoastStore.quips.shuffled()
 
     @ObservationIgnored private var poll: Task<Void, Never>?
     @ObservationIgnored private var typed = ""
     @ObservationIgnored private var monitor: Any?
 
     static let code = "roast"
-    static let quips = ["Sharpening the knives…", "Reading the abstract with a straight face…", "Counting the buzzwords…",
-                        "Checking whether “novel” is doing any work…", "Looking for the baselines…",
-                        "Asking Reviewer 2 for pointers…", "Zooming in on Figure 3…", "Warming up the grill…"]
+    static let quips = ["Sharpening the knives…",
+                        "Reading the abstract with a straight face…",
+                        "Counting the buzzwords…",
+                        "Checking whether “novel” is doing any work…",
+                        "Looking for the baselines…",
+                        "Asking Reviewer 2 for pointers…",
+                        "Zooming in on Figure 3. Regretting it…",
+                        "Warming up the grill…",
+                        "Measuring the gap between the abstract and the results…",
+                        "Hunting for error bars…",
+                        "Locating the hypothesis. Still looking…",
+                        "Counting how often “robust” means nothing…",
+                        "Rereading the contributions list, slowly…",
+                        "Checking whether the future work is just the work…",
+                        "Squinting at the axis labels…",
+                        "Waiting for the p-value to confess…",
+                        "Calling the missing ablation study…",
+                        "Preheating to 220 °C…",
+                        "Marinating the conclusions…",
+                        "Seasoning with the limitations section…",
+                        "Polishing the red pen…",
+                        "Translating “preliminary results” into English…",
+                        "Noticing the test set looks familiar…",
+                        "Timing how long the introduction takes to start…",
+                        "Admiring the courage of that y-axis…",
+                        "Untangling the acronyms…",
+                        "Finding the one seed that worked…",
+                        "Bracing for the appendix…",
+                        "Fact-checking “to the best of our knowledge”…",
+                        "Turning the thermostat to “Reviewer 2”…",
+                        "Typing “minor revisions” and laughing…",
+                        "Sending the novelty claim to forensics…",
+                        "Wondering who approved this colour scheme…",
+                        "Requesting the code “available upon request”…",
+                        "Loading the sarcasm module…",
+                        "Charging the flamethrower…",
+                        "Counting citations to the author’s own work…",
+                        "Looking for the research question in the appendix…",
+                        "Asking the supervisor if they read this…",
+                        "Converting “significant” into “we didn’t test it”…",
+                        "Checking if “state of the art” has a date on it…",
+                        "Rounding up the passive voice…"]
 
     /// Listens for the code in the main window. Letters typed into text fields never count.
     func installTrigger() {
@@ -61,20 +101,21 @@ final class RoastStore {
 
     func open() async {
         guard case .exam(let id) = app.selection, let d = app.detail, d.id == id, !d.isDocument else { return }
-        struct Info: Decodable { let state: String; let text: String?; let error: String?; let unavailable: String? }
+        struct Info: Decodable { let state: String; let unavailable: String? }
         guard let info: Info = try? await app.backend.get("/api/exams/\(id)/roast") else { return }
-        // Only for work Laurea has read, unless a roast is already kept: an easter egg stays hidden otherwise.
-        if info.state != "done" && info.state != "running" && (info.unavailable != nil || d.state != "done") {
+        // Only for work Laurea has read: an easter egg stays hidden otherwise. Every time, a fresh roast.
+        if info.state != "running" && (info.unavailable != nil || d.state != "done") {
             NSSound.beep()
             return
         }
         examID = id
         title = d.title.isEmpty ? (d.status.original_name ?? d.pdf) : d.title
-        text = info.text ?? ""
+        text = ""
         error = nil
-        quip = Int.random(in: 0..<Self.quips.count)
+        quip = 0
+        lines = Self.quips.shuffled()
         shown = true
-        if info.state == "done" { state = "done" } else if info.state == "running" { state = "running"; watch() } else { await start() }
+        if info.state == "running" { state = "running"; watch() } else { await start() }
     }
 
     func start() async {
@@ -140,7 +181,7 @@ struct RoastSheet: View {
                                 .font(.system(size: 54))
                                 .foregroundStyle(LinearGradient(colors: [.yellow, .orange, .red], startPoint: .top, endPoint: .bottom))
                                 .symbolEffect(.pulse, options: .repeating)
-                            Text(RoastStore.quips[roast.quip % RoastStore.quips.count])
+                            Text(roast.lines[roast.quip % roast.lines.count])
                                 .font(.title3).foregroundStyle(.secondary)
                                 .contentTransition(.opacity)
                                 .animation(.easeInOut, value: roast.quip)
