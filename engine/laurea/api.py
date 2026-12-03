@@ -44,6 +44,7 @@ from .standards import (
     SKILL_RUN, current_standards, ensure_personal_files, identity_instruction, install_examiner, load_chat,
     run_skill_chat, save_chat, skill_history, undo_standards,
 )
+from .roast import roast_info, roast_ready, start_roast
 from .runs import (
     RUN_STARTS, evidence_quotes, exam_summary, panel_feedback, phase_progress, phases_for, start_run,
 )
@@ -614,6 +615,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"items": all_items[since:], "next": len(lines), "state": exam_summary(d)["state"],
                                    "run_kind": st.get("run_kind"), "started": st.get("started"),
                                    **phase_progress(all_items[run_start:], st.get("state") == "done", phases_for(d))})
+        if action == "roast" and method == "GET":
+            return self.send(200, {**roast_info(eid, d), "unavailable": roast_ready(d)})
+        if action == "roast" and method == "POST":
+            why = roast_ready(d)
+            if why:
+                return self.send(400, {"error": why})
+            provider, path = selected_engine(self.body_json())
+            start_roast(eid, d, provider, path)
+            return self.send(200, {"ok": True})
         if method == "GET" and action == "pdf":
             return self.file(d / st["pdf"], "application/pdf")
         if method == "GET" and action == "download":

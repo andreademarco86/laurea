@@ -72,6 +72,22 @@ enum Snapshot {
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("9-settings.png"))
             }
             win.orderOut(nil)
+            // Roast mode, cooking and served (a made-up roast; no engine is asked).
+            model.roast.title = "Robust Widgets: A Novel Framework for Everything"
+            for (name, state) in [("12-roast-cooking", "running"), ("12-roast", "done")] {
+                model.roast.state = state
+                model.roast.text = Snapshot.sampleRoast
+                let roastHost = NSHostingView(rootView: RoastSheet().environment(model))
+                let roastWin = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 660), styleMask: [.titled], backing: .buffered, defer: false)
+                roastWin.contentView = roastHost
+                roastWin.orderFront(nil)
+                try? await Task.sleep(for: .seconds(2))
+                if let rep = roastHost.bitmapImageRepForCachingDisplay(in: roastHost.bounds) {
+                    roastHost.cacheDisplay(in: roastHost.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+                }
+                roastWin.orderOut(nil)
+            }
             // Setup Assistant steps (captured from the sheet window)
             await model.engine.load()
             for step in 0..<5 {
@@ -96,4 +112,23 @@ enum Snapshot {
             NSApp.terminate(nil)
         }
     }
+}
+
+extension Snapshot {
+    static let sampleRoast = """
+    # Robust Widgets, Fragile Claims
+    The authors promise "a novel framework for everything" (p. 1) and deliver a framework for one dataset, on one seed, on a good day. Let's begin.
+    ## The Greatest Hits
+    - "State-of-the-art" appears eleven times before the first result (pp. 1–4). Repetition is not evidence, but it is commitment.
+    - Table 4 reports a 0.3-point gain to two decimal places with no variance (p. 7). Bold, in every sense.
+    - The related work skips the closest prior method entirely (§2), presumably to avoid an awkward family reunion.
+    - Figure 3 uses seven shades of blue and no legend (p. 6). It's not a chart, it's a mood.
+    - The limitations section is one sentence long (p. 9), which is the most modest thing in the paper.
+    ## By the Numbers
+    - Seeds run: 1. Seeds claimed robust over: all of them.
+    - Ratio of "novel" to novel: about 11 to 1.
+    - Baselines from this decade: 0.
+    ## Closing Remarks
+    Robust Widgets is robust in the way a sandcastle is robust: until the tide comes in. In fairness, the ablation in §5.2 is clean, honest work, and the paper should be built around it.
+    """
 }

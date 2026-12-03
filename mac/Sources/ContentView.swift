@@ -48,6 +48,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $model.showSetup) { SetupView().environment(model) }
         .sheet(isPresented: $model.showNewItem) { NewItemSheet() }
+        .sheet(isPresented: $model.roast.shown) { RoastSheet() }
     }
 
     /// Three columns (kinds of work, their items, the editor); two for the single pages (standards, calibration).

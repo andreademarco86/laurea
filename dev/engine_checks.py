@@ -813,6 +813,35 @@ check("agreement shows the changes moved between tiers, the topics deleted and t
       json.dumps(papers)[:800])
 check("each run records the version of the standards it used", len(sv.standards_fingerprint()) == 8)
 
+# ---- roast mode (the easter egg): one light pass, kept as roast.md
+check("a paper must be read before it can be roasted", sv.roast_ready(ag) and sv.roast_info(ag.name, ag)["state"] == "idle")
+(ag / "Agree_review_work").mkdir()
+(ag / "Agree_review_work" / "pages.txt").write_text(
+    "".join(f"===== [PDF p.{i} | printed p.{i}] =====\n" + f"Page {i} claims a novel, state-of-the-art result. " * 8 + "\n" for i in range(1, 41)),
+    encoding="utf-8")
+seen = {}
+def fake_roast_pass(provider, path, workspace, selection, instruction, data, register, images=()):
+    seen.update(instruction=instruction, data=data, selection=selection)
+    return "Sure! Here is the roast.\n# Novel, Allegedly\nOpener.\n## The Greatest Hits\n- Burn (p. 3)\n" + "word " * 900
+sv.roast.adaptive_pass = fake_roast_pass
+sv.start_roast(ag.name, ag, "claude", "/bin/true")
+for _ in range(50):
+    if sv.roast_info(ag.name, ag)["state"] != "running":
+        break
+    time.sleep(0.1)
+served = sv.roast_info(ag.name, ag)
+check("a roast is written from the opening pages, a spread of later pages and Laurea's own review",
+      served["state"] == "done" and served["text"].startswith("# Novel, Allegedly") and "[p. 1]" in seen["data"]["opening_pages"]
+      and "[p. 40]" not in seen["data"]["opening_pages"] and "[p. 3" in seen["data"]["sampled_later_pages"] and "Weaknesses" in seen["data"]["laurea_verdict"]
+      and "never by name" in seen["instruction"] and seen["selection"][1] == "medium", str(served)[:300])
+check("a roast is trimmed near its word limit", len(served["text"].split()) <= sv.ROAST_WORDS + 100, str(len(served["text"].split())))
+sup = sv.EXAMS / "20261203-090000-roast-supervision"
+sup.mkdir()
+sv.write_json(sup / "status.json", {"state": "done", "pdf": "Draft.pdf", "kind": "supervision"})
+check("supervision drafts and corrections are not roasted",
+      "Only dissertations" in (sv.roast_ready(sup) or "") and sv.roast_ready(ag) is None)
+shutil.rmtree(sup)
+
 # ---- coursework: grouping, reading and coding submissions, marks and the Excel export (no engine runs)
 cohort = Path(tmp) / "cohort"
 for folder in ("Jane Doe_123456_assignsubmission_file_", "Tom Smith_654321_assignsubmission_file_",

@@ -249,6 +249,7 @@ final class AppModel {
     @ObservationIgnored lazy var engine = EngineStore(app: self)
     @ObservationIgnored lazy var standards = StandardsStore(app: self)
     @ObservationIgnored lazy var calibration = CalibrationStore(app: self)
+    @ObservationIgnored lazy var roast = RoastStore(app: self)
 
     init() {}
 
@@ -258,6 +259,7 @@ final class AppModel {
         do {
             try await backend.start()
             engineReady = true
+            roast.installTrigger()
             SystemIntegration.requestNotifications()
             await loadSettings()
             await loadVenues()
